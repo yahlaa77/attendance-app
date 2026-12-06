@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>الحضور والانصراف</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+  body { margin: 0; background: #f3f5f9; color: #1f2937; }
+  header { background: #1e3a5f; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  main { padding: 16px; max-width: 760px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  label { display: block; margin-top: 8px; font-size: 14px; color: #374151; }
+  input[type=text], input[type=email], input[type=password], input[type=time], input[type=number] {
+    width: 100%; padding: 10px; margin: 4px 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+  input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+  button { background: #1e3a5f; color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; font-size: 16px; cursor: pointer; }
+  button.secondary { background: #e2e8f0; color: #1f2937; }
+  button.big { width: 100%; padding: 20px; font-size: 20px; }
+  button:disabled { opacity: .5; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1 1 140px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; vertical-align: top; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  .ok { background: #dcfce7; color: #166534; }
+  .warn { background: #fef9c3; color: #854d0e; }
+  .bad { background: #fee2e2; color: #991b1b; }
+  .gray { background: #e5e7eb; color: #374151; }
+  #msg { padding: 12px; border-radius: 10px; margin-bottom: 12px; display: none; }
+  #msg.show { display: block; }
+  #msg.error { background: #fee2e2; color: #991b1b; }
+  #msg.success { background: #dcfce7; color: #166534; }
+  #reader { width: 100%; }
+  .tabs button { background: #e2e8f0; color: #1f2937; }
+  .tabs button.active { background: #1e3a5f; color: #fff; }
+  .hidden { display: none !important; }
+  .muted { color: #64748b; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>الحضور والانصراف</strong>
+  <button class="secondary" id="logoutBtn" style="display:none">خروج</button>
+</header>
+
+<main>
+  <div id="msg"></div>
+
+  <!-- تسجيل الدخول -->
+  <section id="authView" class="card hidden">
+    <h3>تسجيل الدخول</h3>
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="email" autocomplete="email">
+    <label>كلمة المرور (6 أحرف على الأقل)</label>
+    <input type="password" id="password" autocomplete="current-password">
+    <div class="row" style="margin-top:8px">
+      <button id="loginBtn">دخول</button>
+      <button class="secondary" id="signupBtn">تسجيل لأول مرة</button>
+    </div>
+    <p class="muted">استخدم البريد الإلكتروني الذي سجّله المدير لك.</p>
+  </section>
+
+  <!-- واجهة الموظف -->
+  <section id="employeeView" class="hidden">
+    <div class="card">
+      <h3 id="welcome"></h3>
+      <p class="muted" id="schedule"></p>
+      <p id="todayStatus"></p>
+    </div>
+    <div class="card">
+      <button class="big" id="scanBtn">📷 مسح رمز الحضور / الانصراف</button>
+      <div id="scanBox" class="hidden" style="margin-top:12px">
+        <div id="reader"></div>
+        <button class="secondary" id="stopScanBtn" style="margin-top:8px;width:100%">إلغاء</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- واجهة المدير -->
+  <section id="adminView" class="hidden">
+    <div class="row tabs" style="margin-bottom:12px">
+      <button data-tab="qr" class="active">رمز QR</button>
+      <button data-tab="today">حضور اليوم</button>
+      <button data-tab="employees">الموظفون</button>
+      <button data-tab="settings">إعدادات الفرع</button>
+    </div>
+
+    <!-- رمز QR -->
+    <div class="card" data-pane="qr">
+      <div style="text-align:center">
+        <canvas id="qrCanvas"></canvas>
+        <p class="muted" id="qrCountdown"></p>
+        <p class="muted">اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغير كل 30 ثانية.</p>
+      </div>
+    </div>
+
+    <!-- حضور اليوم -->
+    <div class="card hidden" data-pane="today">
+      <p>التاريخ: <strong id="todayDate"></strong></p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>الموظف</th><th>الحضور</th><th>الحالة</th><th>الانصراف</th><th>الحالة</th></tr></thead>
+          <tbody id="todayBody"></tbody>
+        </table>
+      </div>
+      <button class="secondary" id="refreshToday" style="margin-top:10px">تحديث</button>
+    </div>
+
+    <!-- الموظفون -->
+    <div class="card hidden" data-pane="employees">
+      <h4 id="empFormTitle">إضافة موظف</h4>
+      <input type="hidden" id="empId">
+      <label>الاسم الكامل</label>
+      <input type="text" id="empName">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="empEmail">
+      <div class="row">
+        <div><label>بداية الدوام</label><input type="time" id="empStart" value="08:00"></div>
+        <div><label>نهاية الدوام</label><input type="time" id="empEnd" value="20:00"></div>
+        <div><label>فترة السماح (دقيقة)</label><input type="number" id="empGrace" min="0" value="5"></div>
+      </div>
+      <label>أيام الدوام</label>
+      <div class="row" id="empDays" style="margin-bottom:10px"></div>
+      <label><input type="checkbox" id="empActive" checked> نشط</label>
+      <label><input type="checkbox" id="empAdmin"> مدير</label>
+      <div class="row" style="margin-top:12px">
+        <button id="saveEmpBtn">حفظ</button>
+        <button class="secondary" id="resetEmpBtn">موظف جديد</button>
+      </div>
+
+      <h4 style="margin-top:18px">قائمة الموظفين</h4>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>الاسم</th><th>الدوام</th><th>الحالة</th><th></th></tr></thead>
+          <tbody id="empBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- إعدادات الفرع -->
+    <div class="card hidden" data-pane="settings">
+      <label>اسم الفرع</label>
+      <input type="text" id="setName">
+      <div class="row">
+        <div><label>خط العرض</label><input type="number" step="0.000001" id="setLat"></div>
+        <div><label>خط الطول</label><input type="number" step="0.000001" id="setLng"></div>
+      </div>
+      <label>نطاق التسجيل (متر)</label>
+      <input type="number" id="setRadius" min="5">
+      <label>أقصى خطأ مقبول في تحديد الموقع (متر)</label>
+      <input type="number" id="setAcc" min="10">
+      <div class="row" style="margin-top:10px">
+        <button id="saveSetBtn">حفظ الإعدادات</button>
+        <button class="secondary" id="useMyLocBtn">استخدام موقعي الحالي للفرع</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+// ===== إعدادات Supabase: ضع رابط المشروع والمفتاح العام (anon key) هنا =====
+const SUPABASE_URL = 'https://bngsmtmngpgccvdwiuvb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_PYlSmSMnfxN_G3ftsi0LFA__XDFc8SF';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const DAYS = [[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة'],[6,'السبت'],[7,'الأحد']];
+const STATUS = {
+  on_time: ['في الوقت', 'ok'],
+  late:    ['متأخر', 'warn'],
+  early:   ['انصراف مبكر', 'warn'],
+  off_day: ['يوم غير دوام', 'gray'],
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }) : '—';
+const badge = s => { if (!s) return '—'; const [t, c] = STATUS[s] || [s, 'gray']; return `<span class="badge ${c}">${t}</span>`; };
+const hm = t => (t || '').slice(0, 5);
+const isoDow = dateStr => { const d = new Date(dateStr + 'T12:00:00+03:00').getDay(); return d === 0 ? 7 : d; };
+
+let me = null;          // بيانات الموظف الحالي
+let qrTimer = null;     // مؤقت تحديث رمز QR للمدير
+let lastSlot = null, qrBusy = false;
+let scanner = null, scanBusy = false;
+let employeesCache = [];
+let msgTimer;
+
+function show(text, type = 'success') {
+  const m = $('msg');
+  m.textContent = text;
+  m.className = 'show ' + type;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => (m.className = ''), 6000);
+}
+
+function showView(name) {
+  ['authView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  $('logoutBtn').style.display = name === 'authView' ? 'none' : 'inline-block';
+}
+
+function getPosition() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('المتصفح لا يدعم تحديد الموقع'));
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      err => reject(new Error('يجب السماح بالوصول إلى الموقع: ' + err.message)),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
+}
+
+// ===== الدخول والتسجيل =====
+async function loadMe() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return showView('authView');
+
+  const { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
+  if (error) { show(error.message, 'error'); return showView('authView'); }
+  if (!data) {
+    await sb.auth.signOut();
+    show('هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', 'error');
+    return showView('authView');
+  }
+
+  me = data;
+  if (me.is_admin) {
+    showView('adminView');
+    openTab('qr');
+    startQr();
+  } else {
+    showView('employeeView');
+    renderEmployee();
+  }
+}
+
+// ===== واجهة الموظف =====
+function renderEmployee() {
+  $('welcome').textContent = 'مرحباً ' + me.full_name;
+  const days = me.work_days.map(d => DAYS.find(x => x[0] === d)?.[1]).join('، ');
+  $('schedule').textContent = `دوامك: ${hm(me.work_start)} - ${hm(me.work_end)} | السماح: ${me.grace_minutes} دقيقة | الأيام: ${days}`;
+  loadToday();
+}
+
+async function loadToday() {
+  // نعرض أحدث سجل إذا كان لليوم أو كان حضوراً مفتوحاً (وردية ليلية تمتد لليوم التالي)
+  const { data, error } = await sb.from('attendance').select('*')
+    .eq('employee_id', me.id).order('work_date', { ascending: false }).limit(1);
+  if (error) return show(error.message, 'error');
+  const rec = data?.[0];
+  const relevant = rec && (rec.work_date === todayStr() || rec.check_out_at === null);
+  $('todayStatus').innerHTML = relevant
+    ? `الحضور: ${fmtTime(rec.check_in_at)} ${badge(rec.check_in_status)}<br>` +
+      (rec.check_out_at
+        ? `الانصراف: ${fmtTime(rec.check_out_at)} ${badge(rec.check_out_status)}`
+        : 'الانصراف: لم يُسجَّل بعد')
+    : 'لم تسجّل حضورك اليوم بعد.';
+}
+
+async function startScan() {
+  $('scanBox').classList.remove('hidden');
+  scanner = new Html5Qrcode('reader');
+  try {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, onScanned, () => {});
+  } catch (e) {
+    show('تعذر فتح الكاميرا. تأكد من السماح بالوصول إليها.', 'error');
+    await stopScan();
+  }
+}
+
+async function stopScan() {
+  if (scanner) {
+    try { await scanner.stop(); } catch (_) {}
+    try { scanner.clear(); } catch (_) {}
+    scanner = null;
+  }
+  $('scanBox').classList.add('hidden');
+}
+
+async function onScanned(text) {
+  if (scanBusy) return;
+  scanBusy = true;
+  await stopScan();
+  try {
+    const pos = await getPosition();
+    const { data, error } = await sb.rpc('record_attendance', {
+      p_qr: text,
+      p_lat: pos.coords.latitude,
+      p_lng: pos.coords.longitude,
+      p_accuracy: pos.coords.accuracy,
+    });
+    if (error) throw error;
+    const label = STATUS[data.status]?.[0] ?? '';
+    show((data.action === 'check_in' ? 'تم تسجيل الحضور' : 'تم تسجيل الانصراف') + (label ? ': ' + label : ''));
+    loadToday();
+  } catch (e) {
+    show(e.message || 'حدث خطأ غير متوقع', 'error');
+  } finally {
+    scanBusy = false;
+  }
+}
+
+// ===== واجهة المدير: رمز QR =====
+function stopQr() {
+  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+}
+
+async function refreshQr() {
+  const nowSec = Math.floor(Date.now() / 1000);
+  $('qrCountdown').textContent = `يتغير الرمز بعد ${30 - (nowSec % 30)} ثانية`;
+  const slot = Math.floor(nowSec / 30);
+  if (qrBusy || slot === lastSlot) return;
+  qrBusy = true;
+  try {
+    const { data, error } = await sb.rpc('admin_current_qr');
+    if (error) throw error;
+    await QRCode.toCanvas($('qrCanvas'), data, { width: 300, margin: 2 });
+    lastSlot = slot;
+  } catch (e) {
+    show(e.message, 'error');
+  } finally {
+    qrBusy = false;
+  }
+}
+
+function startQr() {
+  stopQr();
+  lastSlot = null;
+  refreshQr();
+  qrTimer = setInterval(refreshQr, 1000);
+}
+
+// ===== واجهة المدير: التبويبات =====
+function openTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== name));
+  if (name === 'today') loadTodayAdmin();
+  if (name === 'employees') loadEmployees();
+  if (name === 'settings') loadSettings();
+}
+
+async function loadTodayAdmin() {
+  const d = todayStr();
+  $('todayDate').textContent = d;
+  const [emps, att] = await Promise.all([
+    sb.from('employees').select('id, full_name, work_days').eq('is_active', true).order('full_name'),
+    sb.from('attendance').select('*').eq('work_date', d),
+  ]);
+  if (emps.error || att.error) return show((emps.error || att.error).message, 'error');
+
+  const byEmp = Object.fromEntries(att.data.map(a => [a.employee_id, a]));
+  const iso = isoDow(d);
+  $('todayBody').innerHTML = emps.data.map(e => {
+    const a = byEmp[e.id];
+    if (!a) {
+      const st = e.work_days.includes(iso) ? '<span class="badge bad">غائب</span>' : badge('off_day');
+      return `<tr><td>${esc(e.full_name)}</td><td colspan="4">${st}</td></tr>`;
+    }
+    return `<tr><td>${esc(e.full_name)}</td>
+      <td>${fmtTime(a.check_in_at)}</td><td>${badge(a.check_in_status)}</td>
+      <td>${fmtTime(a.check_out_at)}</td><td>${badge(a.check_out_status)}</td></tr>`;
+  }).join('') || '<tr><td colspan="5">لا يوجد موظفون نشطون</td></tr>';
+}
+
+// ===== واجهة المدير: الموظفون =====
+function buildDays() {
+  $('empDays').innerHTML = DAYS.map(([n, l]) =>
+    `<label style="margin:0 0 0 10px"><input type="checkbox" class="dayChk" value="${n}"> ${l}</label>`).join('');
+}
+function setDays(arr) { document.querySelectorAll('.dayChk').forEach(c => (c.checked = arr.includes(Number(c.value)))); }
+function getDays() { return [...document.querySelectorAll('.dayChk')].filter(c => c.checked).map(c => Number(c.value)); }
+
+function resetEmpForm() {
+  $('empId').value = '';
+  $('empName').value = '';
+  $('empEmail').value = '';
+  $('empStart').value = '08:00';
+  $('empEnd').value = '20:00';
+  $('empGrace').value = 5;
+  $('empActive').checked = true;
+  $('empAdmin').checked = false;
+  setDays([1, 2, 3, 4, 5, 6, 7]);
+  $('empFormTitle').textContent = 'إضافة موظف';
+}
+
+async function loadEmployees() {
+  const { data, error } = await sb.from('employees').select('*').order('full_name');
+  if (error) return show(error.message, 'error');
+  employeesCache = data;
+  $('empBody').innerHTML = data.map(e => `<tr>
+      <td>${esc(e.full_name)}<br><span class="muted">${esc(e.email)}</span></td>
+      <td>${hm(e.work_start)} - ${hm(e.work_end)}<br><span class="muted">سماح ${e.grace_minutes} د</span></td>
+      <td>${e.user_id ? '<span class="badge ok">مسجّل</span>' : '<span class="badge gray">لم يسجّل بعد</span>'}
+          ${e.is_active ? '' : '<span class="badge bad">موقوف</span>'}</td>
+      <td><button class="secondary" onclick="editEmployee('${e.id}')">تعديل</button></td>
+    </tr>`).join('') || '<tr><td colspan="4">لا يوجد موظفون بعد</td></tr>';
+}
+
+function editEmployee(id) {
+  const e = employeesCache.find(x => x.id === id);
+  if (!e) return;
+  $('empId').value = e.id;
+  $('empName').value = e.full_name;
+  $('empEmail').value = e.email;
+  $('empStart').value = hm(e.work_start);
+  $('empEnd').value = hm(e.work_end);
+  $('empGrace').value = e.grace_minutes;
+  $('empActive').checked = e.is_active;
+  $('empAdmin').checked = e.is_admin;
+  setDays(e.work_days);
+  $('empFormTitle').textContent = 'تعديل: ' + e.full_name;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function saveEmployee() {
+  const row = {
+    full_name: $('empName').value.trim(),
+    email: $('empEmail').value.trim().toLowerCase(),
+    work_start: $('empStart').value,
+    work_end: $('empEnd').value,
+    grace_minutes: Number($('empGrace').value) || 0,
+    work_days: getDays(),
+    is_active: $('empActive').checked,
+    is_admin: $('empAdmin').checked,
+  };
+  if (!row.full_name || !row.email) return show('الاسم والبريد الإلكتروني مطلوبان', 'error');
+  if (!row.work_days.length) return show('اختر يوم دوام واحداً على الأقل', 'error');
+
+  const id = $('empId').value;
+  const res = id
+    ? await sb.from('employees').update(row).eq('id', id)
+    : await sb.from('employees').insert(row);
+  if (res.error) return show(res.error.message, 'error');
+
+  show('تم حفظ بيانات الموظف');
+  resetEmpForm();
+  loadEmployees();
+}
+
+// ===== واجهة المدير: إعدادات الفرع =====
+async function loadSettings() {
+  const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
+  if (error) return show(error.message, 'error');
+  $('setName').value = data.office_name;
+  $('setLat').value = data.office_lat;
+  $('setLng').value = data.office_lng;
+  $('setRadius').value = data.radius_m;
+  $('setAcc').value = data.max_accuracy_m;
+}
+
+async function saveSettings() {
+  const { error } = await sb.from('settings').update({
+    office_name: $('setName').value.trim(),
+    office_lat: Number($('setLat').value),
+    office_lng: Number($('setLng').value),
+    radius_m: Number($('setRadius').value),
+    max_accuracy_m: Number($('setAcc').value),
+  }).eq('id', 1);
+  if (error) return show(error.message, 'error');
+  show('تم حفظ إعدادات الفرع');
+}
+
+async function useMyLocation() {
+  try {
+    const p = await getPosition();
+    $('setLat').value = p.coords.latitude.toFixed(6);
+    $('setLng').value = p.coords.longitude.toFixed(6);
+    show('تم تعبئة الإحداثيات من موقعك الحالي. اضغط حفظ بعد التأكد.');
+  } catch (e) {
+    show(e.message, 'error');
+  }
+}
+
+// ===== التهيئة =====
+async function init() {
+  buildDays();
+  resetEmpForm();
+
+  document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => openTab(b.dataset.tab)));
+
+  $('loginBtn').onclick = async () => {
+    const { error } = await sb.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value,
+    });
+    if (error) return show(error.message, 'error');
+    loadMe();
+  };
+
+  $('signupBtn').onclick = async () => {
+    const { data, error } = await sb.auth.signUp({
+      email: $('email').value.trim(),
+      password: $('password').value,
+    });
+    if (error) return show(error.message, 'error');
+    if (data.session) return loadMe();
+    show('تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.');
+  };
+
+  $('logoutBtn').onclick = async () => {
+    await stopScan();
+    stopQr();
+    await sb.auth.signOut();
+    me = null;
+    showView('authView');
+  };
+
+  $('scanBtn').onclick = startScan;
+  $('stopScanBtn').onclick = stopScan;
+  $('refreshToday').onclick = loadTodayAdmin;
+  $('saveEmpBtn').onclick = saveEmployee;
+  $('resetEmpBtn').onclick = resetEmpForm;
+  $('saveSetBtn').onclick = saveSettings;
+  $('useMyLocBtn').onclick = useMyLocation;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  loadMe();
+}
+
+init();
+</script>
+</body>
+</html>
