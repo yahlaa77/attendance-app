@@ -104,15 +104,19 @@ create or replace function public.link_employee_on_signup() returns trigger
 language plpgsql security definer set search_path = public
 as $$
 begin
-  update public.employees
-     set user_id = new.id
-   where lower(email) = lower(new.email) and user_id is null;
+  -- نربط الحساب بسجل الموظف بعد تأكيد البريد فقط، حتى لا يستطيع أحد حجز بريد غيره
+  if new.email_confirmed_at is not null then
+    update public.employees
+       set user_id = new.id
+     where lower(email) = lower(new.email) and user_id is null;
+  end if;
   return new;
 end $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
+drop trigger if exists on_auth_user_linked on auth.users;
+create trigger on_auth_user_linked
+  after insert or update of email_confirmed_at on auth.users
   for each row execute function public.link_employee_on_signup();
 
 -- ---------- رمز QR المتغير كل 30 ثانية (للمدير فقط) ----------
