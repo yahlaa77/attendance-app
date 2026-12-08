@@ -164,7 +164,11 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script type="module">
+  // مكتبة توليد QR: النسخة الجاهزة للمتصفح (ESM) من jsDelivr، وتُتاح كمتغير عام QRCode
+  import * as qr from 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm';
+  window.QRCode = qr.default && qr.default.toCanvas ? qr.default : qr;
+</script>
 <script>
 // ===== إعدادات Supabase: ضع رابط المشروع والمفتاح العام (anon key) هنا =====
 const SUPABASE_URL = 'https://bngsmtmngpgccvdwiuvb.supabase.co';
