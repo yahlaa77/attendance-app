@@ -52,6 +52,7 @@
       <li><strong>سجل الحضور والانصراف:</strong> وقت كل تسجيل، والحالة (في الوقت أو متأخر أو مبكر أو يوم إجازة للفرع)، والمسافة التقريبية من مدخل الفرع وقت التسجيل.</li>
       <li><strong>طلبات الإجازة:</strong> التواريخ والحالة والسبب إن كتبته.</li>
       <li><strong>بيانات الرواتب:</strong> الراتب الشهري، والمكافآت، والخصومات، وصافي الراتب المحسوب. يطّلع عليها المدير فقط.</li>
+      <li><strong>سجل التغييرات:</strong> نحفظ من قام بكل تغيير ومتى، والقيمة قبل التغيير وبعده، في تصحيح الحضور وحذفه (مع السبب الذي كتبه المدير)، وفي بيانات الموظفين (الدوام والصلاحيات والحالة)، وفي الرواتب والمكافآت والخصومات وطلبات الإجازة وإعدادات الفرع. لا يحفظ السجل أسماء الموظفين أو بريدهم الإلكتروني، ولا نص سبب الإجازة. يطّلع عليه المدير فقط.</li>
     </ul>
     <p>لا نحفظ إحداثيات GPS الخام، ولا نتتبع موقعك في الخلفية. يُطلب الموقع لحظة مسح رمز الحضور أو الانصراف فقط، ثم تُحسب المسافة على الخادم ولا تُحفظ الإحداثيات.</p>
 
@@ -62,18 +63,19 @@
     </ul>
 
     <h2>4. لماذا نستخدم البيانات</h2>
-    <p>لتسجيل الحضور والانصراف، وحساب الرواتب والخصومات والمكافآت، وإعداد التقارير للمدير، وحماية الحسابات من الدخول غير المصرح به.</p>
+    <p>لتسجيل الحضور والانصراف، وتصحيح السجلات عند الخطأ مع تسجيل كل تعديل، وحساب الرواتب والخصومات والمكافآت، وإعداد التقارير للمدير، وعمل نسخ احتياطية لبيانات الفرع، وحماية الحسابات من الدخول غير المصرح به.</p>
 
     <h2>5. من يطّلع على البيانات</h2>
     <ul>
-      <li>المدير: صلاحية الاطلاع على بيانات الفرع كاملة.</li>
+      <li>المدير: صلاحية الاطلاع على بيانات الفرع كاملة، بما فيها سجل التغييرات، ويستطيع تنزيل نسخة احتياطية منها.</li>
       <li>الموظف: يرى سجل حضوره وطلبات إجازاته فقط.</li>
       <li>مزوّدو الخدمة: <strong>Supabase</strong> لقاعدة البيانات وتسجيل الدخول، و<strong>GitHub Pages</strong> لاستضافة التطبيق، و<strong>jsDelivr</strong> و<strong>Google Fonts</strong> لتحميل مكتبات الواجهة والخطوط. عند تحميل هذه الملفات قد تصل عنوان IP جهازك إلى مزوّديها.</li>
     </ul>
     <p>لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
 
     <h2>6. مدة الاحتفاظ</h2>
-    <p>تُحفظ سجلات الحضور والرواتب للمدة التي تتطلبها الأنظمة المعمول بها. عند حذف الحساب تُحذف بيانات الهوية وبيانات الدخول (الاسم والبريد وكلمة المرور)، ويُحذف نص سبب الإجازة إن وُجد، وتبقى سجلات الحضور والرواتب وطلبات الإجازة (التواريخ والحالة) للفرع بلا اسم أو بريد مرتبط بك.</p>
+    <p>تُحفظ سجلات الحضور والرواتب وسجل التغييرات للمدة التي تتطلبها الأنظمة المعمول بها. عند حذف الحساب تُحذف بيانات الهوية وبيانات الدخول (الاسم والبريد وكلمة المرور)، ويُحذف نص سبب الإجازة إن وُجد، وتبقى سجلات الحضور والرواتب وسجل التغييرات وطلبات الإجازة (التواريخ والحالة) للفرع بلا اسم أو بريد مرتبط بك.</p>
+    <p>النسخة الاحتياطية التي ينزّلها المدير تُحفظ خارج التطبيق، وتحتوي على بيانات الرواتب والحضور. يتحمّل المدير مسؤولية حفظها بأمان وحذفها عند انتهاء الحاجة إليها، ولا يمسح حذف الحساب النسخ التي نُزّلت قبله، لأنها خارج التطبيق.</p>
 
     <h2>7. حذف الحساب</h2>
     <p>يمكنك حذف حسابك بنفسك من داخل التطبيق: في شاشة الموظف أو في تبويب "إعدادات الفرع" للمدير، بالضغط على "حذف حسابي نهائياً". لا يمكن حذف حساب المدير الوحيد قبل إضافة مدير آخر.</p>
@@ -101,6 +103,7 @@
       <li><strong>Attendance records:</strong> the time of each check-in and check-out, the status (on time, late, early or branch day off), and the approximate distance from the branch entrance at the time of the check.</li>
       <li><strong>Leave requests:</strong> dates, status and the reason if you wrote one.</li>
       <li><strong>Payroll data:</strong> monthly salary, bonuses, deductions and the calculated net pay. Only the manager can see it.</li>
+      <li><strong>Change log:</strong> we record who made each change and when, with the values before and after it, for attendance corrections and deletions (with the reason the manager entered), and for changes to employee records (working hours, roles and status), salaries, bonuses, deductions, leave requests and branch settings. The log does not store employee names or email addresses, or the free-text reason of leave requests. Only the manager can see it.</li>
     </ul>
     <p>We do not store raw GPS coordinates, and we do not track your location in the background. Location is requested only at the moment you scan the check-in or check-out code. The distance is calculated on the server, and the coordinates are not saved.</p>
 
@@ -111,18 +114,19 @@
     </ul>
 
     <h2>4. Why we use the data</h2>
-    <p>To record attendance and check-out, to calculate salaries, deductions and bonuses, to prepare reports for the manager, and to protect accounts from unauthorised access.</p>
+    <p>To record attendance and check-out, to correct records when a mistake is found while keeping a log of every change, to calculate salaries, deductions and bonuses, to prepare reports for the manager, to make backup copies of branch data, and to protect accounts from unauthorised access.</p>
 
     <h2>5. Who can access the data</h2>
     <ul>
-      <li>The manager: can see all branch data.</li>
+      <li>The manager: can see all branch data, including the change log, and can download a backup copy of it.</li>
       <li>Employees: can see only their own attendance records and leave requests.</li>
       <li>Service providers: <strong>Supabase</strong> for the database and sign-in, <strong>GitHub Pages</strong> to host the app, and <strong>jsDelivr</strong> and <strong>Google Fonts</strong> to load interface libraries and fonts. When these files load, your device IP address may reach those providers.</li>
     </ul>
     <p>We do not sell your data and we do not use it for advertising.</p>
 
     <h2>6. How long we keep data</h2>
-    <p>Attendance and payroll records are kept for as long as the applicable regulations require. When you delete your account, your identity and sign-in data (name, email and password) are deleted, and the free-text reason of your leave requests is removed. Attendance records, payroll records, and leave dates and statuses stay for the branch, with no name or email linked to you.</p>
+    <p>Attendance and payroll records and the change log are kept for as long as the applicable regulations require. When you delete your account, your identity and sign-in data (name, email and password) are deleted, and the free-text reason of your leave requests is removed. Attendance records, payroll records, the change log, and leave dates and statuses stay for the branch, with no name or email linked to you.</p>
+    <p>A backup file the manager downloads is stored outside the app and contains salary and attendance data. The manager is responsible for storing it securely and deleting it when it is no longer needed. Deleting an account does not remove backup files downloaded before the deletion, because they are outside the app.</p>
 
     <h2>7. Deleting your account</h2>
     <p>You can delete your account yourself inside the app: on the employee screen, or in the manager's "Branch settings" tab, press "Delete my account". The only active manager cannot delete their account until another manager is added.</p>
