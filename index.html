@@ -113,17 +113,27 @@
   label, .label {
     display: block; font-size: .9rem; font-weight: 600; color: var(--text-soft); margin: 14px 0 6px;
   }
-  input[type=text], input[type=email], input[type=password], input[type=time], input[type=number] {
+  input[type=text], input[type=email], input[type=password], input[type=time], input[type=number],
+  input[type=date], input[type=month], textarea {
     width: 100%; padding: 12px 14px;
     border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
     background: #fff; font: inherit; font-size: 16px; color: var(--text);
     transition: border-color .15s, box-shadow .15s;
   }
   input[type=text]:focus, input[type=email]:focus, input[type=password]:focus,
-  input[type=time]:focus, input[type=number]:focus {
+  input[type=time]:focus, input[type=number]:focus, input[type=date]:focus,
+  input[type=month]:focus, textarea:focus {
     outline: none; border-color: var(--accent); box-shadow: var(--ring);
   }
-  input[type=email], input[type=password], input[type=time], input[type=number] { direction: ltr; text-align: start; }
+  input[type=email], input[type=password], input[type=time], input[type=number],
+  input[type=date], input[type=month] { direction: ltr; text-align: start; }
+  textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+  .inline-field { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; color: var(--text-soft); }
+  .inline-field input { width: auto; min-width: 170px; }
+  .pay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  input.cell-input { width: 130px; padding: 8px 10px; }
+  .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 700; background: var(--surface-alt); border-top: 1px solid var(--border-strong); }
   input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 16px; }
   .f-full { grid-column: 1 / -1; }
@@ -356,6 +366,40 @@
         <button type="button" class="btn btn-outline btn-block" id="stopScanBtn" data-i18n="cancel" style="margin-top:12px">إلغاء</button>
       </div>
     </div>
+    <!-- طلب إجازة -->
+    <div class="card">
+      <h3 class="card-title" data-i18n="leaveTitle">طلب إجازة</h3>
+      <div class="grid">
+        <div>
+          <label for="leaveFrom" data-i18n="leaveFrom">من تاريخ</label>
+          <input type="date" id="leaveFrom">
+        </div>
+        <div>
+          <label for="leaveTo" data-i18n="leaveTo">إلى تاريخ</label>
+          <input type="date" id="leaveTo">
+        </div>
+        <div class="f-full">
+          <label for="leaveReason" data-i18n="leaveReason">السبب (اختياري)</label>
+          <textarea id="leaveReason" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="leaveSendBtn" data-i18n="leaveSend">إرسال الطلب</button>
+      </div>
+      <p class="muted" style="margin-top:12px" data-i18n="leaveMailHint">يُحفظ الطلب لدى المدير، ثم يفتح تطبيق البريد رسالة جاهزة إليه؛ اضغط إرسال فيها.</p>
+      <h3 class="section-title" data-i18n="leaveMine">طلباتي</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thPeriod">الفترة</th>
+              <th data-i18n="thStatus">الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="myLeaveBody"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <!-- واجهة المدير -->
@@ -364,6 +408,8 @@
       <button type="button" data-tab="qr" class="active" data-i18n="tabQr">رمز QR</button>
       <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
       <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
+      <button type="button" data-tab="leave" data-i18n="tabLeave">طلبات الإجازة</button>
+      <button type="button" data-tab="payroll" data-i18n="tabPayroll">الرواتب والتقارير</button>
       <button type="button" data-tab="settings" data-i18n="tabSettings">إعدادات الفرع</button>
     </nav>
 
@@ -453,12 +499,79 @@
       </div>
     </div>
 
+    <!-- طلبات الإجازة -->
+    <div class="card hidden" data-pane="leave">
+      <div class="pane-head">
+        <h3 class="card-title" data-i18n="tabLeave">طلبات الإجازة</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshLeave" data-i18n="refresh">تحديث</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thName">الاسم</th>
+              <th data-i18n="thPeriod">الفترة</th>
+              <th data-i18n="thDays">الأيام</th>
+              <th data-i18n="thReason">السبب</th>
+              <th data-i18n="thStatus">الحالة</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leaveBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- الرواتب والتقارير -->
+    <div class="card hidden" data-pane="payroll">
+      <div class="pane-head">
+        <div class="pay-controls">
+          <label class="inline-field"><span data-i18n="payMonth">الشهر</span>
+            <input type="month" id="payMonth"></label>
+          <button type="button" class="btn btn-outline btn-sm" id="payCalcBtn" data-i18n="payCalc">احسب التقرير</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-bottom:14px" data-i18n="payNotes">الخصم اليومي = الراتب ÷ 30.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thName">الاسم</th>
+              <th data-i18n="thSalary">الراتب الشهري</th>
+              <th data-i18n="thWorkDays">أيام الدوام</th>
+              <th data-i18n="thPresent">حضور</th>
+              <th data-i18n="thAbsent">غياب</th>
+              <th data-i18n="thLeave">إجازة</th>
+              <th data-i18n="thLateCount">مرات التأخير</th>
+              <th data-i18n="thLateMin">دقائق التأخير</th>
+              <th data-i18n="thNoOut">بدون انصراف</th>
+              <th data-i18n="thBase">المستحق</th>
+              <th data-i18n="thAbsDed">خصم الغياب</th>
+              <th data-i18n="thLateDed">خصم التأخير</th>
+              <th data-i18n="thNet">الصافي</th>
+            </tr>
+          </thead>
+          <tbody id="payBody"></tbody>
+          <tfoot id="payFoot"></tfoot>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="paySaveBtn" data-i18n="paySaveSalaries">حفظ الرواتب</button>
+        <button type="button" class="btn btn-outline" id="payCsvBtn" data-i18n="payCsv">تنزيل CSV</button>
+        <button type="button" class="btn btn-outline" id="payMailBtn" data-i18n="payMail">إرسال التقرير بالبريد</button>
+      </div>
+    </div>
+
     <!-- إعدادات الفرع -->
     <div class="card hidden" data-pane="settings">
       <div class="grid">
         <div class="f-full">
           <label for="setName" data-i18n="setNameLabel">اسم الفرع</label>
           <input type="text" id="setName" dir="auto">
+        </div>
+        <div class="f-full">
+          <label for="setManagerEmail" data-i18n="managerEmailLabel">البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)</label>
+          <input type="email" id="setManagerEmail" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
         <div>
           <label for="setLat" data-i18n="latLabel">خط العرض</label>
@@ -619,6 +732,56 @@ const STR = {
   err_session: { ar: 'انتهت صلاحية رابط تعيين كلمة المرور. اطلب رابطاً جديداً.', en: 'The password link has expired. Request a new one.', bn: 'পাসওয়ার্ড লিংকের মেয়াদ শেষ। নতুন লিংক চান।', hi: 'पासवर्ड लिंक की अवधि समाप्त हो गई है। नया लिंक माँगें।' },
   err_same_pw: { ar: 'يجب أن تكون كلمة المرور الجديدة مختلفة عن القديمة.', en: 'The new password must be different from the old one.', bn: 'নতুন পাসওয়ার্ড আগেরটি থেকে আলাদা হতে হবে।', hi: 'नया पासवर्ड पुराने से अलग होना चाहिए।' },
   err_dup_emp: { ar: 'هذا البريد مسجّل لموظف آخر.', en: 'This email belongs to another employee.', bn: 'এই ইমেইলটি অন্য একজন কর্মীর।', hi: 'यह ईमेल किसी और कर्मचारी का है।' },
+  tabLeave: { ar: 'طلبات الإجازة', en: 'Leave requests', bn: 'ছুটির আবেদন', hi: 'छुट्टी के अनुरोध' },
+  tabPayroll: { ar: 'الرواتب والتقارير', en: 'Payroll & reports', bn: 'বেতন ও প্রতিবেদন', hi: 'वेतन और रिपोर्ट' },
+  leaveTitle: { ar: 'طلب إجازة', en: 'Leave request', bn: 'ছুটির আবেদন', hi: 'छुट्टी का अनुरोध' },
+  leaveFrom: { ar: 'من تاريخ', en: 'From', bn: 'শুরুর তারিখ', hi: 'शुरू की तारीख' },
+  leaveTo: { ar: 'إلى تاريخ', en: 'To', bn: 'শেষ তারিখ', hi: 'अंतिम तारीख' },
+  leaveReason: { ar: 'السبب (اختياري)', en: 'Reason (optional)', bn: 'কারণ (ঐচ্ছিক)', hi: 'कारण (वैकल्पिक)' },
+  leaveSend: { ar: 'إرسال الطلب', en: 'Send request', bn: 'আবেদন পাঠান', hi: 'अनुरोध भेजें' },
+  leaveMailHint: { ar: 'يُحفظ الطلب لدى المدير، ثم يفتح تطبيق البريد رسالة جاهزة إليه؛ اضغط إرسال فيها.', en: 'The request is saved, then your mail app opens a ready message to the manager. Press Send there.', bn: 'আবেদনটি সংরক্ষিত হবে, তারপর মেইল অ্যাপে ম্যানেজারের জন্য একটি প্রস্তুত বার্তা খুলবে। সেখানে পাঠান চাপুন।', hi: 'अनुरोध सेव होगा, फिर मेल ऐप में मैनेजर के लिए तैयार संदेश खुलेगा। वहाँ भेजें दबाएँ।' },
+  leaveMine: { ar: 'طلباتي', en: 'My requests', bn: 'আমার আবেদনসমূহ', hi: 'मेरे अनुरोध' },
+  leaveNone: { ar: 'لا توجد طلبات بعد.', en: 'No requests yet.', bn: 'এখনও কোনো আবেদন নেই।', hi: 'अभी कोई अनुरोध नहीं है।' },
+  leaveNeedDates: { ar: 'اختر تاريخ البداية والنهاية.', en: 'Choose the start and end dates.', bn: 'শুরু ও শেষ তারিখ বেছে নিন।', hi: 'शुरू और अंतिम तारीख चुनें।' },
+  leaveBadRange: { ar: 'تاريخ النهاية لا يمكن أن يسبق تاريخ البداية.', en: 'The end date cannot be before the start date.', bn: 'শেষ তারিখ শুরুর তারিখের আগে হতে পারে না।', hi: 'अंतिम तारीख शुरू की तारीख से पहले नहीं हो सकती।' },
+  leaveSent: { ar: 'تم حفظ طلب الإجازة. أرسله من تطبيق البريد الذي فُتح.', en: 'Leave request saved. Send it from the mail app that opened.', bn: 'ছুটির আবেদন সংরক্ষিত হয়েছে। যে মেইল অ্যাপ খুলেছে সেখান থেকে পাঠান।', hi: 'छुट्टी का अनुरोध सेव हो गया। खुले मेल ऐप से इसे भेजें।' },
+  leaveMailSubject: { ar: 'طلب إجازة - {name}', en: 'Leave request - {name}', bn: 'ছুটির আবেদন - {name}', hi: 'छुट्टी का अनुरोध - {name}' },
+  leaveMailBody: { ar: 'الاسم: {name}\nمن: {from}\nإلى: {to}\nعدد الأيام: {days}\nالسبب: {reason}', en: 'Name: {name}\nFrom: {from}\nTo: {to}\nDays: {days}\nReason: {reason}', bn: 'নাম: {name}\nশুরু: {from}\nশেষ: {to}\nদিন: {days}\nকারণ: {reason}', hi: 'नाम: {name}\nशुरू: {from}\nअंत: {to}\nदिन: {days}\nकारण: {reason}' },
+  leave_pending: { ar: 'قيد المراجعة', en: 'Pending', bn: 'অপেক্ষমাণ', hi: 'लंबित' },
+  leave_approved: { ar: 'معتمدة', en: 'Approved', bn: 'অনুমোদিত', hi: 'स्वीकृत' },
+  leave_rejected: { ar: 'مرفوضة', en: 'Rejected', bn: 'প্রত্যাখ্যাত', hi: 'अस्वीकृत' },
+  leaveApprove: { ar: 'قبول', en: 'Approve', bn: 'অনুমোদন', hi: 'स्वीकृत करें' },
+  leaveReject: { ar: 'رفض', en: 'Reject', bn: 'প্রত্যাখ্যান', hi: 'अस्वीकार करें' },
+  leaveUpdated: { ar: 'تم تحديث حالة الطلب.', en: 'Request status updated.', bn: 'আবেদনের অবস্থা আপডেট হয়েছে।', hi: 'अनुरोध की स्थिति अपडेट हो गई।' },
+  thPeriod: { ar: 'الفترة', en: 'Period', bn: 'সময়কাল', hi: 'अवधि' },
+  thDays: { ar: 'الأيام', en: 'Days', bn: 'দিন', hi: 'दिन' },
+  thReason: { ar: 'السبب', en: 'Reason', bn: 'কারণ', hi: 'कारण' },
+  payMonth: { ar: 'الشهر', en: 'Month', bn: 'মাস', hi: 'महीना' },
+  payCalc: { ar: 'احسب التقرير', en: 'Calculate', bn: 'হিসাব করুন', hi: 'गणना करें' },
+  payNotes: { ar: 'الخصم اليومي = الراتب ÷ 30. الغياب: يوم دوام بلا حضور وبلا إجازة معتمدة. التأخير: كل دقيقة بعد فترة السماح تُخصم بسعر الدقيقة، ولا يتجاوز خصم اليوم الواحد قيمة يوم كامل. الإجازة المعتمدة لا تُخصم، ومن بدأ في منتصف الشهر يُحسب له الراتب بالتناسب. هذه حسابات تقريبية للمراجعة قبل الصرف.', en: 'Daily deduction = salary ÷ 30. Absence: a working day with no check-in and no approved leave. Lateness: each minute after the grace period is deducted at the per-minute rate, and the deduction for one day never exceeds a full day’s pay. Approved leave is not deducted. An employee who started mid-month is paid pro rata. These are estimates to review before payment.', bn: 'দৈনিক কর্তন = বেতন ÷ ৩০। অনুপস্থিতি: কর্মদিবসে চেক-ইন ও অনুমোদিত ছুটি না থাকলে। দেরি: গ্রেস সময়ের পরের প্রতিটি মিনিট মিনিট-হারে কাটা হয়; এক দিনের কর্তন পূর্ণ দিনের বেতনের বেশি হয় না। অনুমোদিত ছুটি কাটা হয় না। মাসের মাঝে যোগ দিলে আনুপাতিক বেতন দেওয়া হয়। এগুলো পরিশোধের আগে যাচাইয়ের আনুমানিক হিসাব।', hi: 'दैनिक कटौती = वेतन ÷ 30। अनुपस्थिति: कार्यदिवस पर न चेक-इन हुआ और न स्वीकृत छुट्टी है। देर: ग्रेस अवधि के बाद हर मिनट प्रति-मिनट दर से कटता है, और एक दिन की कटौती पूरे दिन के वेतन से अधिक नहीं होती। स्वीकृत छुट्टी नहीं काटी जाती। महीने के बीच जुड़ने वाले कर्मचारी को आनुपातिक वेतन मिलता है। ये भुगतान से पहले की समीक्षा के लिए अनुमानित हिसाब हैं।' },
+  payInactive: { ar: 'غير نشط', en: 'Inactive', bn: 'নিষ্ক্রিয়', hi: 'निष्क्रिय' },
+  paySaveSalaries: { ar: 'حفظ الرواتب', en: 'Save salaries', bn: 'বেতন সংরক্ষণ করুন', hi: 'वेतन सेव करें' },
+  payCsv: { ar: 'تنزيل CSV', en: 'Download CSV', bn: 'CSV ডাউনলোড', hi: 'CSV डाउनलोड करें' },
+  payMail: { ar: 'إرسال التقرير بالبريد', en: 'Email the report', bn: 'প্রতিবেদন ইমেইল করুন', hi: 'रिपोर्ट ईमेल करें' },
+  payBadSalary: { ar: 'الراتب يجب أن يكون رقماً موجباً.', en: 'Salary must be a positive number.', bn: 'বেতন একটি ধনাত্মক সংখ্যা হতে হবে।', hi: 'वेतन एक धनात्मक संख्या होनी चाहिए।' },
+  paySaved: { ar: 'تم حفظ الرواتب وتحديث التقرير.', en: 'Salaries saved and the report updated.', bn: 'বেতন সংরক্ষিত হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'वेतन सेव हो गया और रिपोर्ट अपडेट हो गई।' },
+  payMailSubject: { ar: 'تقرير الحضور والرواتب - {m}', en: 'Attendance and payroll report - {m}', bn: 'উপস্থিতি ও বেতন প্রতিবেদন - {m}', hi: 'उपस्थिति और वेतन रिपोर्ट - {m}' },
+  payMailLine: { ar: '{name}: غياب {absent} يوم، تأخير {late} دقيقة، خصم {ded} ر.س، الصافي {net} ر.س', en: '{name}: {absent} day(s) absent, {late} min late, deduction {ded} SAR, net {net} SAR', bn: '{name}: {absent} দিন অনুপস্থিত, {late} মিনিট দেরি, কর্তন {ded} রিয়াল, নিট {net} রিয়াল', hi: '{name}: {absent} दिन अनुपस्थित, {late} मिनट देर, कटौती {ded} रियाल, शुद्ध {net} रियाल' },
+  payMailTotal: { ar: 'إجمالي الخصومات: {ded} ر.س · إجمالي الصافي: {net} ر.س', en: 'Total deductions: {ded} SAR · Total net: {net} SAR', bn: 'মোট কর্তন: {ded} রিয়াল · মোট নিট: {net} রিয়াল', hi: 'कुल कटौती: {ded} रियाल · कुल शुद्ध: {net} रियाल' },
+  thSalary: { ar: 'الراتب الشهري', en: 'Monthly salary', bn: 'মাসিক বেতন', hi: 'मासिक वेतन' },
+  thWorkDays: { ar: 'أيام الدوام', en: 'Working days', bn: 'কর্মদিবস', hi: 'कार्यदिवस' },
+  thPresent: { ar: 'حضور', en: 'Present', bn: 'উপস্থিত', hi: 'उपस्थित' },
+  thAbsent: { ar: 'غياب', en: 'Absent', bn: 'অনুপস্থিত', hi: 'अनुपस्थित' },
+  thLeave: { ar: 'إجازة', en: 'Leave', bn: 'ছুটি', hi: 'छुट्टी' },
+  thLateCount: { ar: 'مرات التأخير', en: 'Late times', bn: 'দেরির সংখ্যা', hi: 'देर की बार' },
+  thLateMin: { ar: 'دقائق التأخير', en: 'Late minutes', bn: 'দেরির মিনিট', hi: 'देर के मिनट' },
+  thNoOut: { ar: 'بدون انصراف', en: 'No check-out', bn: 'চেক-আউট নেই', hi: 'चेक-आउट नहीं' },
+  thBase: { ar: 'المستحق', en: 'Earned', bn: 'প্রাপ্য', hi: 'देय राशि' },
+  thAbsDed: { ar: 'خصم الغياب', en: 'Absence deduction', bn: 'অনুপস্থিতির কর্তন', hi: 'अनुपस्थिति कटौती' },
+  thLateDed: { ar: 'خصم التأخير', en: 'Lateness deduction', bn: 'দেরির কর্তন', hi: 'देर की कटौती' },
+  thNet: { ar: 'الصافي', en: 'Net pay', bn: 'নিট বেতন', hi: 'शुद्ध वेतन' },
+  total: { ar: 'الإجمالي', en: 'Total', bn: 'মোট', hi: 'कुल' },
+  managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
 };
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
@@ -785,6 +948,7 @@ function renderEmployee() {
   const days = [...me.work_days].sort((a, b) => a - b).map(d => t('day' + d)).join(LANGS[lang].sep);
   $('schedule').textContent = t('scheduleFmt', { start: hm(me.work_start), end: hm(me.work_end), grace: me.grace_minutes, days });
   loadToday();
+  loadMyLeaves();
 }
 
 async function loadToday() {
@@ -891,6 +1055,8 @@ function openTab(name) {
   if (name === 'today') loadTodayAdmin();
   if (name === 'employees') loadEmployees();
   if (name === 'settings') loadSettings();
+  if (name === 'leave') loadLeaveAdmin();
+  if (name === 'payroll') runPayroll();
 }
 
 async function loadTodayAdmin() {
@@ -1010,6 +1176,8 @@ async function loadSettings() {
   $('setLng').value = data.office_lng;
   $('setRadius').value = data.radius_m;
   $('setAcc').value = data.max_accuracy_m;
+  $('setManagerEmail').value = data.manager_email || '';
+  managerEmailCache = data.manager_email || '';
 }
 
 async function saveSettings() {
@@ -1019,8 +1187,10 @@ async function saveSettings() {
     office_lng: Number($('setLng').value),
     radius_m: Number($('setRadius').value),
     max_accuracy_m: Number($('setAcc').value),
+    manager_email: $('setManagerEmail').value.trim(),
   }).eq('id', 1);
   if (error) return show(error.message, 'error');
+  managerEmailCache = null;
   show('savedSettings');
 }
 
@@ -1035,10 +1205,283 @@ async function useMyLocation() {
   }
 }
 
+// ===== الرواتب والإجازات والتقارير =====
+// الحضور يُحسب بتوقيت الرياض (UTC+3 ثابت بلا توقيت صيفي)
+/* PAYROLL:BEGIN */
+const RIYADH_MS = 3 * 3600 * 1000;
+const DAY_MS = 86400000;
+const PAY_DAYS = 30;                       // الخصم اليومي = الراتب الشهري ÷ 30
+
+const r2 = x => Math.round(x * 100) / 100;
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+function isoDayOf(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 = الأحد
+  return wd === 0 ? 7 : wd;                                  // 1 = الاثنين ... 7 = الأحد
+}
+// وقت محدد (HH:MM) في يوم معين بتوقيت الرياض، بالمللي ثانية
+function riyadhAt(dateStr, timeStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm, ss = 0] = timeStr.split(':').map(Number);
+  return Date.UTC(y, m - 1, d) - RIYADH_MS + (hh * 3600 + mm * 60 + ss) * 1000;
+}
+const toRiyadhDate = iso => new Date(Date.parse(iso) + RIYADH_MS).toISOString().slice(0, 10);
+function shiftHours(workStart, workEnd) {
+  const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  let diff = toMin(workEnd) - toMin(workStart);
+  if (diff <= 0) diff += 24 * 60;                            // وردية ليلية تنتهي في اليوم التالي
+  return diff / 60;
+}
+function daysBetween(from, to) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS) + 1;
+}
+
+// يحسب تقرير شهر واحد لموظف واحد
+// records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
+function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs) {
+  const hours = shiftHours(emp.work_start, emp.work_end);
+  const daily = monthlySalary / PAY_DAYS;
+  const minuteRate = daily / (hours * 60);
+  const byDate = new Map(records.map(x => [x.work_date, x]));
+  const hireDay = emp.created_at ? toRiyadhDate(emp.created_at) : monthStart;
+  const firstDay = hireDay > monthStart ? hireDay : monthStart;
+  const r = { scheduled: 0, present: 0, absent: 0, leave: 0, lateCount: 0, lateMinutes: 0, missingOut: 0, lateDed: 0 };
+
+  for (let d = firstDay; d <= monthEnd; d = addDays(d, 1)) {
+    if (!emp.work_days.includes(isoDayOf(d))) continue;
+    const start = riyadhAt(d, emp.work_start);
+    const end = start + hours * 3600000;
+    const rec = byDate.get(d);
+    if (!rec && end > nowMs) continue;                        // الوردية لم تنتهِ بعد
+    r.scheduled++;
+    if (rec) {
+      r.present++;
+      if (!rec.check_out_at && end <= nowMs) r.missingOut++;
+      const lateMs = Date.parse(rec.check_in_at) - start - emp.grace_minutes * 60000;
+      if (lateMs > 0) {
+        const mins = Math.ceil(lateMs / 60000);
+        r.lateCount++;
+        r.lateMinutes += mins;
+        r.lateDed += Math.min(mins * minuteRate, daily);      // لا يتجاوز خصم اليوم يوماً كاملاً
+      }
+    } else if (leaves.some(l => l.start_date <= d && d <= l.end_date)) {
+      r.leave++;                                              // الإجازة المعتمدة لا تُخصم
+    } else if (emp.is_active) {
+      r.absent++;
+    }
+  }
+
+  // المستحق: الراتب كاملاً، أو بالتناسب إذا بدأ الموظف في منتصف الشهر
+  const daysInMonth = Number(monthEnd.slice(8));
+  const employedDays = firstDay > monthEnd ? 0 : daysInMonth - Number(firstDay.slice(8)) + 1;
+  r.base = r2(firstDay === monthStart ? monthlySalary : monthlySalary * employedDays / daysInMonth);
+  r.absenceDed = r2(r.absent * daily);
+  r.lateDed = r2(r.lateDed);
+  r.net = Math.max(0, r2(r.base - r.absenceDed - r.lateDed));
+  return r;
+}
+/* PAYROLL:END */
+
+let payrollRows = [];
+let payrollMonth = '';
+let managerEmailCache = null;
+const LEAVE_BADGE = { pending: ['leave_pending', 'warn'], approved: ['leave_approved', 'ok'], rejected: ['leave_rejected', 'bad'] };
+
+const fmtMoney = n => Number(n || 0).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtInt = n => Number(n || 0).toLocaleString(locale());
+const fmtShort = d => new Date(d + 'T12:00:00+03:00').toLocaleDateString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric' });
+const leaveBadge = s => { const [k, c] = LEAVE_BADGE[s] || ['', 'gray']; return `<span class="badge ${c}">${k ? t(k) : esc(s)}</span>`; };
+
+// بريد المدير من إعدادات الفرع (يُخزَّن مؤقتاً)
+async function getManagerEmail() {
+  if (managerEmailCache !== null) return managerEmailCache;
+  const { data, error } = await sb.from('settings').select('manager_email').eq('id', 1).maybeSingle();
+  if (error || !data) return '';
+  managerEmailCache = data.manager_email || '';
+  return managerEmailCache;
+}
+
+// يفتح تطبيق البريد برسالة جاهزة، ولا يرسل شيئاً بنفسه
+function openMail(to, subject, body) {
+  const addr = String(to || '').replace(/[^\w.@+-]/g, '');
+  const a = document.createElement('a');
+  a.href = `mailto:${addr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  a.click();
+}
+
+// ----- الإجازات: الموظف -----
+async function loadMyLeaves() {
+  const { data, error } = await sb.from('leave_requests').select('*')
+    .eq('employee_id', me.id).order('start_date', { ascending: false }).limit(20);
+  if (error) return show(error.message, 'error');
+  $('myLeaveBody').innerHTML = data.map(l => `<tr>
+      <td>${fmtShort(l.start_date)} – ${fmtShort(l.end_date)}<br><span class="muted">${t('thDays')}: ${fmtInt(daysBetween(l.start_date, l.end_date))}</span></td>
+      <td>${leaveBadge(l.status)}</td>
+    </tr>`).join('') || `<tr><td colspan="2" class="empty">${t('leaveNone')}</td></tr>`;
+}
+
+async function submitLeave() {
+  const from = $('leaveFrom').value;
+  const to = $('leaveTo').value;
+  const reason = $('leaveReason').value.trim();
+  if (!from || !to) return show('leaveNeedDates', 'error');
+  if (to < from) return show('leaveBadRange', 'error');
+  const { error } = await sb.from('leave_requests').insert({ employee_id: me.id, start_date: from, end_date: to, reason });
+  if (error) return show(error.message, 'error');
+  const manager = await getManagerEmail();
+  openMail(manager,
+    t('leaveMailSubject', { name: me.full_name }),
+    t('leaveMailBody', { name: me.full_name, from, to, days: daysBetween(from, to), reason: reason || '-' }));
+  show('leaveSent');
+  $('leaveFrom').value = '';
+  $('leaveTo').value = '';
+  $('leaveReason').value = '';
+  loadMyLeaves();
+}
+
+// ----- الإجازات: المدير -----
+async function loadLeaveAdmin() {
+  const { data, error } = await sb.from('leave_requests')
+    .select('id, start_date, end_date, reason, status, employees(full_name)')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error) return show(error.message, 'error');
+  $('leaveBody').innerHTML = data.map(l => {
+    const actions = l.status === 'pending'
+      ? `<button type="button" class="btn btn-primary btn-sm" onclick="setLeaveStatus('${l.id}', 'approved')">${t('leaveApprove')}</button>
+         <button type="button" class="btn btn-outline btn-sm" onclick="setLeaveStatus('${l.id}', 'rejected')">${t('leaveReject')}</button>`
+      : '';
+    return `<tr>
+      <td><strong>${esc(l.employees?.full_name || '—')}</strong></td>
+      <td>${fmtShort(l.start_date)} – ${fmtShort(l.end_date)}</td>
+      <td>${fmtInt(daysBetween(l.start_date, l.end_date))}</td>
+      <td>${esc(l.reason)}</td>
+      <td>${leaveBadge(l.status)}</td>
+      <td class="td-end"><div class="badges">${actions}</div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">${t('leaveNone')}</td></tr>`;
+}
+
+async function setLeaveStatus(id, status) {
+  const { error } = await sb.from('leave_requests')
+    .update({ status, decided_at: new Date().toISOString() }).eq('id', id);
+  if (error) return show(error.message, 'error');
+  show('leaveUpdated');
+  loadLeaveAdmin();
+}
+
+// ----- الرواتب والتقارير: المدير -----
+async function runPayroll() {
+  const month = $('payMonth').value || todayStr().slice(0, 7);
+  const [y, m] = month.split('-').map(Number);
+  const monthStart = `${month}-01`;
+  const monthEnd = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+  const [emps, att, leaves, pay] = await Promise.all([
+    sb.from('employees').select('id, full_name, is_active, work_start, work_end, work_days, grace_minutes, created_at').order('full_name'),
+    sb.from('attendance').select('employee_id, work_date, check_in_at, check_out_at').gte('work_date', monthStart).lte('work_date', monthEnd),
+    sb.from('leave_requests').select('employee_id, start_date, end_date').eq('status', 'approved').lte('start_date', monthEnd).gte('end_date', monthStart),
+    sb.from('employee_pay').select('employee_id, monthly_salary'),
+  ]);
+  const failed = [emps, att, leaves, pay].find(x => x.error);
+  if (failed) return show(failed.error.message, 'error');
+
+  const group = (rows, key) => rows.reduce((acc, x) => { (acc[x[key]] = acc[x[key]] || []).push(x); return acc; }, {});
+  const salaryBy = Object.fromEntries(pay.data.map(p => [p.employee_id, Number(p.monthly_salary)]));
+  const attBy = group(att.data, 'employee_id');
+  const leaveBy = group(leaves.data, 'employee_id');
+  const nowMs = Date.now();
+  payrollMonth = month;
+  payrollRows = emps.data.map(e => {
+    const salary = salaryBy[e.id] ?? 0;
+    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs) };
+  });
+  renderPayroll();
+}
+
+function renderPayroll() {
+  const rows = payrollRows;
+  $('payBody').innerHTML = rows.map(r => `<tr>
+      <td><strong>${esc(r.emp.full_name)}</strong>${r.emp.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}</td>
+      <td><input type="number" min="0" step="0.01" class="cell-input salaryInp" data-emp="${r.emp.id}" value="${r.salary}"></td>
+      <td class="money">${fmtInt(r.scheduled)}</td>
+      <td class="money">${fmtInt(r.present)}</td>
+      <td class="money">${fmtInt(r.absent)}</td>
+      <td class="money">${fmtInt(r.leave)}</td>
+      <td class="money">${fmtInt(r.lateCount)}</td>
+      <td class="money">${fmtInt(r.lateMinutes)}</td>
+      <td class="money">${fmtInt(r.missingOut)}</td>
+      <td class="money">${fmtMoney(r.base)}</td>
+      <td class="money">${fmtMoney(r.absenceDed)}</td>
+      <td class="money">${fmtMoney(r.lateDed)}</td>
+      <td class="money"><strong>${fmtMoney(r.net)}</strong></td>
+    </tr>`).join('') || `<tr><td colspan="13" class="empty">${t('noEmployees')}</td></tr>`;
+
+  const sum = k => rows.reduce((a, r) => a + r[k], 0);
+  $('payFoot').innerHTML = rows.length ? `<tr>
+      <td>${t('total')}</td><td></td>
+      <td class="money">${fmtInt(sum('scheduled'))}</td>
+      <td class="money">${fmtInt(sum('present'))}</td>
+      <td class="money">${fmtInt(sum('absent'))}</td>
+      <td class="money">${fmtInt(sum('leave'))}</td>
+      <td class="money">${fmtInt(sum('lateCount'))}</td>
+      <td class="money">${fmtInt(sum('lateMinutes'))}</td>
+      <td class="money">${fmtInt(sum('missingOut'))}</td>
+      <td class="money">${fmtMoney(sum('base'))}</td>
+      <td class="money">${fmtMoney(sum('absenceDed'))}</td>
+      <td class="money">${fmtMoney(sum('lateDed'))}</td>
+      <td class="money">${fmtMoney(sum('net'))}</td>
+    </tr>` : '';
+}
+
+// يحفظ الرواتب المعدّلة في الحقول ثم يعيد حساب التقرير
+async function savePayrollSalaries() {
+  const inputs = [...document.querySelectorAll('.salaryInp')];
+  if (inputs.some(i => i.value.trim() === '' || !(Number(i.value) >= 0))) return show('payBadSalary', 'error');
+  const now = new Date().toISOString();
+  const rows = inputs.map(i => ({ employee_id: i.dataset.emp, monthly_salary: Number(i.value), updated_at: now }));
+  const { error } = await sb.from('employee_pay').upsert(rows, { onConflict: 'employee_id' });
+  if (error) return show(error.message, 'error');
+  show('paySaved');
+  runPayroll();
+}
+
+function downloadPayrollCsv() {
+  if (!payrollRows.length) return;
+  const cell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const head = ['thName', 'thSalary', 'thWorkDays', 'thPresent', 'thAbsent', 'thLeave', 'thLateCount', 'thLateMin', 'thNoOut', 'thBase', 'thAbsDed', 'thLateDed', 'thNet'].map(k => t(k));
+  const lines = payrollRows.map(r => [
+    r.emp.full_name, r.salary.toFixed(2), r.scheduled, r.present, r.absent, r.leave,
+    r.lateCount, r.lateMinutes, r.missingOut, r.base.toFixed(2), r.absenceDed.toFixed(2), r.lateDed.toFixed(2), r.net.toFixed(2),
+  ]);
+  const csv = '﻿' + [head, ...lines].map(row => row.map(cell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `payroll-${payrollMonth}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function mailPayroll() {
+  if (!payrollRows.length) return;
+  const money = n => n.toFixed(2);
+  const lines = payrollRows.map(r => t('payMailLine', {
+    name: r.emp.full_name, absent: r.absent, late: r.lateMinutes,
+    ded: money(r.absenceDed + r.lateDed), net: money(r.net),
+  }));
+  const totalDed = payrollRows.reduce((a, r) => a + r.absenceDed + r.lateDed, 0);
+  const totalNet = payrollRows.reduce((a, r) => a + r.net, 0);
+  const body = [...lines, '', t('payMailTotal', { ded: money(totalDed), net: money(totalNet) })].join('\n');
+  openMail(await getManagerEmail(), t('payMailSubject', { m: payrollMonth }), body);
+}
+
 // ===== التهيئة =====
 async function init() {
   buildDays();
   resetEmpForm();
+  $('payMonth').value = todayStr().slice(0, 7);
   initLang();
 
   document.querySelectorAll('.lang').forEach(b => (b.onclick = () => setLang(b.dataset.lang)));
@@ -1110,6 +1553,13 @@ async function init() {
   $('resetEmpBtn').onclick = resetEmpForm;
   $('saveSetBtn').onclick = saveSettings;
   $('useMyLocBtn').onclick = useMyLocation;
+  $('leaveSendBtn').onclick = submitLeave;
+  $('refreshLeave').onclick = loadLeaveAdmin;
+  $('payMonth').onchange = runPayroll;
+  $('payCalcBtn').onclick = runPayroll;
+  $('paySaveBtn').onclick = savePayrollSalaries;
+  $('payCsvBtn').onclick = downloadPayrollCsv;
+  $('payMailBtn').onclick = mailPayroll;
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
