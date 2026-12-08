@@ -21,7 +21,6 @@ declare
   msg      text;
   mirror   time;
   rep      text := '';
-  slot     bigint;
   qr       text;
   res      json;
   dow_t    int := extract(isodow from today)::int;
@@ -138,8 +137,7 @@ begin
   perform public.admin_set_schedule(stf_id, today, '00:00', '23:59', 0, array[1,2,3,4,5,6,7]);
   perform set_config('request.jwt.claims', json_build_object('sub', us, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', us::text, true);
-  slot := floor(extract(epoch from now()) / 30)::bigint;
-  qr := 'ATT:' || slot || ':' || encode(hmac(slot::text, (select qr_key from public.secrets where id = 1), 'sha256'), 'hex');
+  qr := public.static_qr_token();
   res := public.record_attendance(qr, 20.476423, 45.579114, null);
   rep := rep || 'R1 checkin_late_by_today_schedule=' || ((res->>'status') = 'late')::text || E'\n';
 
@@ -147,8 +145,7 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', ua::text, true);
   perform public.admin_set_schedule(adm_id, today, '08:00', '20:00', 5, array[case when dow_t = 1 then 2 else 1 end]);
-  slot := floor(extract(epoch from now()) / 30)::bigint;
-  qr := 'ATT:' || slot || ':' || encode(hmac(slot::text, (select qr_key from public.secrets where id = 1), 'sha256'), 'hex');
+  qr := public.static_qr_token();
   res := public.record_attendance(qr, 20.476423, 45.579114, null);
   rep := rep || 'R2 checkin_off_day=' || ((res->>'status') = 'off_day')::text || E'\n';
 

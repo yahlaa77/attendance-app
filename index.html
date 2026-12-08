@@ -228,11 +228,6 @@
     width: min(300px, 80vw); height: auto; padding: 10px; background: #fff;
     border: 1px solid var(--border); border-radius: 14px;
   }
-  .qr-count {
-    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--primary); font-weight: 700; font-size: .92rem;
-    font-variant-numeric: tabular-nums;
-  }
   .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 
   .check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-soft); cursor: pointer; }
@@ -451,8 +446,7 @@
     <div class="card qr-card" data-pane="qr">
       <div class="qr-wrap">
         <canvas id="qrCanvas"></canvas>
-        <span class="qr-count" id="qrCountdown"></span>
-        <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.</p>
+        <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز ثابت ولا يتغيّر.</p>
       </div>
     </div>
 
@@ -822,8 +816,7 @@ const STR = {
   tabToday: { ar: 'حضور اليوم', en: 'Attendance today', bn: 'আজকের হাজিরা', hi: 'आज की उपस्थिति' },
   tabEmployees: { ar: 'الموظفون', en: 'Employees', bn: 'কর্মী', hi: 'कर्मचारी' },
   tabSettings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
-  qrHelp: { ar: 'اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.', en: 'Display this screen at the branch entrance. The code changes every 30 seconds.', bn: 'শাখার প্রবেশপথে এই স্ক্রিনটি দেখান। কোডটি প্রতি ৩০ সেকেন্ডে বদলায়।', hi: 'शाखा के प्रवेश द्वार पर यह स्क्रीन दिखाएँ। कोड हर 30 सेकंड में बदलता है।' },
-  qrCountdown: { ar: 'يتغيّر الرمز بعد {s} ثانية', en: 'Code changes in {s} s', bn: 'কোড বদলাবে {s} সেকেন্ড পর', hi: 'कोड {s} सेकंड में बदलेगा' },
+  qrHelp: { ar: 'اعرض هذه الشاشة عند مدخل الفرع. الرمز ثابت ولا يتغيّر.', en: 'Display this screen at the branch entrance. The code is fixed and never changes.', bn: 'শাখার প্রবেশপথে এই স্ক্রিনটি দেখান। কোডটি স্থির, এটি বদলায় না।', hi: 'शाखा के प्रवेश द्वार पर यह स्क्रीन दिखाएँ। कोड स्थिर है और नहीं बदलता।' },
   dateLabel: { ar: 'التاريخ', en: 'Date', bn: 'তারিখ', hi: 'तारीख' },
   thEmployee: { ar: 'الموظف', en: 'Employee', bn: 'কর্মী', hi: 'कर्मचारी' },
   thCheckIn: { ar: 'الحضور', en: 'In', bn: 'ইন', hi: 'इन' },
@@ -886,7 +879,6 @@ const STR = {
   err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
   err_not_linked: { ar: 'حسابك غير مرتبط بموظف نشط.', en: 'Your account is not linked to an active employee.', bn: 'আপনার অ্যাকাউন্ট একজন সক্রিয় কর্মীর সঙ্গে যুক্ত নয়।', hi: 'आपका खाता किसी सक्रिय कर्मचारी से जुड़ा नहीं है।' },
   err_qr_invalid: { ar: 'رمز QR غير صالح.', en: 'Invalid QR code.', bn: 'QR কোডটি বৈধ নয়।', hi: 'QR कोड अमान्य है।' },
-  err_qr_expired: { ar: 'رمز QR منتهي الصلاحية. امسح الرمز المعروض حالياً.', en: 'This QR code has expired. Scan the code on screen now.', bn: 'QR কোডের মেয়াদ শেষ। এখন স্ক্রিনের কোডটি স্ক্যান করুন।', hi: 'QR कोड की अवधि समाप्त हो चुकी है। स्क्रीन पर दिख रहा कोड स्कैन करें।' },
   err_accuracy: { ar: 'دقة الموقع ضعيفة ({n} م). فعّل GPS واقترب من مدخل الفرع ثم حاول مجدداً.', en: 'Location accuracy is too low ({n} m). Turn on GPS, stand near the entrance and try again.', bn: 'লোকেশনের নির্ভুলতা কম ({n} মি)। GPS চালু করে প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन की सटीकता कम है ({n} मी)। GPS चालू करें, प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
   err_range: { ar: 'أنت خارج نطاق الفرع (المسافة تقريباً {n} م).', en: 'You are outside the branch area (about {n} m away).', bn: 'আপনি শাখার সীমানার বাইরে (প্রায় {n} মি দূরে)।', hi: 'आप शाखा के दायरे से बाहर हैं (लगभग {n} मी दूर)।' },
   err_already: { ar: 'تم تسجيل الحضور والانصراف لهذا اليوم.', en: 'Check-in and check-out are already recorded for today.', bn: 'আজকের চেক ইন ও চেক আউট ইতিমধ্যে নিবন্ধিত।', hi: 'आज का चेक-इन और चेक-आउट पहले ही दर्ज हो चुका है।' },
@@ -1046,7 +1038,6 @@ const ERROR_RULES = [
   [/للمدير فقط/, 'err_admin_only'],
   [/غير مرتبط بموظف نشط/, 'err_not_linked'],
   [/رمز QR غير صالح/, 'err_qr_invalid'],
-  [/منتهي الصلاحية/, 'err_qr_expired'],
   [/دقة الموقع ضعيفة \((\d+)/, 'err_accuracy', 1],
   [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
   [/تم تسجيل الحضور والانصراف لهذا اليوم/, 'err_already'],
@@ -1071,8 +1062,7 @@ const hasKey = k => Object.prototype.hasOwnProperty.call(STR, k);
 
 let lang = 'ar';
 let me = null;               // بيانات الموظف الحالي
-let qrTimer = null;          // مؤقت تحديث رمز QR للمدير
-let lastSlot = null, qrBusy = false;
+let qrGen = 0, qrLoaded = false;   // رمز QR الثابت: رقم الطلب الجاري، وهل رُسم الرمز في هذه الجلسة
 let scanner = null, scanBusy = false;
 let employeesCache = [];
 let msgTimer;
@@ -1326,33 +1316,33 @@ async function onScanned(text) {
 }
 
 // ===== واجهة المدير: رمز QR =====
-function stopQr() {
-  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
-}
-
-async function refreshQr() {
-  const nowSec = Math.floor(Date.now() / 1000);
-  $('qrCountdown').textContent = t('qrCountdown', { s: 30 - (nowSec % 30) });
-  const slot = Math.floor(nowSec / 30);
-  if (qrBusy || slot === lastSlot) return;
-  qrBusy = true;
+// الرمز ثابت: يُطلب من الخادم عند فتح التبويب. مكتبة QR تُحمَّل كوحدة مستقلة وقد لا تكون جاهزة
+// بعد، لذا تُعاد المحاولة لفترة قصيرة قبل إظهار الخطأ
+async function startQr(attempt = 0) {
+  if (qrLoaded) return;
+  const gen = ++qrGen;
   try {
     const { data, error } = await sb.rpc('admin_current_qr');
     if (error) throw error;
+    if (gen !== qrGen) return;   // غادر المدير الشاشة أثناء الطلب
     await QRCode.toCanvas($('qrCanvas'), data, { width: 300, margin: 2 });
-    lastSlot = slot;
+    qrLoaded = true;
   } catch (e) {
+    if (gen !== qrGen) return;
+    if (attempt < 20) {
+      setTimeout(() => { if (gen === qrGen) startQr(attempt + 1); }, 500);
+      return;
+    }
     show(e.message || 'err_unexpected', 'error');
-  } finally {
-    qrBusy = false;
   }
 }
 
-function startQr() {
-  stopQr();
-  lastSlot = null;
-  refreshQr();
-  qrTimer = setInterval(refreshQr, 1000);
+// يمسح الرمز من الشاشة عند الخروج من الحساب أو العودة إلى واجهة الموظف
+function stopQr() {
+  qrGen++;                       // يُبطل أي طلب جارٍ
+  qrLoaded = false;
+  const c = $('qrCanvas');
+  if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
 }
 
 // ===== واجهة المدير: التبويبات =====
@@ -1360,8 +1350,8 @@ function openTab(name) {
   if (!canUseTab(name)) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== name));
-  // رمز QR يتجدد وهو معروض فقط، فلا يطلبه من لا يملك صلاحية qr
-  if (name === 'qr') startQr(); else stopQr();
+  // رمز QR ثابت: يُطلب عند فتح تبويبه، ويُمسح عند الخروج من الحساب أو العودة لواجهة الموظف
+  if (name === 'qr') startQr();
   if (name === 'today') loadTodayAdmin();
   if (name === 'employees') loadEmployees();
   if (name === 'settings') loadSettings();

@@ -150,9 +150,10 @@ def s_manager(page):
     check('manager sees all seven tabs', len(tabs) == 7, tabs)
     check('manager gets no supervisor card or back button', not page.is_visible('#supCard') and not page.is_visible('#supBackBtn'))
     check('manager opens on the QR tab', active_tab(page) == 'qr', active_tab(page))
-    page.wait_for_function("() => qrTimer !== null", timeout=10000)
+    page.wait_for_function("() => qrLoaded === true", timeout=10000)
+    check('the static QR code has no timer or countdown', page.evaluate("() => typeof qrTimer === 'undefined' && document.getElementById('qrCountdown') === null"))
     page.click(".tabs button[data-tab='today']")
-    check('leaving the QR tab stops its timer', page.evaluate("() => qrTimer === null"))
+    check('leaving the QR tab keeps the same code', page.evaluate("() => qrLoaded === true"))
 
     page.click(".tabs button[data-tab='employees']")
     page.wait_for_function("() => document.querySelectorAll('#empBody tr').length === 7", timeout=10000)
@@ -273,12 +274,12 @@ def s_qr(page):
     open_panel(page)
     tabs = visible_tabs(page)
     check('a QR holder sees only the QR tab', tabs == ['qr'], tabs)
-    page.wait_for_function("() => qrTimer !== null && document.getElementById('qrCountdown').textContent.trim() !== ''",
-                           timeout=10000)
+    page.wait_for_function("() => qrLoaded === true", timeout=10000)
+    check('the static QR code has no timer or countdown', page.evaluate("() => typeof qrTimer === 'undefined' && document.getElementById('qrCountdown') === null"))
     check('a QR holder can read the code', rpc_error(page, 'admin_current_qr') == '')
     page.click('#supBackBtn')
     wait_visible(page, '#employeeView')
-    check('leaving the QR screen stops its timer', page.evaluate("() => qrTimer === null"))
+    check('leaving the QR screen clears the code', page.evaluate("() => qrLoaded === false"))
 
 
 def s_staff(page):
