@@ -878,6 +878,7 @@ const STR = {
   err_not_employee: { ar: 'هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', en: 'This email is not registered as an employee. Ask your manager to add you first.', bn: 'এই ইমেইলটি কর্মী হিসেবে নিবন্ধিত নয়। আগে ম্যানেজারকে যোগ করতে বলুন।', hi: 'यह ईमेल कर्मचारी के रूप में दर्ज नहीं है। पहले मैनेजर से जुड़वाएँ।' },
   err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
   err_not_linked: { ar: 'حسابك غير مرتبط بموظف نشط.', en: 'Your account is not linked to an active employee.', bn: 'আপনার অ্যাকাউন্ট একজন সক্রিয় কর্মীর সঙ্গে যুক্ত নয়।', hi: 'आपका खाता किसी सक्रिय कर्मचारी से जुड़ा नहीं है।' },
+  err_email_unconfirmed: { ar: 'البريد الإلكتروني غير مؤكد. أكّده من الرسالة المرسلة إليك ثم سجّل الدخول.', en: 'Your email is not confirmed yet. Confirm it from the email we sent you, then sign in.', bn: 'আপনার ইমেল এখনো নিশ্চিত হয়নি। আমাদের পাঠানো ইমেল থেকে নিশ্চিত করে তারপর সাইন ইন করুন।', hi: 'आपका ईमेल अभी पुष्टि नहीं हुआ है। हमारे भेजे ईमेल से पुष्टि करें, फिर साइन इन करें।' },
   err_qr_invalid: { ar: 'رمز QR غير صالح.', en: 'Invalid QR code.', bn: 'QR কোডটি বৈধ নয়।', hi: 'QR कोड अमान्य है।' },
   err_accuracy: { ar: 'دقة الموقع ضعيفة ({n} م). فعّل GPS واقترب من مدخل الفرع ثم حاول مجدداً.', en: 'Location accuracy is too low ({n} m). Turn on GPS, stand near the entrance and try again.', bn: 'লোকেশনের নির্ভুলতা কম ({n} মি)। GPS চালু করে প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन की सटीकता कम है ({n} मी)। GPS चालू करें, प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
   err_range: { ar: 'أنت خارج نطاق الفرع (المسافة تقريباً {n} م).', en: 'You are outside the branch area (about {n} m away).', bn: 'আপনি শাখার সীমানার বাইরে (প্রায় {n} মি দূরে)।', hi: 'आप शाखा के दायरे से बाहर हैं (लगभग {n} मी दूर)।' },
@@ -1037,6 +1038,7 @@ const ERROR_RULES = [
   [/duplicate key/i, 'err_dup_emp'],
   [/للمدير فقط/, 'err_admin_only'],
   [/غير مرتبط بموظف نشط/, 'err_not_linked'],
+  [/البريد الإلكتروني غير مؤكد/, 'err_email_unconfirmed'],
   [/رمز QR غير صالح/, 'err_qr_invalid'],
   [/دقة الموقع ضعيفة \((\d+)/, 'err_accuracy', 1],
   [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
@@ -1219,8 +1221,14 @@ async function loadMe() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return showView('authView');
 
-  const { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
+  let { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
   if (error) { show(error.message, 'error'); return showView('authView'); }
+  if (!data) {
+    // أول دخول بعد أن يضيف المدير بريد الموظف: يربط الخادم الحساب بالسجل إذا كان البريد مؤكداً
+    const claim = await sb.rpc('claim_my_employee');
+    if (claim.error) { await sb.auth.signOut(); show(claim.error.message, 'error'); return showView('authView'); }
+    data = claim.data;
+  }
   if (!data) {
     await sb.auth.signOut();
     show('err_not_employee', 'error');
