@@ -528,6 +528,11 @@
           <span class="label" data-i18n="daysLabel">أيام الدوام</span>
           <div class="days" id="empDays"></div>
         </div>
+        <div class="f-full hidden" id="empEffWrap">
+          <label for="empEffFrom" data-i18n="effFrom">يسري من</label>
+          <input type="date" id="empEffFrom">
+          <p class="muted" data-i18n="effHint">التغيير يسري من هذا التاريخ فقط، والأيام قبله تبقى بقيمها السابقة.</p>
+        </div>
         <div class="f-full checks">
           <label class="check"><input type="checkbox" id="empActive" checked><span data-i18n="activeLabel">نشط</span></label>
           <label class="check"><input type="checkbox" id="empAdmin"><span data-i18n="adminLabel">مدير</span></label>
@@ -583,6 +588,8 @@
         <div class="pay-controls">
           <label class="inline-field"><span data-i18n="payMonth">الشهر</span>
             <input type="month" id="payMonth"></label>
+          <label class="inline-field"><span data-i18n="effFrom">يسري من</span>
+            <input type="date" id="payEffFrom"></label>
           <button type="button" class="btn btn-outline btn-sm" id="payCalcBtn" data-i18n="payCalc">احسب التقرير</button>
         </div>
       </div>
@@ -897,6 +904,9 @@ const STR = {
   payMailLine: { ar: '{name}: غياب {absent} يوم، تأخير {late} دقيقة، خصومات {ded} ر.س، مكافآت {bonus} ر.س، الصافي {net} ر.س', en: '{name}: {absent} day(s) absent, {late} min late, deductions {ded} SAR, bonuses {bonus} SAR, net {net} SAR', bn: '{name}: {absent} দিন অনুপস্থিত, {late} মিনিট দেরি, কর্তন {ded} রিয়াল, বোনাস {bonus} রিয়াল, নিট {net} রিয়াল', hi: '{name}: {absent} दिन अनुपस्थित, {late} मिनट देर, कटौती {ded} रियाल, बोनस {bonus} रियाल, शुद्ध {net} रियाल' },
   payMailTotal: { ar: 'إجمالي الخصومات: {ded} ر.س · إجمالي المكافآت: {bonus} ر.س · إجمالي الصافي: {net} ر.س', en: 'Total deductions: {ded} SAR · Total bonuses: {bonus} SAR · Total net: {net} SAR', bn: 'মোট কর্তন: {ded} রিয়াল · মোট বোনাস: {bonus} রিয়াল · মোট নিট: {net} রিয়াল', hi: 'कुल कटौती: {ded} रियाल · कुल बोनस: {bonus} रियाल · कुल शुद्ध: {net} रियाल' },
   thSalary: { ar: 'الراتب الشهري', en: 'Monthly salary', bn: 'মাসিক বেতন', hi: 'मासिक वेतन' },
+  effFrom: { ar: 'يسري من', en: 'Effective from', bn: 'কার্যকর তারিখ', hi: 'लागू होने की तारीख' },
+  effHint: { ar: 'التغيير يسري من هذا التاريخ فقط، والأيام قبله تبقى بقيمها السابقة.', en: 'The change applies from this date only; earlier days keep their previous values.', bn: 'এই পরিবর্তন শুধু এই তারিখ থেকে কার্যকর হবে; এর আগের দিনগুলো আগের মানেই থাকবে।', hi: 'यह बदलाव केवल इसी तारीख से लागू होगा; इससे पहले के दिन पिछले मान पर ही रहेंगे।' },
+  err_eff_future: { ar: 'لا يمكن أن يسري التغيير بعد اليوم.', en: 'A change cannot take effect after today.', bn: 'আজকের পরে কোনো পরিবর্তন কার্যকর হতে পারে না।', hi: 'कोई बदलाव आज के बाद लागू नहीं हो सकता।' },
   thWorkDays: { ar: 'أيام الدوام', en: 'Working days', bn: 'কর্মদিবস', hi: 'कार्यदिवस' },
   thPresent: { ar: 'حضور', en: 'Present', bn: 'উপস্থিত', hi: 'उपस्थित' },
   thAbsent: { ar: 'غياب', en: 'Absent', bn: 'অনুপস্থিত', hi: 'अनुपस्थित' },
@@ -949,6 +959,8 @@ const STR = {
   auditTbl_attendance: { ar: 'الحضور', en: 'Attendance', bn: 'উপস্থিতি', hi: 'उपस्थिति' },
   auditTbl_leave_requests: { ar: 'طلبات الإجازة', en: 'Leave requests', bn: 'ছুটির আবেদন', hi: 'छुट्टी के अनुरोध' },
   auditTbl_employee_pay: { ar: 'الرواتب', en: 'Salaries', bn: 'বেতন', hi: 'वेतन' },
+  auditTbl_employee_pay_history: { ar: 'سجل الرواتب', en: 'Salary history', bn: 'বেতনের ইতিহাস', hi: 'वेतन इतिहास' },
+  auditTbl_employee_schedule_history: { ar: 'سجل الدوام', en: 'Schedule history', bn: 'কাজের সময়সূচির ইতিহাস', hi: 'कार्य समय इतिहास' },
   auditTbl_payroll_adjustments: { ar: 'المكافآت والخصومات', en: 'Bonuses and deductions', bn: 'বোনাস ও কর্তন', hi: 'बोनस और कटौती' },
   auditTbl_settings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
   auditEmpty: { ar: 'لا توجد تغييرات مسجّلة بعد.', en: 'No changes recorded yet.', bn: 'এখনও কোনো পরিবর্তন নিবন্ধিত নেই।', hi: 'अभी कोई बदलाव दर्ज नहीं है।' },
@@ -1277,11 +1289,13 @@ async function loadTodayAdmin() {
   const d = picker.value && picker.value <= today ? picker.value : today;   // لا تواريخ مستقبلية
   picker.value = d;
   $('todayDate').textContent = fmtDate(d);
-  const [emps, att] = await Promise.all([
+  const [emps, att, sched] = await Promise.all([
     sb.from('employees').select('id, full_name, work_days, is_active, created_at').order('full_name'),
     sb.from('attendance').select('*').eq('work_date', d),
+    sb.from('employee_schedule_history').select('employee_id, valid_from, work_days').lte('valid_from', d).order('valid_from'),
   ]);
-  if (emps.error || att.error) return show((emps.error || att.error).message, 'error');
+  if (emps.error || att.error || sched.error) return show((emps.error || att.error || sched.error).message, 'error');
+  const schedBy = sched.data.reduce((acc, x) => { (acc[x.employee_id] = acc[x.employee_id] || []).push(x); return acc; }, {});
 
   const byEmp = Object.fromEntries(att.data.map(a => [a.employee_id, a]));
   // النشطون، ومن له سجل في هذا اليوم حتى لو أوقف حسابه، ولا نعرض من بدأ العمل بعد هذا التاريخ
@@ -1293,7 +1307,7 @@ async function loadTodayAdmin() {
     const name = `<strong>${esc(e.full_name)}</strong>${e.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}`;
     const edit = `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>`;
     if (!a) {
-      const st = e.work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
+      const st = (scheduleAt(schedBy[e.id] || [], d) || e).work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
       return `<tr><td>${name}</td><td colspan="4">${st}</td><td class="td-end">${edit}</td></tr>`;
     }
     const fixed = a.corrected_at ? `<br><span class="badge gray" title="${esc(a.correction_reason)}">${t('corrected')}</span>` : '';
@@ -1384,6 +1398,7 @@ function resetEmpForm() {
   setDays(DAY_IDS);
   formMode = 'add';
   formName = '';
+  $('empEffWrap').classList.add('hidden');
   updateFormTitle();
 }
 
@@ -1416,6 +1431,8 @@ function editEmployee(id) {
   setDays(e.work_days);
   formMode = 'edit';
   formName = e.full_name;
+  $('empEffFrom').value = todayStr();
+  $('empEffWrap').classList.remove('hidden');
   updateFormTitle();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1424,21 +1441,41 @@ async function saveEmployee() {
   const row = {
     full_name: $('empName').value.trim(),
     email: $('empEmail').value.trim().toLowerCase(),
+    is_active: $('empActive').checked,
+    is_admin: $('empAdmin').checked,
+  };
+  const sched = {
     work_start: $('empStart').value,
     work_end: $('empEnd').value,
     grace_minutes: Number($('empGrace').value) || 0,
     work_days: getDays(),
-    is_active: $('empActive').checked,
-    is_admin: $('empAdmin').checked,
   };
   if (!row.full_name || !row.email) return show('emptyRequired', 'error');
-  if (!row.work_days.length) return show('needDay', 'error');
+  if (!sched.work_days.length) return show('needDay', 'error');
 
   const id = $('empId').value;
-  const res = id
-    ? await sb.from('employees').update(row).eq('id', id)
-    : await sb.from('employees').insert(row);
-  if (res.error) return show(res.error.message, 'error');
+  if (!id) {
+    // موظف جديد: يُكتب الدوام مع السجل، ويكتب المشغّل أول سطر دوام بتاريخ اليوم
+    const res = await sb.from('employees').insert({ ...row, ...sched });
+    if (res.error) return show(res.error.message, 'error');
+  } else {
+    const old = employeesCache.find(x => x.id === id);
+    const days = a => [...(a || [])].sort((x, y) => x - y).join(',');
+    const scheduleChanged = !old || hm(old.work_start) !== sched.work_start || hm(old.work_end) !== sched.work_end
+      || Number(old.grace_minutes) !== sched.grace_minutes || days(old.work_days) !== days(sched.work_days);
+    if (scheduleChanged) {
+      // تغيير الدوام يسري من التاريخ المختار، والأيام السابقة تبقى كما كانت
+      const validFrom = $('empEffFrom').value || todayStr();
+      if (validFrom > todayStr()) return show('err_eff_future', 'error');
+      const rpc = await sb.rpc('admin_set_schedule', {
+        p_employee_id: id, p_valid_from: validFrom, p_work_start: sched.work_start, p_work_end: sched.work_end,
+        p_grace_minutes: sched.grace_minutes, p_work_days: sched.work_days,
+      });
+      if (rpc.error) return show(rpc.error.message, 'error');
+    }
+    const res = await sb.from('employees').update(row).eq('id', id);
+    if (res.error) return show(res.error.message, 'error');
+  }
 
   show('savedEmp');
   resetEmpForm();
@@ -1521,44 +1558,64 @@ function daysBetween(from, to) {
 // records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
 // adjustments: بنود الشهر اليدوية للموظف [{ kind: 'bonus' | 'deduction', amount }]
 const sumOf = (items, kind) => items.reduce((s, a) => (a.kind === kind ? s + Number(a.amount) : s), 0);
-function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs, adjustments = []) {
-  const hours = shiftHours(emp.work_start, emp.work_end);
-  const daily = monthlySalary / PAY_DAYS;
-  const minuteRate = daily / (hours * 60);
+// القيمة السارية في يوم معين من سجل مرتب تصاعدياً حسب تاريخ السريان: آخر سطر بدأ في ذلك اليوم أو قبله،
+// وقبل أول سطر يُستخدم أول سطر (مطابق لدالتي schedule_on و salary_on في قاعدة البيانات)
+function scheduleAt(rows, day) {
+  let cur = null;
+  for (const r of rows) if (r.valid_from <= day) cur = r;
+  return cur || rows[0];
+}
+function salaryAt(rows, day) {
+  if (!rows.length) return null;
+  return Number(scheduleAt(rows, day).monthly_salary);
+}
+// يحسب تقرير شهر واحد لموظف واحد
+// records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
+// adjustments: بنود الشهر اليدوية للموظف [{ kind: 'bonus' | 'deduction', amount }]
+// history (اختياري): { pay: [{ valid_from, monthly_salary }], sched: [{ valid_from, work_start, work_end, work_days, grace_minutes }] }
+// كل يوم يُحسب بالراتب والدوام الساريين فيه، وإن لم يُمرَّر السجل تُستخدم القيم الحالية للموظف
+function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs, adjustments = [], history = null) {
+  const pay = history?.pay?.length ? history.pay : [{ valid_from: '0000-01-01', monthly_salary: monthlySalary }];
+  const sched = history?.sched?.length ? history.sched : [{ valid_from: '0000-01-01', work_start: emp.work_start, work_end: emp.work_end, work_days: emp.work_days, grace_minutes: emp.grace_minutes }];
   const byDate = new Map(records.map(x => [x.work_date, x]));
   const hireDay = emp.created_at ? toRiyadhDate(emp.created_at) : monthStart;
   const firstDay = hireDay > monthStart ? hireDay : monthStart;
-  const r = { scheduled: 0, present: 0, absent: 0, leave: 0, lateCount: 0, lateMinutes: 0, missingOut: 0, lateDed: 0 };
+  const daysInMonth = Number(monthEnd.slice(8));
+  const r = { scheduled: 0, present: 0, absent: 0, leave: 0, lateCount: 0, lateMinutes: 0, missingOut: 0, lateDed: 0, absenceDed: 0, base: 0 };
 
   for (let d = firstDay; d <= monthEnd; d = addDays(d, 1)) {
-    if (!emp.work_days.includes(isoDayOf(d))) continue;
-    const start = riyadhAt(d, emp.work_start);
+    const salary = salaryAt(pay, d);
+    const daily = salary / PAY_DAYS;                       // الخصم اليومي بالراتب الساري في هذا اليوم
+    r.base += salary / daysInMonth;                        // المستحق: حصة كل يوم بالراتب الساري فيه
+    const s = scheduleAt(sched, d);
+    if (!s.work_days.includes(isoDayOf(d))) continue;
+    const hours = shiftHours(s.work_start, s.work_end);
+    const minuteRate = daily / (hours * 60);
+    const start = riyadhAt(d, s.work_start);
     const end = start + hours * 3600000;
     const rec = byDate.get(d);
-    if (!rec && end > nowMs) continue;                        // الوردية لم تنتهِ بعد
+    if (!rec && end > nowMs) continue;                     // الوردية لم تنتهِ بعد
     r.scheduled++;
     if (rec) {
       r.present++;
       if (!rec.check_out_at && end <= nowMs) r.missingOut++;
-      const lateMs = Date.parse(rec.check_in_at) - start - emp.grace_minutes * 60000;
+      const lateMs = Date.parse(rec.check_in_at) - start - s.grace_minutes * 60000;
       if (lateMs > 0) {
         const mins = Math.ceil(lateMs / 60000);
         r.lateCount++;
         r.lateMinutes += mins;
-        r.lateDed += Math.min(mins * minuteRate, daily);      // لا يتجاوز خصم اليوم يوماً كاملاً
+        r.lateDed += Math.min(mins * minuteRate, daily);   // لا يتجاوز خصم اليوم يوماً كاملاً
       }
     } else if (leaves.some(l => l.start_date <= d && d <= l.end_date)) {
-      r.leave++;                                              // الإجازة المعتمدة لا تُخصم
+      r.leave++;                                           // الإجازة المعتمدة لا تُخصم
     } else if (emp.is_active) {
       r.absent++;
+      r.absenceDed += daily;
     }
   }
 
-  // المستحق: الراتب كاملاً، أو بالتناسب إذا بدأ الموظف في منتصف الشهر
-  const daysInMonth = Number(monthEnd.slice(8));
-  const employedDays = firstDay > monthEnd ? 0 : daysInMonth - Number(firstDay.slice(8)) + 1;
-  r.base = r2(firstDay === monthStart ? monthlySalary : monthlySalary * employedDays / daysInMonth);
-  r.absenceDed = r2(r.absent * daily);
+  r.base = r2(r.base);
+  r.absenceDed = r2(r.absenceDed);
   r.lateDed = r2(r.lateDed);
   r.bonus = r2(sumOf(adjustments, 'bonus'));               // المكافآت تُضاف إلى الصافي
   r.extraDed = r2(sumOf(adjustments, 'deduction'));        // الخصومات اليدوية الإضافية
@@ -1663,26 +1720,29 @@ async function runPayroll() {
   const [y, m] = month.split('-').map(Number);
   const monthStart = `${month}-01`;
   const monthEnd = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
-  const [emps, att, leaves, pay, adj] = await Promise.all([
+  const [emps, att, leaves, pay, sched, adj] = await Promise.all([
     sb.from('employees').select('id, full_name, is_active, work_start, work_end, work_days, grace_minutes, created_at').order('full_name'),
     sb.from('attendance').select('employee_id, work_date, check_in_at, check_out_at').gte('work_date', monthStart).lte('work_date', monthEnd),
     sb.from('leave_requests').select('employee_id, start_date, end_date').eq('status', 'approved').lte('start_date', monthEnd).gte('end_date', monthStart),
-    sb.from('employee_pay').select('employee_id, monthly_salary'),
+    sb.from('employee_pay_history').select('employee_id, valid_from, monthly_salary').lte('valid_from', monthEnd).order('valid_from'),
+    sb.from('employee_schedule_history').select('employee_id, valid_from, work_start, work_end, work_days, grace_minutes').lte('valid_from', monthEnd).order('valid_from'),
     sb.from('payroll_adjustments').select('id, employee_id, kind, amount, note').eq('period', month).order('created_at'),
   ]);
-  const failed = [emps, att, leaves, pay, adj].find(x => x.error);
+  const failed = [emps, att, leaves, pay, sched, adj].find(x => x.error);
   if (failed) return show(failed.error.message, 'error');
 
   const group = (rows, key) => rows.reduce((acc, x) => { (acc[x[key]] = acc[x[key]] || []).push(x); return acc; }, {});
-  const salaryBy = Object.fromEntries(pay.data.map(p => [p.employee_id, Number(p.monthly_salary)]));
+  const payBy = group(pay.data, 'employee_id');
+  const schedBy = group(sched.data, 'employee_id');
   const attBy = group(att.data, 'employee_id');
   const leaveBy = group(leaves.data, 'employee_id');
   const adjBy = group(adj.data, 'employee_id');
   const nowMs = Date.now();
   payrollMonth = month;
   payrollRows = emps.data.map(e => {
-    const salary = salaryBy[e.id] ?? 0;
-    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs, adjBy[e.id] || []) };
+    const history = { pay: payBy[e.id] || [], sched: schedBy[e.id] || [] };
+    const salary = salaryAt(history.pay, monthEnd) ?? 0;   // الراتب المعروض: الساري في آخر يوم من الشهر
+    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs, adjBy[e.id] || [], history) };
   });
   payrollAdjustments = adj.data;
   renderPayroll();
@@ -1693,7 +1753,7 @@ function renderPayroll() {
   const rows = payrollRows;
   $('payBody').innerHTML = rows.map(r => `<tr>
       <td><strong>${esc(r.emp.full_name)}</strong>${r.emp.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}</td>
-      <td><input type="number" min="0" step="0.01" class="cell-input salaryInp" data-emp="${r.emp.id}" value="${r.salary}"></td>
+      <td><input type="number" min="0" step="0.01" class="cell-input salaryInp" data-emp="${r.emp.id}" data-current="${r.salary}" value="${r.salary}"></td>
       <td class="money">${fmtInt(r.scheduled)}</td>
       <td class="money">${fmtInt(r.present)}</td>
       <td class="money">${fmtInt(r.absent)}</td>
@@ -1728,14 +1788,19 @@ function renderPayroll() {
     </tr>` : '';
 }
 
-// يحفظ الرواتب المعدّلة في الحقول ثم يعيد حساب التقرير
+// يحفظ الرواتب المتغيرة فقط، وكل تغيير يسري من التاريخ المختار (افتراضياً اليوم) فلا تتغير الأشهر السابقة، ثم يعيد حساب التقرير
 async function savePayrollSalaries() {
   const inputs = [...document.querySelectorAll('.salaryInp')];
   if (inputs.some(i => i.value.trim() === '' || !(Number(i.value) >= 0))) return show('payBadSalary', 'error');
-  const now = new Date().toISOString();
-  const rows = inputs.map(i => ({ employee_id: i.dataset.emp, monthly_salary: Number(i.value), updated_at: now }));
-  const { error } = await sb.from('employee_pay').upsert(rows, { onConflict: 'employee_id' });
-  if (error) return show(error.message, 'error');
+  const validFrom = $('payEffFrom').value || todayStr();
+  if (validFrom > todayStr()) return show('err_eff_future', 'error');
+  const changed = inputs.filter(i => Number(i.value) !== Number(i.dataset.current));
+  if (!changed.length) return show('paySaved');
+  const results = await Promise.all(changed.map(i => sb.rpc('admin_set_salary', {
+    p_employee_id: i.dataset.emp, p_valid_from: validFrom, p_monthly_salary: Number(i.value),
+  })));
+  const failed = results.find(x => x.error);
+  if (failed) return show(failed.error.message, 'error');
   show('paySaved');
   runPayroll();
 }
@@ -1838,9 +1903,10 @@ const AUDIT_ACTION_KEY = { insert: 'audit_insert', update: 'audit_update', delet
 const AUDIT_TABLE_KEY = {
   employees: 'auditTbl_employees', attendance: 'auditTbl_attendance', leave_requests: 'auditTbl_leave_requests',
   employee_pay: 'auditTbl_employee_pay', payroll_adjustments: 'auditTbl_payroll_adjustments', settings: 'auditTbl_settings',
+  employee_pay_history: 'auditTbl_employee_pay_history', employee_schedule_history: 'auditTbl_employee_schedule_history',
 };
 // حقول تقنية أو مكررة لا تُعرض في التفاصيل
-const AUDIT_SKIP = ['id', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
+const AUDIT_SKIP = ['id', 'created_at', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
   'check_in_distance_m', 'check_out_distance_m', 'check_in_status', 'check_out_status', 'decided_at'];
 // أسماء الحقول بالترجمة (مفاتيح موجودة في STR)
 const AUDIT_FIELD = {
@@ -1849,7 +1915,7 @@ const AUDIT_FIELD = {
   end_date: 'leaveTo', reason: 'thReason', work_start: 'startLabel', work_end: 'endLabel',
   grace_minutes: 'graceLabel', work_days: 'daysLabel', is_active: 'activeLabel', is_admin: 'adminLabel',
   office_name: 'setNameLabel', office_lat: 'latLabel', office_lng: 'lngLabel', radius_m: 'radiusLabel',
-  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel',
+  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel', valid_from: 'effFrom',
 };
 const fmtStamp = iso => new Date(iso).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -1873,6 +1939,11 @@ function auditDetails(a) {
   if (a.table_name === 'attendance') {
     const r = a.new_row || a.old_row || {};
     return [`${t('attIn')}: ${auditVal('check_in_at', r.check_in_at)}`, `${t('attOut')}: ${auditVal('check_out_at', r.check_out_at)}`];
+  }
+  if (a.table_name === 'employee_pay_history' || a.table_name === 'employee_schedule_history') {
+    const r = a.new_row || a.old_row || {};
+    return Object.keys(r).filter(k => !AUDIT_SKIP.includes(k) && k !== 'employee_id')
+      .map(k => `${AUDIT_FIELD[k] ? t(AUDIT_FIELD[k]) : k}: ${auditVal(k, r[k])}`);
   }
   return [];
 }
@@ -1905,11 +1976,14 @@ async function loadAudit() {
 // ===== النسخة الاحتياطية: الجداول كلها على دفعات، لأن الخادم يعيد 1000 سطر كحد أقصى للطلب =====
 // secrets (مفاتيح QR) لا تُنسخ عمداً
 const BACKUP_TABLES = [['employees', 'id'], ['employee_pay', 'employee_id'], ['attendance', 'id'],
-  ['leave_requests', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id']];
-async function fetchAllRows(table, orderCol) {
+  ['leave_requests', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id'],
+  ['employee_pay_history', ['employee_id', 'valid_from']], ['employee_schedule_history', ['employee_id', 'valid_from']]];
+async function fetchAllRows(table, orderCols) {
   const PAGE = 1000, rows = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await sb.from(table).select('*').order(orderCol).range(from, from + PAGE - 1);
+    let q = sb.from(table).select('*');
+    for (const c of [].concat(orderCols)) q = q.order(c);
+    const { data, error } = await q.range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
     rows.push(...data);
     if (data.length < PAGE) return rows;
@@ -2015,6 +2089,7 @@ async function init() {
   $('leaveSendBtn').onclick = submitLeave;
   $('refreshLeave').onclick = loadLeaveAdmin;
   $('payMonth').onchange = runPayroll;
+  $('payEffFrom').value = todayStr();
   $('payCalcBtn').onclick = runPayroll;
   $('paySaveBtn').onclick = savePayrollSalaries;
   $('payCsvBtn').onclick = downloadPayrollCsv;
