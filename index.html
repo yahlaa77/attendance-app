@@ -2,141 +2,452 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1e3a5f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>الحضور والانصراف</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
 <style>
-  * { box-sizing: border-box; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-  body { margin: 0; background: #f3f5f9; color: #1f2937; }
-  header { background: #1e3a5f; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-  main { padding: 16px; max-width: 760px; margin: 0 auto; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  label { display: block; margin-top: 8px; font-size: 14px; color: #374151; }
+  :root {
+    --primary: #3b2a1f;
+    --primary-hover: #2b1f17;
+    --primary-soft: #5a4032;
+    --accent: #b5793a;
+    --accent-light: #d9a064;
+    --accent-soft: #f7efe4;
+    --bg: #f5f2ee;
+    --surface: #ffffff;
+    --surface-alt: #faf7f3;
+    --border: #e7e0d7;
+    --border-strong: #d3c8bb;
+    --text: #241a13;
+    --text-soft: #4a3d32;
+    --muted: #76685b;
+    --success: #23724f;  --success-bg: #e6f4ed;
+    --danger: #b42318;   --danger-bg: #fdecea;
+    --warning: #8f5510;  --warning-bg: #fcf1dd;
+    --neutral: #55606e;  --neutral-bg: #eceff3;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --shadow: 0 1px 2px rgba(36, 26, 19, .05), 0 6px 20px rgba(36, 26, 19, .07);
+    --ring: 0 0 0 3px rgba(181, 121, 58, .28);
+  }
+  * { box-sizing: border-box; }
+  [hidden], .hidden { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans Bengali', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  svg { display: block; }
+
+  /* ===== الترويسة ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255, 255, 255, .92);
+    -webkit-backdrop-filter: saturate(1.2) blur(12px);
+    backdrop-filter: saturate(1.2) blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-in {
+    max-width: 1080px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mark { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 4px 10px rgba(59, 42, 31, .22)); }
+  .mark-lg { width: 64px; height: 64px; }
+  .brand-name { font-size: 1.05rem; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .langs {
+    display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .lang {
+    appearance: none; border: 0; background: transparent; color: var(--text-soft);
+    font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.2;
+    padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .lang:hover { color: var(--primary); background: rgba(59, 42, 31, .06); }
+  .lang.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(59, 42, 31, .25); }
+  .lang:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 18px calc(48px + env(safe-area-inset-bottom)); }
+
+  /* ===== الرسائل ===== */
+  .msg {
+    display: none; margin: 0 0 16px; padding: 13px 16px;
+    border-radius: var(--radius-sm); border: 1px solid transparent; font-weight: 600; box-shadow: var(--shadow);
+  }
+  .msg.show { display: block; }
+  .msg.success { background: var(--success-bg); color: var(--success); border-color: #bfe3cf; }
+  .msg.error { background: var(--danger-bg); color: var(--danger); border-color: #f3bcb6; }
+
+  /* ===== البطاقات والعناوين ===== */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px; margin-bottom: 16px;
+  }
+  .card-title { font-size: 1.1rem; color: var(--primary); margin-bottom: 14px; }
+  .section-title { font-size: 1rem; color: var(--primary); margin: 26px 0 12px; }
+  .muted { color: var(--muted); font-size: .92rem; }
+
+  /* ===== تسجيل الدخول ===== */
+  .auth { max-width: 440px; margin: 28px auto 0; }
+  .auth-card { padding: 30px 26px; }
+  .auth-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; margin-bottom: 14px; }
+  .auth-title { font-size: 1.4rem; color: var(--primary); }
+  .auth-alt { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 14px; }
+
+  /* ===== الحقول ===== */
+  label, .label {
+    display: block; font-size: .9rem; font-weight: 600; color: var(--text-soft); margin: 14px 0 6px;
+  }
   input[type=text], input[type=email], input[type=password], input[type=time], input[type=number] {
-    width: 100%; padding: 10px; margin: 4px 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
-  input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
-  button { background: #1e3a5f; color: #fff; border: 0; border-radius: 10px; padding: 12px 16px; font-size: 16px; cursor: pointer; }
-  button.secondary { background: #e2e8f0; color: #1f2937; }
-  button.big { width: 100%; padding: 20px; font-size: 20px; }
-  button:disabled { opacity: .5; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .row > * { flex: 1 1 140px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right; vertical-align: top; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
-  .ok { background: #dcfce7; color: #166534; }
-  .warn { background: #fef9c3; color: #854d0e; }
-  .bad { background: #fee2e2; color: #991b1b; }
-  .gray { background: #e5e7eb; color: #374151; }
-  #msg { padding: 12px; border-radius: 10px; margin-bottom: 12px; display: none; }
-  #msg.show { display: block; }
-  #msg.error { background: #fee2e2; color: #991b1b; }
-  #msg.success { background: #dcfce7; color: #166534; }
-  #reader { width: 100%; }
-  .tabs button { background: #e2e8f0; color: #1f2937; }
-  .tabs button.active { background: #1e3a5f; color: #fff; }
-  .hidden { display: none !important; }
-  .muted { color: #64748b; font-size: 14px; }
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: #fff; font: inherit; font-size: 16px; color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus, input[type=email]:focus, input[type=password]:focus,
+  input[type=time]:focus, input[type=number]:focus {
+    outline: none; border-color: var(--accent); box-shadow: var(--ring);
+  }
+  input[type=email], input[type=password], input[type=time], input[type=number] { direction: ltr; text-align: start; }
+  input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 16px; }
+  .f-full { grid-column: 1 / -1; }
+
+  /* ===== الأزرار ===== */
+  .btn {
+    appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    padding: 12px 18px; font: inherit; font-size: .96rem; font-weight: 700; line-height: 1.2;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background .15s, box-shadow .15s, transform .05s, color .15s, border-color .15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: none; box-shadow: var(--ring); }
+  .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+  .btn-primary { background: linear-gradient(180deg, var(--primary-soft), var(--primary)); color: #fff; box-shadow: 0 6px 16px rgba(59, 42, 31, .22); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-accent { background: linear-gradient(180deg, var(--accent-light), var(--accent)); color: #fff; box-shadow: 0 6px 18px rgba(181, 121, 58, .35); }
+  .btn-accent:hover { filter: brightness(.97); }
+  .btn-outline { background: #fff; color: var(--primary); border-color: var(--border-strong); }
+  .btn-outline:hover { background: var(--accent-soft); border-color: var(--accent-light); }
+  .btn-ghost { background: transparent; color: var(--primary-soft); }
+  .btn-ghost:hover { background: rgba(59, 42, 31, .06); }
+  .btn-link { background: none; border: 0; box-shadow: none; color: var(--primary-soft); text-decoration: underline; text-underline-offset: 3px; padding: 6px; }
+  .btn-link:hover { color: var(--accent); }
+  .btn-sm { padding: 7px 12px; font-size: .85rem; border-radius: 9px; }
+  .btn-block { width: 100%; }
+  .btn-xl { padding: 18px; font-size: 1.08rem; border-radius: 14px; }
+  .ico { width: 22px; height: 22px; flex: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+  /* ===== واجهة الموظف ===== */
+  .hero {
+    color: #fff; border: 0;
+    background:
+      radial-gradient(120% 140% at 100% 0%, #7a5638 0%, transparent 60%),
+      linear-gradient(135deg, var(--primary-soft), var(--primary));
+    box-shadow: 0 14px 34px rgba(59, 42, 31, .28);
+  }
+  .hero h2 { font-size: 1.3rem; }
+  .hero-sub { color: rgba(255, 255, 255, .84); font-size: .92rem; margin-top: 4px; }
+  .hero-note { margin-top: 16px; color: rgba(255, 255, 255, .88); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .tile {
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0;
+  }
+  .tile-label { font-size: .8rem; opacity: .85; }
+  .tile-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile-time.small { font-size: 1rem; font-weight: 600; opacity: .92; }
+  .scan-card { text-align: center; }
+  .scan-box { margin-top: 16px; }
+  #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+  #reader video { width: 100% !important; height: auto !important; border-radius: 12px; }
+
+  /* ===== واجهة المدير ===== */
+  .tabs {
+    display: flex; gap: 6px; padding: 5px; margin: 0 0 18px;
+    background: #fff; border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    appearance: none; flex: 1 0 auto; border: 0; background: transparent;
+    font: inherit; font-size: .92rem; font-weight: 700; color: var(--muted);
+    padding: 10px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .tabs button:hover { color: var(--primary); }
+  .tabs button.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(59, 42, 31, .22); }
+  .tabs button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  .qr-card { text-align: center; }
+  .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #qrCanvas {
+    width: min(300px, 80vw); height: auto; padding: 10px; background: #fff;
+    border: 1px solid var(--border); border-radius: 14px;
+  }
+  .qr-count {
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--primary); font-weight: 700; font-size: .92rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+
+  .check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-soft); cursor: pointer; }
+  .checks { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 16px; }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .chip { position: relative; display: inline-flex; margin: 0; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+  .chip span {
+    display: inline-block; padding: 8px 13px; border: 1px solid var(--border-strong); border-radius: 999px;
+    background: #fff; color: var(--text-soft); font-size: .88rem; font-weight: 600; user-select: none;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .chip:hover span { border-color: var(--accent-light); }
+  .chip input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .chip input:focus-visible + span { box-shadow: var(--ring); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th {
+    background: var(--surface-alt); color: var(--muted); font-size: .8rem; font-weight: 700;
+    text-align: start; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; text-align: start; }
+  tr:last-child td { border-bottom: 0; }
+  td .muted { font-size: .84rem; }
+  td.td-end { text-align: end; white-space: nowrap; }
+  td.empty { text-align: center; color: var(--muted); padding: 22px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: .8rem; font-weight: 700; line-height: 1.4; white-space: nowrap;
+  }
+  .badge.ok { background: var(--success-bg); color: var(--success); }
+  .badge.warn { background: var(--warning-bg); color: var(--warning); }
+  .badge.bad { background: var(--danger-bg); color: var(--danger); }
+  .badge.gray { background: var(--neutral-bg); color: var(--neutral); }
+
+  @media (max-width: 640px) {
+    .topbar-in { padding: 10px 14px; }
+    .brand-name { font-size: .98rem; }
+    .top-actions { width: 100%; justify-content: space-between; }
+    .langs { flex: 1; justify-content: space-between; }
+    .lang { flex: 1; padding: 7px 4px; font-size: .8rem; }
+    main { padding: 16px 14px calc(48px + env(safe-area-inset-bottom)); }
+    .card { padding: 18px; }
+    .auth-card { padding: 24px 20px; }
+    .tiles { gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <strong>الحضور والانصراف</strong>
-  <button class="secondary" id="logoutBtn" style="display:none">خروج</button>
+
+<!-- رمز الشعار المستخدم في كل الشاشات -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="markG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5a4032"/>
+      <stop offset="1" stop-color="#3b2a1f"/>
+    </linearGradient>
+    <symbol id="mark" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="url(#markG)"/>
+      <circle cx="256" cy="256" r="150" fill="none" stroke="#d9a064" stroke-width="22"/>
+      <path d="M184 262l50 50 98-102" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+      <span class="brand-name" data-i18n="appTitle">الحضور والانصراف</span>
+    </div>
+    <div class="top-actions">
+      <div class="langs" role="group" aria-label="Language">
+        <button type="button" class="lang" data-lang="ar">العربية</button>
+        <button type="button" class="lang" data-lang="en">English</button>
+        <button type="button" class="lang" data-lang="bn">বাংলা</button>
+        <button type="button" class="lang" data-lang="hi">हिन्दी</button>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" style="display:none" data-i18n="logout">خروج</button>
+    </div>
+  </div>
 </header>
 
 <main>
-  <div id="msg"></div>
+  <div id="msg" class="msg" role="status" aria-live="polite"></div>
 
   <!-- تسجيل الدخول -->
-  <section id="authView" class="card hidden">
-    <h3>تسجيل الدخول</h3>
-    <label>البريد الإلكتروني</label>
-    <input type="email" id="email" autocomplete="email">
-    <label>كلمة المرور (6 أحرف على الأقل)</label>
-    <input type="password" id="password" autocomplete="current-password">
-    <div class="row" style="margin-top:8px">
-      <button id="loginBtn">دخول</button>
-      <button class="secondary" id="signupBtn">تسجيل لأول مرة</button>
+  <section id="authView" class="auth hidden">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <svg class="mark mark-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <h2 class="auth-title" data-i18n="loginTitle">تسجيل الدخول</h2>
+        <p class="muted" data-i18n="loginHint">استخدم البريد الإلكتروني الذي سجّله المدير لك.</p>
+      </div>
+      <label for="email" data-i18n="emailLabel">البريد الإلكتروني</label>
+      <input type="email" id="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
+      <label for="password" data-i18n="passwordLabel">كلمة المرور (6 أحرف على الأقل)</label>
+      <input type="password" id="password" autocomplete="current-password">
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-block" id="loginBtn" data-i18n="loginBtn">دخول</button>
+      </div>
+      <div class="auth-alt">
+        <button type="button" class="btn btn-outline btn-block" id="signupBtn" data-i18n="signupBtn">تسجيل لأول مرة</button>
+        <button type="button" class="btn btn-link" id="forgotBtn" data-i18n="forgotBtn">نسيت كلمة المرور؟</button>
+      </div>
     </div>
-    <p class="muted">استخدم البريد الإلكتروني الذي سجّله المدير لك.</p>
+  </section>
+
+  <!-- تعيين كلمة مرور جديدة (يظهر بعد فتح رابط البريد) -->
+  <section id="resetView" class="auth hidden">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <svg class="mark mark-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <h2 class="auth-title" data-i18n="resetTitle">تعيين كلمة مرور جديدة</h2>
+        <p class="muted" data-i18n="resetHint">اكتب كلمة المرور الجديدة مرتين ثم احفظها.</p>
+      </div>
+      <label for="newPass" data-i18n="newPassLabel">كلمة المرور الجديدة</label>
+      <input type="password" id="newPass" autocomplete="new-password">
+      <label for="newPass2" data-i18n="newPass2Label">تأكيد كلمة المرور</label>
+      <input type="password" id="newPass2" autocomplete="new-password">
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-block" id="resetBtn" data-i18n="saveNewPass">حفظ كلمة المرور الجديدة</button>
+      </div>
+    </div>
   </section>
 
   <!-- واجهة الموظف -->
   <section id="employeeView" class="hidden">
-    <div class="card">
-      <h3 id="welcome"></h3>
-      <p class="muted" id="schedule"></p>
-      <p id="todayStatus"></p>
+    <div class="card hero">
+      <h2 id="welcome"></h2>
+      <p id="schedule" class="hero-sub"></p>
+      <div id="todayStatus"></div>
     </div>
-    <div class="card">
-      <button class="big" id="scanBtn">📷 مسح رمز الحضور / الانصراف</button>
-      <div id="scanBox" class="hidden" style="margin-top:12px">
+    <div class="card scan-card">
+      <button type="button" class="btn btn-accent btn-xl btn-block" id="scanBtn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span data-i18n="scanBtn">مسح رمز الحضور / الانصراف</span>
+      </button>
+      <div id="scanBox" class="hidden scan-box">
         <div id="reader"></div>
-        <button class="secondary" id="stopScanBtn" style="margin-top:8px;width:100%">إلغاء</button>
+        <button type="button" class="btn btn-outline btn-block" id="stopScanBtn" data-i18n="cancel" style="margin-top:12px">إلغاء</button>
       </div>
     </div>
   </section>
 
   <!-- واجهة المدير -->
   <section id="adminView" class="hidden">
-    <div class="row tabs" style="margin-bottom:12px">
-      <button data-tab="qr" class="active">رمز QR</button>
-      <button data-tab="today">حضور اليوم</button>
-      <button data-tab="employees">الموظفون</button>
-      <button data-tab="settings">إعدادات الفرع</button>
-    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" data-tab="qr" class="active" data-i18n="tabQr">رمز QR</button>
+      <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
+      <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
+      <button type="button" data-tab="settings" data-i18n="tabSettings">إعدادات الفرع</button>
+    </nav>
 
     <!-- رمز QR -->
-    <div class="card" data-pane="qr">
-      <div style="text-align:center">
+    <div class="card qr-card" data-pane="qr">
+      <div class="qr-wrap">
         <canvas id="qrCanvas"></canvas>
-        <p class="muted" id="qrCountdown"></p>
-        <p class="muted">اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغير كل 30 ثانية.</p>
+        <span class="qr-count" id="qrCountdown"></span>
+        <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.</p>
       </div>
     </div>
 
     <!-- حضور اليوم -->
     <div class="card hidden" data-pane="today">
-      <p>التاريخ: <strong id="todayDate"></strong></p>
-      <div style="overflow-x:auto">
+      <div class="pane-head">
+        <p><span class="muted" data-i18n="dateLabel">التاريخ</span> · <strong id="todayDate"></strong></p>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshToday" data-i18n="refresh">تحديث</button>
+      </div>
+      <div class="table-wrap">
         <table>
-          <thead><tr><th>الموظف</th><th>الحضور</th><th>الحالة</th><th>الانصراف</th><th>الحالة</th></tr></thead>
+          <thead>
+            <tr>
+              <th data-i18n="thEmployee">الموظف</th>
+              <th data-i18n="thCheckIn">الحضور</th>
+              <th data-i18n="thStatus">الحالة</th>
+              <th data-i18n="thCheckOut">الانصراف</th>
+              <th data-i18n="thStatus">الحالة</th>
+            </tr>
+          </thead>
           <tbody id="todayBody"></tbody>
         </table>
       </div>
-      <button class="secondary" id="refreshToday" style="margin-top:10px">تحديث</button>
     </div>
 
     <!-- الموظفون -->
     <div class="card hidden" data-pane="employees">
-      <h4 id="empFormTitle">إضافة موظف</h4>
+      <h3 class="card-title" id="empFormTitle">إضافة موظف</h3>
       <input type="hidden" id="empId">
-      <label>الاسم الكامل</label>
-      <input type="text" id="empName">
-      <label>البريد الإلكتروني</label>
-      <input type="email" id="empEmail">
-      <div class="row">
-        <div><label>بداية الدوام</label><input type="time" id="empStart" value="08:00"></div>
-        <div><label>نهاية الدوام</label><input type="time" id="empEnd" value="20:00"></div>
-        <div><label>فترة السماح (دقيقة)</label><input type="number" id="empGrace" min="0" value="5"></div>
+      <div class="grid">
+        <div class="f-full">
+          <label for="empName" data-i18n="fullName">الاسم الكامل</label>
+          <input type="text" id="empName" dir="auto" autocomplete="off">
+        </div>
+        <div class="f-full">
+          <label for="empEmail" data-i18n="emailLabel">البريد الإلكتروني</label>
+          <input type="email" id="empEmail" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="empStart" data-i18n="startLabel">بداية الدوام</label>
+          <input type="time" id="empStart" value="08:00">
+        </div>
+        <div>
+          <label for="empEnd" data-i18n="endLabel">نهاية الدوام</label>
+          <input type="time" id="empEnd" value="20:00">
+        </div>
+        <div>
+          <label for="empGrace" data-i18n="graceLabel">فترة السماح (دقيقة)</label>
+          <input type="number" id="empGrace" min="0" value="5">
+        </div>
+        <div class="f-full">
+          <span class="label" data-i18n="daysLabel">أيام الدوام</span>
+          <div class="days" id="empDays"></div>
+        </div>
+        <div class="f-full checks">
+          <label class="check"><input type="checkbox" id="empActive" checked><span data-i18n="activeLabel">نشط</span></label>
+          <label class="check"><input type="checkbox" id="empAdmin"><span data-i18n="adminLabel">مدير</span></label>
+        </div>
       </div>
-      <label>أيام الدوام</label>
-      <div class="row" id="empDays" style="margin-bottom:10px"></div>
-      <label><input type="checkbox" id="empActive" checked> نشط</label>
-      <label><input type="checkbox" id="empAdmin"> مدير</label>
-      <div class="row" style="margin-top:12px">
-        <button id="saveEmpBtn">حفظ</button>
-        <button class="secondary" id="resetEmpBtn">موظف جديد</button>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="saveEmpBtn" data-i18n="saveEmp">حفظ</button>
+        <button type="button" class="btn btn-outline" id="resetEmpBtn" data-i18n="newEmp">موظف جديد</button>
       </div>
 
-      <h4 style="margin-top:18px">قائمة الموظفين</h4>
-      <div style="overflow-x:auto">
+      <h3 class="section-title" data-i18n="empListTitle">قائمة الموظفين</h3>
+      <div class="table-wrap">
         <table>
-          <thead><tr><th>الاسم</th><th>الدوام</th><th>الحالة</th><th></th></tr></thead>
+          <thead>
+            <tr>
+              <th data-i18n="thName">الاسم</th>
+              <th data-i18n="thShift">الدوام</th>
+              <th data-i18n="thStatus">الحالة</th>
+              <th></th>
+            </tr>
+          </thead>
           <tbody id="empBody"></tbody>
         </table>
       </div>
@@ -144,19 +455,31 @@
 
     <!-- إعدادات الفرع -->
     <div class="card hidden" data-pane="settings">
-      <label>اسم الفرع</label>
-      <input type="text" id="setName">
-      <div class="row">
-        <div><label>خط العرض</label><input type="number" step="0.000001" id="setLat"></div>
-        <div><label>خط الطول</label><input type="number" step="0.000001" id="setLng"></div>
+      <div class="grid">
+        <div class="f-full">
+          <label for="setName" data-i18n="setNameLabel">اسم الفرع</label>
+          <input type="text" id="setName" dir="auto">
+        </div>
+        <div>
+          <label for="setLat" data-i18n="latLabel">خط العرض</label>
+          <input type="number" step="0.000001" id="setLat">
+        </div>
+        <div>
+          <label for="setLng" data-i18n="lngLabel">خط الطول</label>
+          <input type="number" step="0.000001" id="setLng">
+        </div>
+        <div>
+          <label for="setRadius" data-i18n="radiusLabel">نطاق التسجيل (متر)</label>
+          <input type="number" id="setRadius" min="5">
+        </div>
+        <div>
+          <label for="setAcc" data-i18n="accLabel">أقصى خطأ مقبول في تحديد الموقع (متر)</label>
+          <input type="number" id="setAcc" min="10">
+        </div>
       </div>
-      <label>نطاق التسجيل (متر)</label>
-      <input type="number" id="setRadius" min="5">
-      <label>أقصى خطأ مقبول في تحديد الموقع (متر)</label>
-      <input type="number" id="setAcc" min="10">
-      <div class="row" style="margin-top:10px">
-        <button id="saveSetBtn">حفظ الإعدادات</button>
-        <button class="secondary" id="useMyLocBtn">استخدام موقعي الحالي للفرع</button>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="saveSetBtn" data-i18n="saveSettings">حفظ الإعدادات</button>
+        <button type="button" class="btn btn-outline" id="useMyLocBtn" data-i18n="useMyLoc">استخدام موقعي الحالي للفرع</button>
       </div>
     </div>
   </section>
@@ -175,56 +498,265 @@ const SUPABASE_URL = 'https://bngsmtmngpgccvdwiuvb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_PYlSmSMnfxN_G3ftsi0LFA__XDFc8SF';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// رابط التطبيق نفسه، ويُستخدم عنواناً لرابط تعيين كلمة المرور
+const APP_URL = new URL('./', location.href).href;
 
-const DAYS = [[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة'],[6,'السبت'],[7,'الأحد']];
-const STATUS = {
-  on_time: ['في الوقت', 'ok'],
-  late:    ['متأخر', 'warn'],
-  early:   ['انصراف مبكر', 'warn'],
-  off_day: ['يوم غير دوام', 'gray'],
+// ===== اللغات =====
+const LANGS = {
+  ar: { dir: 'rtl', locale: 'ar-SA', sep: '، ' },
+  en: { dir: 'ltr', locale: 'en-GB', sep: ', ' },
+  bn: { dir: 'ltr', locale: 'bn-BD', sep: ', ' },
+  hi: { dir: 'ltr', locale: 'hi-IN', sep: ', ' },
+};
+const hasLang = c => Object.prototype.hasOwnProperty.call(LANGS, c);
+
+// كل نص له الترجمة في العربية والإنجليزية والبنغالية والهندية
+const STR = {
+  appTitle: { ar: 'الحضور والانصراف', en: 'Check-in & Check-out', bn: 'চেক ইন ও চেক আউট', hi: 'चेक-इन और चेक-आउट' },
+  logout: { ar: 'خروج', en: 'Sign out', bn: 'লগ আউট', hi: 'लॉग आउट' },
+  loginTitle: { ar: 'تسجيل الدخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
+  loginHint: { ar: 'استخدم البريد الإلكتروني الذي سجّله المدير لك.', en: 'Use the email address your manager registered for you.', bn: 'ম্যানেজার আপনার জন্য যে ইমেইল নিবন্ধন করেছেন, সেটি ব্যবহার করুন।', hi: 'मैनेजर ने आपके लिए जो ईमेल पता दर्ज किया है, उसी से साइन इन करें।' },
+  emailLabel: { ar: 'البريد الإلكتروني', en: 'Email', bn: 'ইমেইল', hi: 'ईमेल' },
+  passwordLabel: { ar: 'كلمة المرور (6 أحرف على الأقل)', en: 'Password (at least 6 characters)', bn: 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', hi: 'पासवर्ड (कम से कम 6 अक्षर)' },
+  loginBtn: { ar: 'دخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
+  signupBtn: { ar: 'تسجيل لأول مرة', en: 'First time? Register', bn: 'প্রথমবার? নিবন্ধন করুন', hi: 'पहली बार? रजिस्टर करें' },
+  forgotBtn: { ar: 'نسيت كلمة المرور؟', en: 'Forgot password?', bn: 'পাসওয়ার্ড ভুলে গেছেন?', hi: 'पासवर्ड भूल गए?' },
+  emailNeeded: { ar: 'اكتب بريدك الإلكتروني أولاً.', en: 'Enter your email address first.', bn: 'আগে আপনার ইমেইল লিখুন।', hi: 'पहले अपना ईमेल पता लिखें।' },
+  resetSent: { ar: 'إذا كان البريد مسجّلاً لدينا، أرسلنا إليه رابط تعيين كلمة مرور جديدة.', en: 'If this email is registered, we sent a link to set a new password.', bn: 'এই ইমেইলটি নিবন্ধিত থাকলে, নতুন পাসওয়ার্ড সেট করার লিংক পাঠানো হয়েছে।', hi: 'यदि यह ईमेल पंजीकृत है, तो नया पासवर्ड सेट करने का लिंक भेज दिया गया है।' },
+  resetTitle: { ar: 'تعيين كلمة مرور جديدة', en: 'Set a new password', bn: 'নতুন পাসওয়ার্ড সেট করুন', hi: 'नया पासवर्ड सेट करें' },
+  resetHint: { ar: 'اكتب كلمة المرور الجديدة مرتين ثم احفظها.', en: 'Enter the new password twice, then save.', bn: 'নতুন পাসওয়ার্ড দুবার লিখে সংরক্ষণ করুন।', hi: 'नया पासवर्ड दो बार लिखें और सेव करें।' },
+  newPassLabel: { ar: 'كلمة المرور الجديدة', en: 'New password', bn: 'নতুন পাসওয়ার্ড', hi: 'नया पासवर्ड' },
+  newPass2Label: { ar: 'تأكيد كلمة المرور', en: 'Confirm password', bn: 'পাসওয়ার্ড নিশ্চিত করুন', hi: 'पासवर्ड की पुष्टि करें' },
+  saveNewPass: { ar: 'حفظ كلمة المرور الجديدة', en: 'Save new password', bn: 'নতুন পাসওয়ার্ড সংরক্ষণ', hi: 'नया पासवर्ड सेव करें' },
+  pwMismatch: { ar: 'كلمتا المرور غير متطابقتين.', en: 'The passwords do not match.', bn: 'দুটি পাসওয়ার্ড মিলছে না।', hi: 'दोनों पासवर्ड मेल नहीं खाते।' },
+  pwChanged: { ar: 'تم تغيير كلمة المرور بنجاح.', en: 'Your password has been changed.', bn: 'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।', hi: 'पासवर्ड सफलतापूर्वक बदल दिया गया है।' },
+  welcome: { ar: 'مرحباً، {name}', en: 'Welcome, {name}', bn: 'স্বাগতম, {name}', hi: 'स्वागत है, {name}' },
+  scheduleFmt: { ar: 'دوامك: {start} - {end} · السماح {grace} دقيقة · الأيام: {days}', en: 'Your shift: {start} - {end} · Grace {grace} min · Days: {days}', bn: 'আপনার শিফট: {start} - {end} · গ্রেস {grace} মিনিট · দিন: {days}', hi: 'आपकी शिफ्ट: {start} - {end} · ग्रेस {grace} मिनट · दिन: {days}' },
+  checkInLabel: { ar: 'الحضور', en: 'Check-in', bn: 'চেক ইন', hi: 'चेक-इन' },
+  checkOutLabel: { ar: 'الانصراف', en: 'Check-out', bn: 'চেক আউট', hi: 'चेक-आउट' },
+  notYetOut: { ar: 'لم يُسجَّل بعد', en: 'Not recorded yet', bn: 'এখনও নিবন্ধিত নয়', hi: 'अभी दर्ज नहीं' },
+  notCheckedIn: { ar: 'لم تسجّل حضورك اليوم بعد.', en: 'You have not checked in today yet.', bn: 'আপনি আজ এখনও চেক ইন করেননি।', hi: 'आपने आज अभी तक चेक-इन नहीं किया है।' },
+  scanBtn: { ar: 'مسح رمز الحضور / الانصراف', en: 'Scan check-in / check-out code', bn: 'চেক ইন / চেক আউট কোড স্ক্যান করুন', hi: 'चेक-इन / चेक-आउट कोड स्कैन करें' },
+  cancel: { ar: 'إلغاء', en: 'Cancel', bn: 'বাতিল', hi: 'रद्द करें' },
+  tabQr: { ar: 'رمز QR', en: 'QR code', bn: 'QR কোড', hi: 'QR कोड' },
+  tabToday: { ar: 'حضور اليوم', en: 'Attendance today', bn: 'আজকের হাজিরা', hi: 'आज की उपस्थिति' },
+  tabEmployees: { ar: 'الموظفون', en: 'Employees', bn: 'কর্মী', hi: 'कर्मचारी' },
+  tabSettings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
+  qrHelp: { ar: 'اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.', en: 'Display this screen at the branch entrance. The code changes every 30 seconds.', bn: 'শাখার প্রবেশপথে এই স্ক্রিনটি দেখান। কোডটি প্রতি ৩০ সেকেন্ডে বদলায়।', hi: 'शाखा के प्रवेश द्वार पर यह स्क्रीन दिखाएँ। कोड हर 30 सेकंड में बदलता है।' },
+  qrCountdown: { ar: 'يتغيّر الرمز بعد {s} ثانية', en: 'Code changes in {s} s', bn: 'কোড বদলাবে {s} সেকেন্ড পর', hi: 'कोड {s} सेकंड में बदलेगा' },
+  dateLabel: { ar: 'التاريخ', en: 'Date', bn: 'তারিখ', hi: 'तारीख' },
+  thEmployee: { ar: 'الموظف', en: 'Employee', bn: 'কর্মী', hi: 'कर्मचारी' },
+  thCheckIn: { ar: 'الحضور', en: 'In', bn: 'ইন', hi: 'इन' },
+  thStatus: { ar: 'الحالة', en: 'Status', bn: 'অবস্থা', hi: 'स्थिति' },
+  thCheckOut: { ar: 'الانصراف', en: 'Out', bn: 'আউট', hi: 'आउट' },
+  refresh: { ar: 'تحديث', en: 'Refresh', bn: 'রিফ্রেশ', hi: 'रीफ़्रेश' },
+  absent: { ar: 'غائب', en: 'Absent', bn: 'অনুপস্থিত', hi: 'अनुपस्थित' },
+  noActive: { ar: 'لا يوجد موظفون نشطون.', en: 'No active employees.', bn: 'কোনো সক্রিয় কর্মী নেই।', hi: 'कोई सक्रिय कर्मचारी नहीं।' },
+  empFormAdd: { ar: 'إضافة موظف', en: 'Add employee', bn: 'কর্মী যোগ করুন', hi: 'कर्मचारी जोड़ें' },
+  empFormEdit: { ar: 'تعديل موظف', en: 'Edit employee', bn: 'কর্মী সম্পাদনা', hi: 'कर्मचारी संपादित करें' },
+  fullName: { ar: 'الاسم الكامل', en: 'Full name', bn: 'পূর্ণ নাম', hi: 'पूरा नाम' },
+  startLabel: { ar: 'بداية الدوام', en: 'Shift start', bn: 'শিফট শুরু', hi: 'शिफ्ट शुरू' },
+  endLabel: { ar: 'نهاية الدوام', en: 'Shift end', bn: 'শিফট শেষ', hi: 'शिफ्ट समाप्त' },
+  graceLabel: { ar: 'فترة السماح (دقيقة)', en: 'Grace period (min)', bn: 'গ্রেস পিরিয়ড (মিনিট)', hi: 'ग्रेस अवधि (मिनट)' },
+  daysLabel: { ar: 'أيام الدوام', en: 'Working days', bn: 'কর্মদিবস', hi: 'कार्यदिवस' },
+  activeLabel: { ar: 'نشط', en: 'Active', bn: 'সক্রিয়', hi: 'सक्रिय' },
+  adminLabel: { ar: 'مدير', en: 'Manager', bn: 'ম্যানেজার', hi: 'मैनेजर' },
+  saveEmp: { ar: 'حفظ', en: 'Save', bn: 'সংরক্ষণ', hi: 'सेव करें' },
+  newEmp: { ar: 'موظف جديد', en: 'New employee', bn: 'নতুন কর্মী', hi: 'नया कर्मचारी' },
+  empListTitle: { ar: 'قائمة الموظفين', en: 'Employee list', bn: 'কর্মী তালিকা', hi: 'कर्मचारी सूची' },
+  thName: { ar: 'الاسم', en: 'Name', bn: 'নাম', hi: 'नाम' },
+  thShift: { ar: 'الدوام', en: 'Shift', bn: 'শিফট', hi: 'शिफ्ट' },
+  edit: { ar: 'تعديل', en: 'Edit', bn: 'সম্পাদনা', hi: 'संपादित करें' },
+  registered: { ar: 'مسجَّل', en: 'Registered', bn: 'নিবন্ধিত', hi: 'पंजीकृत' },
+  notRegistered: { ar: 'لم يسجّل بعد', en: 'Not registered yet', bn: 'এখনও নিবন্ধিত নয়', hi: 'अभी पंजीकृत नहीं' },
+  suspended: { ar: 'موقوف', en: 'Suspended', bn: 'স্থগিত', hi: 'निलंबित' },
+  graceShort: { ar: 'سماح {n} د', en: 'Grace {n} min', bn: 'গ্রেস {n} মিনিট', hi: 'ग्रेस {n} मि.' },
+  noEmployees: { ar: 'لا يوجد موظفون بعد.', en: 'No employees yet.', bn: 'এখনও কোনো কর্মী নেই।', hi: 'अभी कोई कर्मचारी नहीं।' },
+  emptyRequired: { ar: 'الاسم والبريد الإلكتروني مطلوبان.', en: 'Name and email are required.', bn: 'নাম ও ইমেইল আবশ্যক।', hi: 'नाम और ईमेल ज़रूरी हैं।' },
+  needDay: { ar: 'اختر يوم دوام واحداً على الأقل.', en: 'Select at least one working day.', bn: 'অন্তত একটি কর্মদিবস বেছে নিন।', hi: 'कम से कम एक कार्यदिवस चुनें।' },
+  savedEmp: { ar: 'تم حفظ بيانات الموظف.', en: 'Employee saved.', bn: 'কর্মীর তথ্য সংরক্ষিত হয়েছে।', hi: 'कर्मचारी की जानकारी सेव हो गई।' },
+  setNameLabel: { ar: 'اسم الفرع', en: 'Branch name', bn: 'শাখার নাম', hi: 'शाखा का नाम' },
+  latLabel: { ar: 'خط العرض', en: 'Latitude', bn: 'অক্ষাংশ', hi: 'अक्षांश' },
+  lngLabel: { ar: 'خط الطول', en: 'Longitude', bn: 'দ্রাঘিমাংশ', hi: 'देशांतर' },
+  radiusLabel: { ar: 'نطاق التسجيل (متر)', en: 'Check-in radius (m)', bn: 'চেক-ইন পরিসর (মিটার)', hi: 'चेक-इन दायरा (मीटर)' },
+  accLabel: { ar: 'أقصى خطأ مقبول في تحديد الموقع (متر)', en: 'Max GPS error accepted (m)', bn: 'GPS-এর সর্বোচ্চ ত্রুটি (মিটার)', hi: 'GPS की अधिकतम स्वीकार्य त्रुटि (मीटर)' },
+  saveSettings: { ar: 'حفظ الإعدادات', en: 'Save settings', bn: 'সেটিংস সংরক্ষণ', hi: 'सेटिंग्स सेव करें' },
+  useMyLoc: { ar: 'استخدام موقعي الحالي للفرع', en: 'Use my current location', bn: 'আমার বর্তমান অবস্থান ব্যবহার', hi: 'मेरी वर्तमान लोकेशन उपयोग करें' },
+  savedSettings: { ar: 'تم حفظ إعدادات الفرع.', en: 'Branch settings saved.', bn: 'শাখার সেটিংস সংরক্ষিত হয়েছে।', hi: 'शाखा सेटिंग्स सेव हो गईं।' },
+  locFilled: { ar: 'تم تعبئة الإحداثيات من موقعك الحالي. اضغط حفظ بعد التأكد.', en: 'Coordinates filled from your location. Press Save after checking.', bn: 'আপনার অবস্থান থেকে স্থানাঙ্ক বসানো হয়েছে। যাচাই করে সংরক্ষণ চাপুন।', hi: 'आपकी लोकेशन से निर्देशांक भर दिए गए। जाँचकर सेव दबाएँ।' },
+  st_on_time: { ar: 'في الوقت', en: 'On time', bn: 'সময়মতো', hi: 'समय पर' },
+  st_late: { ar: 'متأخر', en: 'Late', bn: 'দেরিতে', hi: 'देर से' },
+  st_early: { ar: 'انصراف مبكر', en: 'Left early', bn: 'আগে বের হয়েছেন', hi: 'जल्दी निकले' },
+  st_off: { ar: 'يوم غير دوام', en: 'Day off', bn: 'কর্মহীন দিন', hi: 'छुट्टी का दिन' },
+  day1: { ar: 'الاثنين', en: 'Monday', bn: 'সোমবার', hi: 'सोमवार' },
+  day2: { ar: 'الثلاثاء', en: 'Tuesday', bn: 'মঙ্গলবার', hi: 'मंगलवार' },
+  day3: { ar: 'الأربعاء', en: 'Wednesday', bn: 'বুধবার', hi: 'बुधवार' },
+  day4: { ar: 'الخميس', en: 'Thursday', bn: 'বৃহস্পতিবার', hi: 'गुरुवार' },
+  day5: { ar: 'الجمعة', en: 'Friday', bn: 'শুক্রবার', hi: 'शुक्रवार' },
+  day6: { ar: 'السبت', en: 'Saturday', bn: 'শনিবার', hi: 'शनिवार' },
+  day7: { ar: 'الأحد', en: 'Sunday', bn: 'রবিবার', hi: 'रविवार' },
+  msg_in: { ar: 'تم تسجيل الحضور', en: 'Checked in', bn: 'চেক ইন সম্পন্ন', hi: 'चेक-इन हो गया' },
+  msg_out: { ar: 'تم تسجيل الانصراف', en: 'Checked out', bn: 'চেক আউট সম্পন্ন', hi: 'चेक-आउट हो गया' },
+  accountCreated: { ar: 'تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.', en: 'Account created. Confirm your email, then sign in.', bn: 'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে সাইন ইন করুন।', hi: 'खाता बन गया है। ईमेल पुष्ट करें, फिर साइन इन करें।' },
+  err_unexpected: { ar: 'حدث خطأ غير متوقع. حاول مرة أخرى.', en: 'Something went wrong. Please try again.', bn: 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।', hi: 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।' },
+  err_geo_unsupported: { ar: 'متصفحك لا يدعم تحديد الموقع.', en: 'Your browser does not support location.', bn: 'আপনার ব্রাউজারে লোকেশন সুবিধা নেই।', hi: 'आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।' },
+  err_geo_denied: { ar: 'يجب السماح للمتصفح بالوصول إلى موقعك، ثم حاول مجدداً.', en: 'Allow location access in your browser, then try again.', bn: 'ব্রাউজারে আপনার লোকেশন অ্যাক্সেসের অনুমতি দিন, তারপর আবার চেষ্টা করুন।', hi: 'ब्राउज़र में लोकेशन की अनुमति दें, फिर से कोशिश करें।' },
+  err_camera: { ar: 'تعذّر فتح الكاميرا. تأكد من السماح بالوصول إليها.', en: 'Could not open the camera. Check camera permission.', bn: 'ক্যামেরা খোলা যায়নি। ক্যামেরার অনুমতি দিন।', hi: 'कैमरा नहीं खुल सका। कैमरे की अनुमति जाँचें।' },
+  err_not_employee: { ar: 'هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', en: 'This email is not registered as an employee. Ask your manager to add you first.', bn: 'এই ইমেইলটি কর্মী হিসেবে নিবন্ধিত নয়। আগে ম্যানেজারকে যোগ করতে বলুন।', hi: 'यह ईमेल कर्मचारी के रूप में दर्ज नहीं है। पहले मैनेजर से जुड़वाएँ।' },
+  err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
+  err_not_linked: { ar: 'حسابك غير مرتبط بموظف نشط.', en: 'Your account is not linked to an active employee.', bn: 'আপনার অ্যাকাউন্ট একজন সক্রিয় কর্মীর সঙ্গে যুক্ত নয়।', hi: 'आपका खाता किसी सक्रिय कर्मचारी से जुड़ा नहीं है।' },
+  err_qr_invalid: { ar: 'رمز QR غير صالح.', en: 'Invalid QR code.', bn: 'QR কোডটি বৈধ নয়।', hi: 'QR कोड अमान्य है।' },
+  err_qr_expired: { ar: 'رمز QR منتهي الصلاحية. امسح الرمز المعروض حالياً.', en: 'This QR code has expired. Scan the code on screen now.', bn: 'QR কোডের মেয়াদ শেষ। এখন স্ক্রিনের কোডটি স্ক্যান করুন।', hi: 'QR कोड की अवधि समाप्त हो चुकी है। स्क्रीन पर दिख रहा कोड स्कैन करें।' },
+  err_accuracy: { ar: 'دقة الموقع ضعيفة ({n} م). فعّل GPS واقترب من مدخل الفرع ثم حاول مجدداً.', en: 'Location accuracy is too low ({n} m). Turn on GPS, stand near the entrance and try again.', bn: 'লোকেশনের নির্ভুলতা কম ({n} মি)। GPS চালু করে প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन की सटीकता कम है ({n} मी)। GPS चालू करें, प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
+  err_range: { ar: 'أنت خارج نطاق الفرع (المسافة تقريباً {n} م).', en: 'You are outside the branch area (about {n} m away).', bn: 'আপনি শাখার সীমানার বাইরে (প্রায় {n} মি দূরে)।', hi: 'आप शाखा के दायरे से बाहर हैं (लगभग {n} मी दूर)।' },
+  err_already: { ar: 'تم تسجيل الحضور والانصراف لهذا اليوم.', en: 'Check-in and check-out are already recorded for today.', bn: 'আজকের চেক ইন ও চেক আউট ইতিমধ্যে নিবন্ধিত।', hi: 'आज का चेक-इन और चेक-आउट पहले ही दर्ज हो चुका है।' },
+  err_creds: { ar: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', en: 'Incorrect email or password.', bn: 'ইমেইল বা পাসওয়ার্ড ভুল।', hi: 'ईमेल या पासवर्ड गलत है।' },
+  err_rate: { ar: 'تم تجاوز حدّ الرسائل مؤقتاً. حاول لاحقاً.', en: 'Too many emails were sent recently. Please try later.', bn: 'সম্প্রতি অনেক ইমেইল পাঠানো হয়েছে। পরে আবার চেষ্টা করুন।', hi: 'हाल ही में बहुत सारे ईमेल भेजे गए हैं। बाद में कोशिश करें।' },
+  err_wait: { ar: 'يمكنك المحاولة بعد {n} ثانية.', en: 'Please try again in {n} seconds.', bn: '{n} সেকেন্ড পরে আবার চেষ্টা করুন।', hi: '{n} सेकंड बाद फिर से कोशिश करें।' },
+  err_registered: { ar: 'هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول.', en: 'This email is already registered. Please sign in.', bn: 'এই ইমেইল আগে থেকেই নিবন্ধিত। সাইন ইন করুন।', hi: 'यह ईमेल पहले से पंजीकृत है। कृपया साइन इन करें।' },
+  err_pw_short: { ar: 'كلمة المرور يجب ألا تقل عن 6 أحرف.', en: 'Password must be at least 6 characters.', bn: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', hi: 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।' },
+  err_not_confirmed: { ar: 'البريد الإلكتروني غير مؤكد بعد.', en: 'This email is not confirmed yet.', bn: 'এই ইমেইল এখনও নিশ্চিত করা হয়নি।', hi: 'यह ईमेल अभी पुष्ट नहीं हुआ है।' },
+  err_session: { ar: 'انتهت صلاحية رابط تعيين كلمة المرور. اطلب رابطاً جديداً.', en: 'The password link has expired. Request a new one.', bn: 'পাসওয়ার্ড লিংকের মেয়াদ শেষ। নতুন লিংক চান।', hi: 'पासवर्ड लिंक की अवधि समाप्त हो गई है। नया लिंक माँगें।' },
+  err_same_pw: { ar: 'يجب أن تكون كلمة المرور الجديدة مختلفة عن القديمة.', en: 'The new password must be different from the old one.', bn: 'নতুন পাসওয়ার্ড আগেরটি থেকে আলাদা হতে হবে।', hi: 'नया पासवर्ड पुराने से अलग होना चाहिए।' },
+  err_dup_emp: { ar: 'هذا البريد مسجّل لموظف آخر.', en: 'This email belongs to another employee.', bn: 'এই ইমেইলটি অন্য একজন কর্মীর।', hi: 'यह ईमेल किसी और कर्मचारी का है।' },
 };
 
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
-const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('ar-SA', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }) : '—';
-const badge = s => { if (!s) return '—'; const [t, c] = STATUS[s] || [s, 'gray']; return `<span class="badge ${c}">${t}</span>`; };
-const hm = t => (t || '').slice(0, 5);
-const isoDow = dateStr => { const d = new Date(dateStr + 'T12:00:00+03:00').getDay(); return d === 0 ? 7 : d; };
+// قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
+const ERROR_RULES = [
+  [/Invalid login credentials/i, 'err_creds'],
+  [/rate limit/i, 'err_rate'],
+  [/after (\d+) seconds/i, 'err_wait', 1],
+  [/already registered/i, 'err_registered'],
+  [/at least 6 characters/i, 'err_pw_short'],
+  [/Email not confirmed/i, 'err_not_confirmed'],
+  [/should be different/i, 'err_same_pw'],
+  [/Auth session missing|has expired|link is invalid/i, 'err_session'],
+  [/duplicate key/i, 'err_dup_emp'],
+  [/للمدير فقط/, 'err_admin_only'],
+  [/غير مرتبط بموظف نشط/, 'err_not_linked'],
+  [/رمز QR غير صالح/, 'err_qr_invalid'],
+  [/منتهي الصلاحية/, 'err_qr_expired'],
+  [/دقة الموقع ضعيفة \((\d+)/, 'err_accuracy', 1],
+  [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
+  [/تم تسجيل الحضور والانصراف لهذا اليوم/, 'err_already'],
+];
 
-let me = null;          // بيانات الموظف الحالي
-let qrTimer = null;     // مؤقت تحديث رمز QR للمدير
+const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
+const STATUS_KEY = { on_time: 'st_on_time', late: 'st_late', early: 'st_early', off_day: 'st_off' };
+const STATUS_CLASS = { on_time: 'ok', late: 'warn', early: 'warn', off_day: 'gray' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hasKey = k => Object.prototype.hasOwnProperty.call(STR, k);
+
+let lang = 'ar';
+let me = null;               // بيانات الموظف الحالي
+let qrTimer = null;          // مؤقت تحديث رمز QR للمدير
 let lastSlot = null, qrBusy = false;
 let scanner = null, scanBusy = false;
 let employeesCache = [];
 let msgTimer;
+let recoveryMode = location.hash.includes('type=recovery'); // الدخول من رابط تعيين كلمة المرور
+let formMode = 'add', formName = '';
+
+function t(key, vars) {
+  let s = hasKey(key) ? (STR[key][lang] || STR[key].ar) : key;
+  if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]));
+  return s;
+}
+const locale = () => LANGS[lang].locale;
+const todayStr = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
+const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString(locale(), { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit' }) : '—';
+const fmtDate = d => new Date(d + 'T12:00:00+03:00').toLocaleDateString(locale(), { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const hm = v => (v || '').slice(0, 5);
+const isoDow = dateStr => { const d = new Date(dateStr + 'T12:00:00+03:00').getDay(); return d === 0 ? 7 : d; };
+const badge = s => {
+  if (!s) return '—';
+  return `<span class="badge ${STATUS_CLASS[s] || 'gray'}">${t(STATUS_KEY[s] || s)}</span>`;
+};
+const currentTab = () => document.querySelector('.tabs button.active')?.dataset.tab || 'qr';
+
+// ===== الرسائل =====
+function localizeError(msg) {
+  const text = String(msg || '');
+  if (hasKey(text)) return t(text);
+  for (const [re, key, group] of ERROR_RULES) {
+    const m = text.match(re);
+    if (m) return t(key, { n: group ? m[group] : '' });
+  }
+  return text || t('err_unexpected');
+}
 
 function show(text, type = 'success') {
   const m = $('msg');
-  m.textContent = text;
-  m.className = 'show ' + type;
+  const msg = type === 'error' ? localizeError(text) : (hasKey(text) ? t(text) : String(text));
+  m.textContent = msg;
+  m.className = 'msg show ' + type;
   clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => (m.className = ''), 6000);
+  msgTimer = setTimeout(() => (m.className = 'msg'), 6000);
 }
 
 function showView(name) {
-  ['authView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
-  $('logoutBtn').style.display = name === 'authView' ? 'none' : 'inline-block';
+  ['authView', 'resetView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  $('logoutBtn').style.display = name === 'authView' ? 'none' : '';
 }
 
 function getPosition() {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('المتصفح لا يدعم تحديد الموقع'));
+    if (!navigator.geolocation) return reject(new Error('err_geo_unsupported'));
     navigator.geolocation.getCurrentPosition(
       resolve,
-      err => reject(new Error('يجب السماح بالوصول إلى الموقع: ' + err.message)),
+      () => reject(new Error('err_geo_denied')),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   });
 }
 
+// ===== اللغة =====
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('.lang').forEach(b => {
+    const on = b.dataset.lang === lang;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function refreshDynamic() {
+  const selected = getDays();
+  buildDays();
+  setDays(selected);
+  updateFormTitle();
+  if (me && !me.is_admin) renderEmployee();
+  if (me && me.is_admin) openTab(currentTab());
+}
+
+function setLang(code) {
+  lang = hasLang(code) ? code : 'ar';
+  try { localStorage.setItem('lang', lang); } catch (_) {}
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = LANGS[lang].dir;
+  document.title = t('appTitle');
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(null, '', url.href);
+  } catch (_) {}
+  applyI18n();
+  refreshDynamic();
+}
+
+function initLang() {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (_) {}
+  setLang(hasLang(fromUrl) ? fromUrl : (hasLang(saved) ? saved : 'ar'));
+}
+
 // ===== الدخول والتسجيل =====
 async function loadMe() {
+  if (recoveryMode) return showView('resetView');
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return showView('authView');
 
@@ -232,7 +764,7 @@ async function loadMe() {
   if (error) { show(error.message, 'error'); return showView('authView'); }
   if (!data) {
     await sb.auth.signOut();
-    show('هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', 'error');
+    show('err_not_employee', 'error');
     return showView('authView');
   }
 
@@ -249,9 +781,9 @@ async function loadMe() {
 
 // ===== واجهة الموظف =====
 function renderEmployee() {
-  $('welcome').textContent = 'مرحباً ' + me.full_name;
-  const days = me.work_days.map(d => DAYS.find(x => x[0] === d)?.[1]).join('، ');
-  $('schedule').textContent = `دوامك: ${hm(me.work_start)} - ${hm(me.work_end)} | السماح: ${me.grace_minutes} دقيقة | الأيام: ${days}`;
+  $('welcome').textContent = t('welcome', { name: me.full_name });
+  const days = [...me.work_days].sort((a, b) => a - b).map(d => t('day' + d)).join(LANGS[lang].sep);
+  $('schedule').textContent = t('scheduleFmt', { start: hm(me.work_start), end: hm(me.work_end), grace: me.grace_minutes, days });
   loadToday();
 }
 
@@ -263,11 +795,20 @@ async function loadToday() {
   const rec = data?.[0];
   const relevant = rec && (rec.work_date === todayStr() || rec.check_out_at === null);
   $('todayStatus').innerHTML = relevant
-    ? `الحضور: ${fmtTime(rec.check_in_at)} ${badge(rec.check_in_status)}<br>` +
-      (rec.check_out_at
-        ? `الانصراف: ${fmtTime(rec.check_out_at)} ${badge(rec.check_out_status)}`
-        : 'الانصراف: لم يُسجَّل بعد')
-    : 'لم تسجّل حضورك اليوم بعد.';
+    ? `<div class="tiles">
+         <div class="tile">
+           <span class="tile-label">${t('checkInLabel')}</span>
+           <span class="tile-time">${fmtTime(rec.check_in_at)}</span>
+           ${badge(rec.check_in_status)}
+         </div>
+         <div class="tile">
+           <span class="tile-label">${t('checkOutLabel')}</span>
+           ${rec.check_out_at
+             ? `<span class="tile-time">${fmtTime(rec.check_out_at)}</span>${badge(rec.check_out_status)}`
+             : `<span class="tile-time small">${t('notYetOut')}</span>`}
+         </div>
+       </div>`
+    : `<p class="hero-note">${t('notCheckedIn')}</p>`;
 }
 
 async function startScan() {
@@ -276,7 +817,7 @@ async function startScan() {
   try {
     await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, onScanned, () => {});
   } catch (e) {
-    show('تعذر فتح الكاميرا. تأكد من السماح بالوصول إليها.', 'error');
+    show('err_camera', 'error');
     await stopScan();
   }
 }
@@ -303,11 +844,11 @@ async function onScanned(text) {
       p_accuracy: pos.coords.accuracy,
     });
     if (error) throw error;
-    const label = STATUS[data.status]?.[0] ?? '';
-    show((data.action === 'check_in' ? 'تم تسجيل الحضور' : 'تم تسجيل الانصراف') + (label ? ': ' + label : ''));
+    const label = data.status && STATUS_KEY[data.status] ? t(STATUS_KEY[data.status]) : '';
+    show(t(data.action === 'check_in' ? 'msg_in' : 'msg_out') + (label ? ': ' + label : ''));
     loadToday();
   } catch (e) {
-    show(e.message || 'حدث خطأ غير متوقع', 'error');
+    show(e.message || 'err_unexpected', 'error');
   } finally {
     scanBusy = false;
   }
@@ -320,7 +861,7 @@ function stopQr() {
 
 async function refreshQr() {
   const nowSec = Math.floor(Date.now() / 1000);
-  $('qrCountdown').textContent = `يتغير الرمز بعد ${30 - (nowSec % 30)} ثانية`;
+  $('qrCountdown').textContent = t('qrCountdown', { s: 30 - (nowSec % 30) });
   const slot = Math.floor(nowSec / 30);
   if (qrBusy || slot === lastSlot) return;
   qrBusy = true;
@@ -330,7 +871,7 @@ async function refreshQr() {
     await QRCode.toCanvas($('qrCanvas'), data, { width: 300, margin: 2 });
     lastSlot = slot;
   } catch (e) {
-    show(e.message, 'error');
+    show(e.message || 'err_unexpected', 'error');
   } finally {
     qrBusy = false;
   }
@@ -354,7 +895,7 @@ function openTab(name) {
 
 async function loadTodayAdmin() {
   const d = todayStr();
-  $('todayDate').textContent = d;
+  $('todayDate').textContent = fmtDate(d);
   const [emps, att] = await Promise.all([
     sb.from('employees').select('id, full_name, work_days').eq('is_active', true).order('full_name'),
     sb.from('attendance').select('*').eq('work_date', d),
@@ -366,22 +907,26 @@ async function loadTodayAdmin() {
   $('todayBody').innerHTML = emps.data.map(e => {
     const a = byEmp[e.id];
     if (!a) {
-      const st = e.work_days.includes(iso) ? '<span class="badge bad">غائب</span>' : badge('off_day');
-      return `<tr><td>${esc(e.full_name)}</td><td colspan="4">${st}</td></tr>`;
+      const st = e.work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
+      return `<tr><td><strong>${esc(e.full_name)}</strong></td><td colspan="4">${st}</td></tr>`;
     }
-    return `<tr><td>${esc(e.full_name)}</td>
+    return `<tr><td><strong>${esc(e.full_name)}</strong></td>
       <td>${fmtTime(a.check_in_at)}</td><td>${badge(a.check_in_status)}</td>
       <td>${fmtTime(a.check_out_at)}</td><td>${badge(a.check_out_status)}</td></tr>`;
-  }).join('') || '<tr><td colspan="5">لا يوجد موظفون نشطون</td></tr>';
+  }).join('') || `<tr><td colspan="5" class="empty">${t('noActive')}</td></tr>`;
 }
 
 // ===== واجهة المدير: الموظفون =====
 function buildDays() {
-  $('empDays').innerHTML = DAYS.map(([n, l]) =>
-    `<label style="margin:0 0 0 10px"><input type="checkbox" class="dayChk" value="${n}"> ${l}</label>`).join('');
+  $('empDays').innerHTML = DAY_IDS.map(n =>
+    `<label class="chip"><input type="checkbox" class="dayChk" value="${n}"><span>${t('day' + n)}</span></label>`).join('');
 }
 function setDays(arr) { document.querySelectorAll('.dayChk').forEach(c => (c.checked = arr.includes(Number(c.value)))); }
 function getDays() { return [...document.querySelectorAll('.dayChk')].filter(c => c.checked).map(c => Number(c.value)); }
+
+function updateFormTitle() {
+  $('empFormTitle').textContent = formMode === 'edit' ? `${t('empFormEdit')}: ${formName}` : t('empFormAdd');
+}
 
 function resetEmpForm() {
   $('empId').value = '';
@@ -392,8 +937,10 @@ function resetEmpForm() {
   $('empGrace').value = 5;
   $('empActive').checked = true;
   $('empAdmin').checked = false;
-  setDays([1, 2, 3, 4, 5, 6, 7]);
-  $('empFormTitle').textContent = 'إضافة موظف';
+  setDays(DAY_IDS);
+  formMode = 'add';
+  formName = '';
+  updateFormTitle();
 }
 
 async function loadEmployees() {
@@ -401,12 +948,14 @@ async function loadEmployees() {
   if (error) return show(error.message, 'error');
   employeesCache = data;
   $('empBody').innerHTML = data.map(e => `<tr>
-      <td>${esc(e.full_name)}<br><span class="muted">${esc(e.email)}</span></td>
-      <td>${hm(e.work_start)} - ${hm(e.work_end)}<br><span class="muted">سماح ${e.grace_minutes} د</span></td>
-      <td>${e.user_id ? '<span class="badge ok">مسجّل</span>' : '<span class="badge gray">لم يسجّل بعد</span>'}
-          ${e.is_active ? '' : '<span class="badge bad">موقوف</span>'}</td>
-      <td><button class="secondary" onclick="editEmployee('${e.id}')">تعديل</button></td>
-    </tr>`).join('') || '<tr><td colspan="4">لا يوجد موظفون بعد</td></tr>';
+      <td><strong>${esc(e.full_name)}</strong><br><span class="muted">${esc(e.email)}</span></td>
+      <td>${hm(e.work_start)} - ${hm(e.work_end)}<br><span class="muted">${t('graceShort', { n: e.grace_minutes })}</span></td>
+      <td><div class="badges">${e.user_id
+            ? `<span class="badge ok">${t('registered')}</span>`
+            : `<span class="badge gray">${t('notRegistered')}</span>`}
+          ${e.is_active ? '' : `<span class="badge bad">${t('suspended')}</span>`}</div></td>
+      <td class="td-end"><button type="button" class="btn btn-outline btn-sm" onclick="editEmployee('${e.id}')">${t('edit')}</button></td>
+    </tr>`).join('') || `<tr><td colspan="4" class="empty">${t('noEmployees')}</td></tr>`;
 }
 
 function editEmployee(id) {
@@ -421,7 +970,9 @@ function editEmployee(id) {
   $('empActive').checked = e.is_active;
   $('empAdmin').checked = e.is_admin;
   setDays(e.work_days);
-  $('empFormTitle').textContent = 'تعديل: ' + e.full_name;
+  formMode = 'edit';
+  formName = e.full_name;
+  updateFormTitle();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -436,8 +987,8 @@ async function saveEmployee() {
     is_active: $('empActive').checked,
     is_admin: $('empAdmin').checked,
   };
-  if (!row.full_name || !row.email) return show('الاسم والبريد الإلكتروني مطلوبان', 'error');
-  if (!row.work_days.length) return show('اختر يوم دوام واحداً على الأقل', 'error');
+  if (!row.full_name || !row.email) return show('emptyRequired', 'error');
+  if (!row.work_days.length) return show('needDay', 'error');
 
   const id = $('empId').value;
   const res = id
@@ -445,7 +996,7 @@ async function saveEmployee() {
     : await sb.from('employees').insert(row);
   if (res.error) return show(res.error.message, 'error');
 
-  show('تم حفظ بيانات الموظف');
+  show('savedEmp');
   resetEmpForm();
   loadEmployees();
 }
@@ -470,7 +1021,7 @@ async function saveSettings() {
     max_accuracy_m: Number($('setAcc').value),
   }).eq('id', 1);
   if (error) return show(error.message, 'error');
-  show('تم حفظ إعدادات الفرع');
+  show('savedSettings');
 }
 
 async function useMyLocation() {
@@ -478,7 +1029,7 @@ async function useMyLocation() {
     const p = await getPosition();
     $('setLat').value = p.coords.latitude.toFixed(6);
     $('setLng').value = p.coords.longitude.toFixed(6);
-    show('تم تعبئة الإحداثيات من موقعك الحالي. اضغط حفظ بعد التأكد.');
+    show('locFilled');
   } catch (e) {
     show(e.message, 'error');
   }
@@ -488,8 +1039,18 @@ async function useMyLocation() {
 async function init() {
   buildDays();
   resetEmpForm();
+  initLang();
 
+  document.querySelectorAll('.lang').forEach(b => (b.onclick = () => setLang(b.dataset.lang)));
   document.querySelectorAll('.tabs button').forEach(b => (b.onclick = () => openTab(b.dataset.tab)));
+
+  // عند فتح رابط تعيين كلمة المرور من البريد تظهر شاشة كلمة المرور الجديدة
+  sb.auth.onAuthStateChange(event => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recoveryMode = true;
+      showView('resetView');
+    }
+  });
 
   $('loginBtn').onclick = async () => {
     const { error } = await sb.auth.signInWithPassword({
@@ -507,7 +1068,30 @@ async function init() {
     });
     if (error) return show(error.message, 'error');
     if (data.session) return loadMe();
-    show('تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.');
+    show('accountCreated');
+  };
+
+  $('forgotBtn').onclick = async () => {
+    const email = $('email').value.trim();
+    if (!email) return show('emailNeeded', 'error');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: APP_URL });
+    if (error) return show(error.message, 'error');
+    show('resetSent');
+  };
+
+  $('resetBtn').onclick = async () => {
+    const p1 = $('newPass').value;
+    const p2 = $('newPass2').value;
+    if (p1.length < 6) return show('err_pw_short', 'error');
+    if (p1 !== p2) return show('pwMismatch', 'error');
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) return show(error.message, 'error');
+    recoveryMode = false;
+    $('newPass').value = '';
+    $('newPass2').value = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    show('pwChanged');
+    loadMe();
   };
 
   $('logoutBtn').onclick = async () => {
@@ -515,6 +1099,7 @@ async function init() {
     stopQr();
     await sb.auth.signOut();
     me = null;
+    recoveryMode = false;
     showView('authView');
   };
 
