@@ -8,6 +8,7 @@
 <title>الحضور والانصراف</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
@@ -170,6 +171,11 @@
   .btn-link:hover { color: var(--accent); }
   .btn-sm { padding: 7px 12px; font-size: .85rem; border-radius: 9px; }
   .btn-block { width: 100%; }
+  .btn-danger { background: #fff; color: var(--danger); border-color: #e9b9b5; }
+  .btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+  .danger-zone { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .legal { margin-top: 14px; text-align: center; font-size: .9rem; }
+  .legal a { color: var(--primary-soft); }
   .btn-xl { padding: 18px; font-size: 1.08rem; border-radius: 14px; }
   .ico { width: 22px; height: 22px; flex: none; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -337,6 +343,7 @@
         <button type="button" class="btn btn-outline btn-block" id="signupBtn" data-i18n="signupBtn">تسجيل لأول مرة</button>
         <button type="button" class="btn btn-link" id="forgotBtn" data-i18n="forgotBtn">نسيت كلمة المرور؟</button>
       </div>
+      <p class="legal"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">سياسة الخصوصية</a></p>
     </div>
   </section>
 
@@ -407,6 +414,16 @@
           </thead>
           <tbody id="myLeaveBody"></tbody>
         </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="danger-zone">
+        <h3 class="card-title" data-i18n="delAccTitle">حذف الحساب</h3>
+        <p class="muted" data-i18n="delAccHint">يحذف هذا الإجراء اسمك وبريدك وكلمة مرورك من التطبيق.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-danger btn-block js-delete-account" data-i18n="delAccBtn">حذف حسابي نهائياً</button>
+        </div>
+        <p class="legal"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">سياسة الخصوصية</a></p>
       </div>
     </div>
   </section>
@@ -638,6 +655,14 @@
         <button type="button" class="btn btn-primary" id="saveSetBtn" data-i18n="saveSettings">حفظ الإعدادات</button>
         <button type="button" class="btn btn-outline" id="useMyLocBtn" data-i18n="useMyLoc">استخدام موقعي الحالي للفرع</button>
       </div>
+      <div class="danger-zone">
+        <h3 class="card-title" data-i18n="delAccTitle">حذف الحساب</h3>
+        <p class="muted" data-i18n="delAccHint">يحذف هذا الإجراء اسمك وبريدك وكلمة مرورك من التطبيق.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-danger js-delete-account" data-i18n="delAccBtn">حذف حسابي نهائياً</button>
+        </div>
+        <p class="legal"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">سياسة الخصوصية</a></p>
+      </div>
     </div>
   </section>
 </main>
@@ -843,6 +868,13 @@ const STR = {
   adjAdded: { ar: 'تمت إضافة البند وتحديث التقرير.', en: 'Item added and report updated.', bn: 'আইটেম যোগ হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'आइटम जोड़ा गया और रिपोर्ट अपडेट हो गई।' },
   adjDeleted: { ar: 'تم حذف البند وتحديث التقرير.', en: 'Item deleted and report updated.', bn: 'আইটেম মুছে ফেলা হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'आइटम हटा दिया गया और रिपोर्ट अपडेट हो गई।' },
   payExcessDed: { ar: 'الخصومات تتجاوز المستحق بمقدار {amt}', en: 'Deductions exceed the amount due by {amt}', bn: 'কর্তন প্রাপ্য টাকার চেয়ে {amt} বেশি', hi: 'कटौती देय राशि से {amt} अधिक है' },
+  privacyLink: { ar: 'سياسة الخصوصية', en: 'Privacy policy', bn: 'গোপনীয়তা নীতি', hi: 'गोपनीयता नीति' },
+  delAccTitle: { ar: 'حذف الحساب', en: 'Delete account', bn: 'অ্যাকাউন্ট মুছুন', hi: 'खाता हटाएं' },
+  delAccHint: { ar: 'يحذف هذا الإجراء اسمك وبريدك وكلمة مرورك من التطبيق. تبقى سجلات الحضور والرواتب للفرع بدون اسمك، ولا يمكن التراجع عنه.', en: 'This removes your name, email and password from the app. Attendance and payroll records stay for the branch without your name. This cannot be undone.', bn: 'এই কাজটি অ্যাপ থেকে আপনার নাম, ইমেইল ও পাসওয়ার্ড মুছে দেবে। উপস্থিতি ও বেতনের রেকর্ড আপনার নাম ছাড়া শাখায় থাকবে। এটি আর ফেরানো যাবে না।', hi: 'यह ऐप से आपका नाम, ईमेल और पासवर्ड हटा देगा। उपस्थिति और वेतन के रिकॉर्ड बिना आपके नाम के शाखा के पास रहेंगे। यह वापस नहीं हो सकता।' },
+  delAccBtn: { ar: 'حذف حسابي نهائياً', en: 'Delete my account', bn: 'আমার অ্যাকাউন্ট মুছুন', hi: 'मेरा खाता हटाएं' },
+  delAccConfirm: { ar: 'هل تريد حذف حسابك نهائياً؟ لا يمكن التراجع عن هذا.', en: 'Delete your account permanently? This cannot be undone.', bn: 'আপনি কি অ্যাকাউন্ট স্থায়ীভাবে মুছতে চান? এটি আর ফেরানো যাবে না।', hi: 'क्या आप अपना खाता स्थायी रूप से हटाना चाहते हैं? यह वापस नहीं हो सकता।' },
+  delAccDone: { ar: 'تم حذف حسابك. شكراً لاستخدامك التطبيق.', en: 'Your account has been deleted. Thank you for using the app.', bn: 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে। অ্যাপ ব্যবহারের জন্য ধন্যবাদ।', hi: 'आपका खाता हटा दिया गया है। ऐप इस्तेमाल करने के लिए धन्यवाद।' },
+  err_last_admin: { ar: 'لا يمكن حذف حساب المدير الوحيد. أضف مديراً آخر أولاً.', en: 'You are the only active admin. Add another admin before deleting this account.', bn: 'আপনিই একমাত্র সক্রিয় প্রশাসক। এই অ্যাকাউন্ট মোছার আগে আরেকজন প্রশাসক যোগ করুন।', hi: 'आप अकेले सक्रिय एडमिन हैं। यह खाता हटाने से पहले दूसरा एडमिन जोड़ें।' },
   total: { ar: 'الإجمالي', en: 'Total', bn: 'মোট', hi: 'कुल' },
   managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
 };
@@ -865,6 +897,7 @@ const ERROR_RULES = [
   [/دقة الموقع ضعيفة \((\d+)/, 'err_accuracy', 1],
   [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
   [/تم تسجيل الحضور والانصراف لهذا اليوم/, 'err_already'],
+  [/لا يمكن حذف حساب المدير الوحيد/, 'err_last_admin'],
 ];
 
 const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -1603,6 +1636,20 @@ async function deleteAdjustment(id) {
   runPayroll();
 }
 
+// ===== حذف الحساب (مطلوب في متجري Apple وGoogle Play للتطبيقات التي تسمح بإنشاء الحسابات) =====
+async function deleteMyAccount() {
+  if (!confirm(t('delAccConfirm'))) return;
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) return show(error.message, 'error');
+  await sb.auth.signOut().catch(() => {});
+  await stopScan();
+  stopQr();
+  me = null;
+  recoveryMode = false;
+  showView('authView');
+  show('delAccDone');
+}
+
 // ===== التهيئة =====
 async function init() {
   buildDays();
@@ -1687,6 +1734,7 @@ async function init() {
   $('payCsvBtn').onclick = downloadPayrollCsv;
   $('payMailBtn').onclick = mailPayroll;
   $('adjAddBtn').onclick = addAdjustment;
+  document.querySelectorAll('.js-delete-account').forEach(b => (b.onclick = deleteMyAccount));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 

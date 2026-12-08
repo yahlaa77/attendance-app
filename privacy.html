@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>سياسة الخصوصية | الحضور والانصراف</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { --primary: #3b2a1f; --accent: #b5793a; --bg: #f5f2ee; --surface: #fff; --text: #241a13; --muted: #76685b; --border: #e7e0d7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif; line-height: 1.8; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 56px; }
+  header { background: var(--primary); color: #fff; padding: 22px 18px; }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  header p { margin: 6px 0 0; opacity: .85; font-size: .95rem; }
+  .lang-switch { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .lang-switch a { color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 4px 14px; text-decoration: none; font-size: .9rem; }
+  .lang-switch a[aria-current="true"] { background: #fff; color: var(--primary); }
+  section.lang { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 22px 14px; margin-top: 22px; }
+  section.lang[hidden] { display: none; }
+  h2 { font-size: 1.1rem; color: var(--primary); margin: 22px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  p, li { font-size: .98rem; }
+  ul { padding-inline-start: 20px; }
+  .note { background: #fdf6ec; border: 1px solid #f0dcc0; border-radius: 10px; padding: 10px 14px; color: #5a4032; font-size: .92rem; }
+  footer { margin-top: 26px; text-align: center; color: var(--muted); font-size: .88rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">سياسة الخصوصية</h1>
+  <p id="subtitle">تطبيق الحضور والانصراف — DARB | Coffee، السليل، المملكة العربية السعودية</p>
+  <nav class="lang-switch" aria-label="Language">
+    <a href="#ar" data-show="ar" aria-current="true">العربية</a>
+    <a href="#en" data-show="en" aria-current="false">English</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ========== العربية ========== -->
+  <section class="lang" id="ar" lang="ar" dir="rtl">
+    <p class="note">آخر تحديث: 8 ديسمبر 2026. هذه الصفحة تصف ما يفعله التطبيق فعلاً.</p>
+
+    <h2>1. من المسؤول عن البيانات</h2>
+    <p>التطبيق مخصص لتسجيل حضور وانصراف موظفي فرع DARB | Coffee في السليل. صاحب الفرع هو المسؤول عن البيانات، ويتولى المدير إدارتها.</p>
+
+    <h2>2. البيانات التي نجمعها</h2>
+    <ul>
+      <li><strong>بيانات الحساب:</strong> الاسم والبريد الإلكتروني وكلمة المرور. تُحفظ كلمة المرور مشفّرة لدى مزوّد تسجيل الدخول، ولا يراها أحد.</li>
+      <li><strong>سجل الحضور والانصراف:</strong> وقت كل تسجيل، والحالة (في الوقت أو متأخر أو مبكر أو يوم إجازة للفرع)، والمسافة التقريبية من مدخل الفرع وقت التسجيل.</li>
+      <li><strong>طلبات الإجازة:</strong> التواريخ والحالة والسبب إن كتبته.</li>
+      <li><strong>بيانات الرواتب:</strong> الراتب الشهري، والمكافآت، والخصومات، وصافي الراتب المحسوب. يطّلع عليها المدير فقط.</li>
+    </ul>
+    <p>لا نحفظ إحداثيات GPS الخام، ولا نتتبع موقعك في الخلفية. يُطلب الموقع لحظة مسح رمز الحضور أو الانصراف فقط، ثم تُحسب المسافة على الخادم ولا تُحفظ الإحداثيات.</p>
+
+    <h2>3. أذونات الجهاز</h2>
+    <ul>
+      <li><strong>الكاميرا:</strong> لمسح رمز QR عند مدخل الفرع فقط.</li>
+      <li><strong>الموقع:</strong> لحظة تسجيل الحضور أو الانصراف فقط.</li>
+    </ul>
+
+    <h2>4. لماذا نستخدم البيانات</h2>
+    <p>لتسجيل الحضور والانصراف، وحساب الرواتب والخصومات والمكافآت، وإعداد التقارير للمدير، وحماية الحسابات من الدخول غير المصرح به.</p>
+
+    <h2>5. من يطّلع على البيانات</h2>
+    <ul>
+      <li>المدير: صلاحية الاطلاع على بيانات الفرع كاملة.</li>
+      <li>الموظف: يرى سجل حضوره وطلبات إجازاته فقط.</li>
+      <li>مزوّدو الخدمة: <strong>Supabase</strong> لقاعدة البيانات وتسجيل الدخول، و<strong>GitHub Pages</strong> لاستضافة التطبيق، و<strong>jsDelivr</strong> و<strong>Google Fonts</strong> لتحميل مكتبات الواجهة والخطوط. عند تحميل هذه الملفات قد تصل عنوان IP جهازك إلى مزوّديها.</li>
+    </ul>
+    <p>لا نبيع بياناتك ولا نستخدمها للإعلانات.</p>
+
+    <h2>6. مدة الاحتفاظ</h2>
+    <p>تُحفظ سجلات الحضور والرواتب للمدة التي تتطلبها الأنظمة المعمول بها. عند حذف الحساب تُحذف بيانات الهوية وبيانات الدخول (الاسم والبريد وكلمة المرور)، ويُحذف نص سبب الإجازة إن وُجد، وتبقى سجلات الحضور والرواتب وطلبات الإجازة (التواريخ والحالة) للفرع بلا اسم أو بريد مرتبط بك.</p>
+
+    <h2>7. حذف الحساب</h2>
+    <p>يمكنك حذف حسابك بنفسك من داخل التطبيق: في شاشة الموظف أو في تبويب "إعدادات الفرع" للمدير، بالضغط على "حذف حسابي نهائياً". لا يمكن حذف حساب المدير الوحيد قبل إضافة مدير آخر.</p>
+
+    <h2>8. حقوقك</h2>
+    <p>لك الحق في الاطلاع على بياناتك وطلب تصحيحها، وطلب حذفها بالطريقة الموضحة أعلاه. للتواصل: <a href="mailto:darbcoffee.su@gmail.com">darbcoffee.su@gmail.com</a></p>
+
+    <h2>9. الأطفال</h2>
+    <p>التطبيق موجّه للموظفين البالغين فقط، ولا نجمع بيانات من الأطفال عن قصد.</p>
+
+    <h2>10. تحديث هذه السياسة</h2>
+    <p>إذا تغيّرت طريقة معالجة البيانات، تُنشر النسخة الجديدة في هذه الصفحة مع تاريخ التحديث.</p>
+  </section>
+
+  <!-- ========== English ========== -->
+  <section class="lang" id="en" lang="en" dir="ltr" hidden>
+    <p class="note">Last updated: 8 December 2026. This page describes what the app actually does.</p>
+
+    <h2>1. Who is responsible for the data</h2>
+    <p>The app records attendance and check-out for the staff of DARB | Coffee in Sulayyil, Saudi Arabia. The branch owner is responsible for the data, and the manager administers it.</p>
+
+    <h2>2. Data we collect</h2>
+    <ul>
+      <li><strong>Account data:</strong> name, email address and password. The password is stored encrypted by the sign-in provider and is not visible to anyone.</li>
+      <li><strong>Attendance records:</strong> the time of each check-in and check-out, the status (on time, late, early or branch day off), and the approximate distance from the branch entrance at the time of the check.</li>
+      <li><strong>Leave requests:</strong> dates, status and the reason if you wrote one.</li>
+      <li><strong>Payroll data:</strong> monthly salary, bonuses, deductions and the calculated net pay. Only the manager can see it.</li>
+    </ul>
+    <p>We do not store raw GPS coordinates, and we do not track your location in the background. Location is requested only at the moment you scan the check-in or check-out code. The distance is calculated on the server, and the coordinates are not saved.</p>
+
+    <h2>3. Device permissions</h2>
+    <ul>
+      <li><strong>Camera:</strong> only to scan the QR code at the branch entrance.</li>
+      <li><strong>Location:</strong> only at the moment of check-in or check-out.</li>
+    </ul>
+
+    <h2>4. Why we use the data</h2>
+    <p>To record attendance and check-out, to calculate salaries, deductions and bonuses, to prepare reports for the manager, and to protect accounts from unauthorised access.</p>
+
+    <h2>5. Who can access the data</h2>
+    <ul>
+      <li>The manager: can see all branch data.</li>
+      <li>Employees: can see only their own attendance records and leave requests.</li>
+      <li>Service providers: <strong>Supabase</strong> for the database and sign-in, <strong>GitHub Pages</strong> to host the app, and <strong>jsDelivr</strong> and <strong>Google Fonts</strong> to load interface libraries and fonts. When these files load, your device IP address may reach those providers.</li>
+    </ul>
+    <p>We do not sell your data and we do not use it for advertising.</p>
+
+    <h2>6. How long we keep data</h2>
+    <p>Attendance and payroll records are kept for as long as the applicable regulations require. When you delete your account, your identity and sign-in data (name, email and password) are deleted, and the free-text reason of your leave requests is removed. Attendance records, payroll records, and leave dates and statuses stay for the branch, with no name or email linked to you.</p>
+
+    <h2>7. Deleting your account</h2>
+    <p>You can delete your account yourself inside the app: on the employee screen, or in the manager's "Branch settings" tab, press "Delete my account". The only active manager cannot delete their account until another manager is added.</p>
+
+    <h2>8. Your rights</h2>
+    <p>You have the right to access your data, ask for corrections, and ask for deletion as described above. Contact: <a href="mailto:darbcoffee.su@gmail.com">darbcoffee.su@gmail.com</a></p>
+
+    <h2>9. Children</h2>
+    <p>The app is intended for adult employees only. We do not knowingly collect data from children.</p>
+
+    <h2>10. Changes to this policy</h2>
+    <p>If the way we handle data changes, the new version is published on this page with its update date.</p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="index.html">العودة إلى التطبيق / Back to the app</a></p>
+</footer>
+
+<script>
+  // تبديل اللغة بالروابط في الأعلى (العربية أو الإنجليزية)
+  function showLang(code) {
+    document.querySelectorAll('section.lang').forEach(s => (s.hidden = s.id !== code));
+    document.querySelectorAll('.lang-switch a').forEach(a => a.setAttribute('aria-current', String(a.dataset.show === code)));
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  }
+  const fromHash = location.hash.replace('#', '');
+  showLang(fromHash === 'en' ? 'en' : 'ar');
+  document.querySelectorAll('.lang-switch a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    showLang(a.dataset.show);
+    history.replaceState(null, '', '#' + a.dataset.show);
+  }));
+</script>
+</body>
+</html>

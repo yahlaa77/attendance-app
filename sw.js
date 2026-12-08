@@ -1,6 +1,16 @@
 // Service Worker: يخزّن واجهة التطبيق ليفتح بسرعة، ولا يخزّن أي طلب إلى Supabase
-const CACHE = 'attendance-v1';
-const SHELL = ['index.html', 'manifest.json', 'icon.svg'];
+// عند تغيير أي ملف من هذه القائمة ارفع رقم النسخة ليحمّل الهاتف الملفات الجديدة.
+const CACHE = 'attendance-v2';
+const SHELL = [
+  'index.html',
+  'privacy.html',
+  'manifest.json',
+  'icon.svg',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'apple-touch-icon.png',
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -8,7 +18,12 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  // نحذف النسخ القديمة حتى لا تتراكم الملفات على الهاتف
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', event => {
