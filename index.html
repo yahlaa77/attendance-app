@@ -1038,6 +1038,7 @@ const STR = {
   auditTbl_employee_pay: { ar: 'الرواتب', en: 'Salaries', bn: 'বেতন', hi: 'वेतन' },
   auditTbl_employee_pay_history: { ar: 'سجل الرواتب', en: 'Salary history', bn: 'বেতনের ইতিহাস', hi: 'वेतन इतिहास' },
   auditTbl_employee_schedule_history: { ar: 'سجل الدوام', en: 'Schedule history', bn: 'কাজের সময়সূচির ইতিহাস', hi: 'कार्य समय इतिहास' },
+  auditTbl_daily_tasks: { ar: 'المهام اليومية', en: 'Daily tasks', bn: 'দৈনিক কাজ', hi: 'दैनिक कार्य' },
   auditTbl_payroll_adjustments: { ar: 'المكافآت والخصومات', en: 'Bonuses and deductions', bn: 'বোনাস ও কর্তন', hi: 'बोनस और कटौती' },
   auditTbl_settings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
   auditEmpty: { ar: 'لا توجد تغييرات مسجّلة بعد.', en: 'No changes recorded yet.', bn: 'এখনও কোনো পরিবর্তন নিবন্ধিত নেই।', hi: 'अभी कोई बदलाव दर्ज नहीं है।' },
@@ -1090,6 +1091,7 @@ const STR = {
   taskDelete: { ar: 'حذف', en: 'Delete', bn: 'মুছুন', hi: 'हटाएं' },
   taskUpdated: { ar: 'تم تحديث حالة المهمة.', en: 'Task status updated.', bn: 'কাজের অবস্থা হালনাগাদ হয়েছে।', hi: 'कार्य की स्थिति अपडेट हुई।' },
   taskDeleted: { ar: 'تم حذف المهمة.', en: 'Task deleted.', bn: 'কাজ মুছে ফেলা হয়েছে।', hi: 'कार्य हटा दिया गया।' },
+  taskDoneLabel: { ar: 'وقت الإنجاز', en: 'Done at', bn: 'সম্পন্নের সময়', hi: 'पूरा होने का समय' },
   permTasks: { ar: 'توزيع المهام اليومية ومتابعتها', en: 'Assign and follow daily tasks', bn: 'দৈনিক কাজ বরাদ্দ ও অনুসরণ', hi: 'दैनिक कार्य सौंपना और देखना' },
   err_task_date: { ar: 'تاريخ المهمة يجب أن يكون اليوم أو خلال 60 يوماً قادمة.', en: 'The task date must be today or up to 60 days ahead.', bn: 'কাজের তারিখ আজ বা আগামী ৬০ দিনের মধ্যে হতে হবে।', hi: 'कार्य की तारीख आज या अगले 60 दिनों के भीतर होनी चाहिए।' },
   err_task_title: { ar: 'عنوان المهمة مطلوب، ولا يتجاوز 200 حرف.', en: 'The task title is required and can be up to 200 characters.', bn: 'কাজের শিরোনাম আবশ্যক, সর্বোচ্চ ২০০ অক্ষর।', hi: 'कार्य का शीर्षक ज़रूरी है और 200 अक्षरों तक हो सकता है।' },
@@ -2226,6 +2228,7 @@ const AUDIT_TABLE_KEY = {
   employees: 'auditTbl_employees', attendance: 'auditTbl_attendance', leave_requests: 'auditTbl_leave_requests',
   employee_pay: 'auditTbl_employee_pay', payroll_adjustments: 'auditTbl_payroll_adjustments', settings: 'auditTbl_settings',
   employee_pay_history: 'auditTbl_employee_pay_history', employee_schedule_history: 'auditTbl_employee_schedule_history',
+  daily_tasks: 'auditTbl_daily_tasks',
 };
 // حقول تقنية أو مكررة لا تُعرض في التفاصيل
 const AUDIT_SKIP = ['id', 'created_at', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
@@ -2238,6 +2241,7 @@ const AUDIT_FIELD = {
   grace_minutes: 'graceLabel', work_days: 'daysLabel', is_active: 'activeLabel', is_admin: 'adminLabel',
   office_name: 'setNameLabel', office_lat: 'latLabel', office_lng: 'lngLabel', radius_m: 'radiusLabel',
   max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel', valid_from: 'effFrom', permissions: 'permsTitle',
+  title: 'taskTitleLabel', details: 'taskDetailsLabel', done_at: 'taskDoneLabel', work_date: 'dateLabel',
 };
 const fmtStamp = iso => new Date(iso).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -2262,6 +2266,10 @@ function auditDetails(a) {
   if (a.table_name === 'attendance') {
     const r = a.new_row || a.old_row || {};
     return [`${t('attIn')}: ${auditVal('check_in_at', r.check_in_at)}`, `${t('attOut')}: ${auditVal('check_out_at', r.check_out_at)}`];
+  }
+  if (a.table_name === 'daily_tasks') {
+    const r = a.new_row || a.old_row || {};
+    return [`${t('taskTitleLabel')}: ${r.title || '—'}`, `${t('dateLabel')}: ${auditVal('work_date', r.work_date)}`];
   }
   if (a.table_name === 'employee_pay_history' || a.table_name === 'employee_schedule_history') {
     const r = a.new_row || a.old_row || {};

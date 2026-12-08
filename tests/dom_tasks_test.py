@@ -399,8 +399,26 @@ def s_qr_only(page):
     check('a QR holder cannot assign tasks', 'ليس لديك صلاحية' in err, err)
 
 
-SCENARIOS = [(s_manager_tasks, 'u-admin'), (s_supervisor, 'u-tasks'), (s_staff_tasks, 'u-e1'),
-             (s_staff_idle, 'u-e4'), (s_qr_only, 'u-qr')]
+def s_manager_audit(page):
+    page.goto(ORIGIN + '?lang=ar')
+    wait_visible(page, '#adminView')
+    page.click(".tabs button[data-tab='tasks']")
+    page.wait_for_function("() => document.querySelectorAll('#taskEmpList .task-emp-cb').length === 6", timeout=10000)
+    page.check(".task-emp-cb[value='e1']")
+    page.fill('#taskTitle', 'اختبار السجل')
+    clear_msg(page)
+    page.click('#taskAddBtn')
+    check('the manager assigns a task that the audit log should show', wait_text(page, 'تم توزيع المهمة على 1 من الموظفين.'),
+          page.inner_text('#msg'))
+    page.click(".tabs button[data-tab='audit']")
+    page.wait_for_function("() => document.querySelectorAll('#auditBody tr').length >= 1", timeout=10000)
+    audit = page.inner_text('#auditBody')
+    check('the audit log names the daily tasks table in Arabic and shows the task title',
+          'المهام اليومية' in audit and 'اختبار السجل' in audit and 'daily_tasks' not in audit, audit[:300])
+
+
+SCENARIOS = [(s_manager_tasks, 'u-admin'), (s_manager_audit, 'u-admin'), (s_supervisor, 'u-tasks'),
+             (s_staff_tasks, 'u-e1'), (s_staff_idle, 'u-e4'), (s_qr_only, 'u-qr')]
 
 
 def main():
