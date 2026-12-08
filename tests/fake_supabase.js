@@ -250,8 +250,23 @@
     return !!me.is_admin || perms.includes(p) || (p === 'attendance_view' && perms.includes('attendance_fix'));
   }
 
+  // يحاكي claim_my_employee: يربط الحساب بالسجل الفعّال غير المربوط الذي يطابق بريده المؤكد
+  function claimMyEmployeeFake() {
+    const uid = DB.__me || 'u-admin';
+    const linked = (DB.employees || []).find(e => e.user_id === uid);
+    if (linked) return { data: linked, error: null };
+    if (!DB.__meEmail || !DB.__meConfirmed) {
+      return { data: null, error: { message: 'البريد الإلكتروني غير مؤكد. أكّده من الرسالة المرسلة إليك ثم سجّل الدخول.' } };
+    }
+    const mail = String(DB.__meEmail).trim().toLowerCase();
+    const emp = (DB.employees || []).find(e => !e.user_id && e.is_active && String(e.email || '').trim().toLowerCase() === mail);
+    if (!emp) return { data: null, error: null };
+    emp.user_id = uid;
+    return { data: emp, error: null };
+  }
+
   const auth = {
-    getUser: async () => ({ data: { user: DB.__authDeleted ? null : { id: DB.__me || 'u-admin' } }, error: null }),
+    getUser: async () => ({ data: { user: DB.__authDeleted ? null : { id: DB.__me || 'u-admin', email: DB.__meEmail } }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
     signInWithPassword: async () => ({ data: {}, error: null }),
     signUp: async () => ({ data: {}, error: null }),
@@ -268,6 +283,7 @@
       if (name === 'admin_set_attendance') return adminSetAttendance(args || {});
       if (name === 'admin_set_schedule') return adminSetSchedule(args || {});
       if (name === 'admin_set_salary') return adminSetSalary(args || {});
+      if (name === 'claim_my_employee') return claimMyEmployeeFake();
       return { data: null, error: null };
     },
     auth,

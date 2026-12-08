@@ -289,14 +289,17 @@ def s_staff(page):
     check('a plain staff member cannot read the QR code', 'ليس لديك صلاحية' in rpc_error(page, 'admin_current_qr'))
 
 
-def run(scenario, me):
+def run(scenario, me, patch=None):
     errors = []
+    seed = with_history(make_seed(me))
+    if patch:
+        patch(seed)
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, **CHROME, args=['--no-sandbox'])
         try:
             ctx = browser.new_context(service_workers='block', viewport={'width': 1280, 'height': 900})
             ctx.route('**/*', handle_route)
-            ctx.add_init_script('window.__DB = ' + json.dumps(with_history(make_seed(me)), ensure_ascii=False) + ';')
+            ctx.add_init_script('window.__DB = ' + json.dumps(seed, ensure_ascii=False) + ';')
             page = ctx.new_page()
             page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
 
@@ -315,6 +318,35 @@ def run(scenario, me):
     return errors
 
 
+def patch_unlinked_staff(seed):
+    """صهيب عمر أضاف المدير بريده ولم يُربط حسابه بعد، والبريد مؤكد"""
+    for e in seed['employees']:
+        if e['id'] == 'e1':
+            e['user_id'] = None
+    seed['__meEmail'] = 'e1@example.com'
+    seed['__meConfirmed'] = True
+
+
+def patch_stranger(seed):
+    """حساب مؤكد لا يوجد له سجل موظف"""
+    seed['__meEmail'] = 'stranger@example.invalid'
+    seed['__meConfirmed'] = True
+
+
+def s_claim(page):
+    page.goto(ORIGIN + '?lang=ar')
+    wait_visible(page, '#employeeView')
+    linked = page.evaluate("() => window.__DB.employees.find(e => e.id === 'e1').user_id")
+    check('a confirmed first sign-in links the employee the manager added', linked == 'u-e1', linked)
+
+
+def s_stranger(page):
+    page.goto(ORIGIN + '?lang=ar')
+    page.wait_for_function("() => document.getElementById('msg').classList.contains('error')", timeout=10000)
+    check('an account with no employee record is refused', 'اطلب من المدير' in (page.text_content('#msg') or ''))
+    check('the refused account stays on the sign-in screen', page.is_visible('#authView'))
+
+
 SCENARIOS = [(s_manager, 'u-admin'), (s_viewer, 'u-view'), (s_fixer, 'u-fix'),
              (s_decider, 'u-dec'), (s_qr, 'u-qr'), (s_staff, 'u-e1')]
 
@@ -323,6 +355,8 @@ def main():
     errors = []
     for scenario, me in SCENARIOS:
         errors += run(scenario, me)
+    errors += run(s_claim, 'u-e1', patch_unlinked_staff)
+    errors += run(s_stranger, 'u-stranger', patch_stranger)
     check('no page or console errors', not errors, errors)
     failed = [n for n, ok in results if not ok]
     print(f'\n{len(results) - len(failed)}/{len(results)} browser checks passed')
