@@ -30,7 +30,7 @@ PSQL=(psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d "$DB" -f "$HERE/bootstrap.sql" >/dev/null
 
 # 2) ملفات المخطط بالترتيب الذي يُطبَّق به على Supabase
-MIGRATIONS=(schema.sql payroll_leave.sql payroll_adjustments.sql account_deletion.sql admin_tools.sql effective_dating.sql)
+MIGRATIONS=(schema.sql payroll_leave.sql payroll_adjustments.sql account_deletion.sql admin_tools.sql effective_dating.sql permissions.sql)
 for f in "${MIGRATIONS[@]}"; do
   echo "== migrate $f"
   if ! "${PSQL[@]}" -d "$DB" -f "$REPO/supabase/$f" > "$LOG_DIR/migrate_$f.log" 2>&1; then

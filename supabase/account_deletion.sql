@@ -36,8 +36,11 @@ begin
            is_active = false
      where id = me.id;
 
-    -- نص سبب الإجازة قد يحوي معلومات شخصية فيُمسح، وتبقى التواريخ والحالة للسجل
+    -- نص سبب الإجازة قد يحوي معلومات شخصية فيُمسح، وتبقى التواريخ والحالة للسجل.
+    -- العلامة تسمح بهذا المسح وحده لحارس قرارات المشرفين (permissions.sql)
+    perform set_config('app.account_delete', 'on', true);
     update public.leave_requests set reason = '' where employee_id = me.id;
+    perform set_config('app.account_delete', 'off', true);
   end if;
 
   -- حذف تسجيل الدخول نفسه. سجل الموظف لم يعد مرتبطاً به، فلا يُحذف معه شيء.

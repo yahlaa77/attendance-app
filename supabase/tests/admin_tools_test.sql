@@ -107,7 +107,7 @@ begin
   exception when others then
     msg := sqlerrm;
   end;
-  rep := rep || 'T9 staff_blocked=' || (msg like '%للمدير فقط%')::text || E'\n';
+  rep := rep || 'T9 staff_blocked=' || (msg like '%ليس لديك صلاحية%')::text || E'\n';
   perform set_config('request.jwt.claims', json_build_object('sub', ua, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', ua::text, true);
 
