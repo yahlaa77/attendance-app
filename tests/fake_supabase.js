@@ -8,7 +8,12 @@
   const hm = s => String(s || '').slice(0, 5);
   let auditSeq = 1000;
 
+  const PERM_KEYS = ['attendance_view', 'attendance_fix', 'leave_decide', 'qr'];
+
   function validate(table, row) {
+    if (table === 'employees' && Array.isArray(row.permissions) && row.permissions.some(p => !PERM_KEYS.includes(p))) {
+      throw new Error('new row for relation "employees" violates check constraint "employees_permissions_valid"');
+    }
     if (table === 'payroll_adjustments') {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(row.period)) throw new Error('new row violates check constraint "payroll_adjustments_period_check"');
       if (!['bonus', 'deduction'].includes(row.kind)) throw new Error('new row violates check constraint "payroll_adjustments_kind_check"');
@@ -39,7 +44,10 @@
     };
     function run() {
       try {
-        const rows = (DB[table] = DB[table] || []);
+        // staff_public عرض يطابق ما يراه المشرف من الموظفين: الاسم والحالة فقط
+        const rows = table === 'staff_public'
+          ? (DB.employees || []).map(e => ({ id: e.id, full_name: e.full_name, is_active: e.is_active }))
+          : (DB[table] = DB[table] || []);
         const match = r => st.filters.every(f => f(r));
         let data = null;
         if (st.op === 'select') {
@@ -66,7 +74,16 @@
             return p;
           });
         } else if (st.op === 'update') {
-          rows.filter(match).forEach(r => Object.assign(r, st.payload));
+          for (const r of rows.filter(match)) {
+            if (table !== 'employees') { Object.assign(r, st.payload); continue; }
+            const after = { ...r, ...st.payload };
+            if (after.is_admin) after.permissions = [];   // يحاكي normalize_permissions
+            validate(table, after);
+            const wasMgr = !!(r.is_admin && r.is_active), staysMgr = !!(after.is_admin && after.is_active);
+            const otherMgrs = rows.some(o => o !== r && o.is_admin && o.is_active);
+            if (wasMgr && !staysMgr && !otherMgrs) throw new Error('لا يمكن إزالة صلاحية آخر مدير نشط أو تعطيله. عيّن مديراً آخر أولاً.');   // يحاكي keep_one_manager
+            Object.assign(r, after);
+          }
         } else if (st.op === 'delete') {
           const keep = rows.filter(r => !match(r));
           rows.length = 0;
@@ -113,10 +130,11 @@
   function adminSetAttendance(a) {
     const fail = message => ({ data: null, error: { message: message } });
     const emps = DB.employees || [];
-    const actor = emps.find(e => e.user_id === (DB.__me || 'u-admin') && e.is_admin && e.is_active);
-    if (!actor) return fail('هذه العملية للمدير فقط.');
+    const actor = emps.find(e => e.user_id === (DB.__me || 'u-admin') && e.is_active);
+    if (!actor || !(actor.is_admin || (actor.permissions || []).includes('attendance_fix'))) return fail('ليس لديك صلاحية لهذه العملية.');
     const emp = emps.find(e => e.id === a.p_employee_id);
     if (!emp) return fail('الموظف غير موجود');
+    if (!actor.is_admin && emp.id === actor.id) return fail('لا يمكنك تعديل حضورك بنفسك، اطلب ذلك من المدير.');
     const reason = String(a.p_reason || '').trim();
     if (reason.length < 3) return fail('اكتب سبب التعديل (3 أحرف على الأقل).');
     const now = Date.now();
@@ -224,6 +242,14 @@
     return { data: null, error: null };
   }
 
+  // يحاكي has_permission: المدير يملك الكل، وتصحيح الحضور يتضمن عرضه، والحساب المعطّل لا يملك شيئاً
+  function hasPermFake(p) {
+    const me = (DB.employees || []).find(e => e.user_id === (DB.__me || 'u-admin') && e.is_active);
+    if (!me) return false;
+    const perms = me.permissions || [];
+    return !!me.is_admin || perms.includes(p) || (p === 'attendance_view' && perms.includes('attendance_fix'));
+  }
+
   const auth = {
     getUser: async () => ({ data: { user: DB.__authDeleted ? null : { id: DB.__me || 'u-admin' } }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
@@ -237,7 +263,7 @@
   const client = {
     from: table => Query(table),
     rpc: async (name, args) => {
-      if (name === 'admin_current_qr') return { data: 'TESTQR', error: null };
+      if (name === 'admin_current_qr') return hasPermFake('qr') ? { data: 'TESTQR', error: null } : { data: null, error: { message: 'ليس لديك صلاحية لهذه العملية.' } };
       if (name === 'delete_my_account') return deleteMyAccount();
       if (name === 'admin_set_attendance') return adminSetAttendance(args || {});
       if (name === 'admin_set_schedule') return adminSetSchedule(args || {});

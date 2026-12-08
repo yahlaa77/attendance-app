@@ -382,6 +382,10 @@
         <button type="button" class="btn btn-outline btn-block" id="stopScanBtn" data-i18n="cancel" style="margin-top:12px">إلغاء</button>
       </div>
     </div>
+    <!-- لوحة المشرف: تظهر لمن منحه المدير صلاحية واحدة أو أكثر -->
+    <div class="card hidden" id="supCard">
+      <button type="button" class="btn btn-outline btn-block" id="supPanelBtn" data-i18n="supPanel">لوحة المشرف</button>
+    </div>
     <!-- طلب إجازة -->
     <div class="card">
       <h3 class="card-title" data-i18n="leaveTitle">طلب إجازة</h3>
@@ -430,6 +434,9 @@
 
   <!-- واجهة المدير -->
   <section id="adminView" class="hidden">
+    <div id="supBackWrap" class="hidden" style="margin-bottom:12px">
+      <button type="button" class="btn btn-ghost btn-sm" id="supBackBtn" data-i18n="supBack">حسابي</button>
+    </div>
     <nav class="tabs" role="tablist">
       <button type="button" data-tab="qr" class="active" data-i18n="tabQr">رمز QR</button>
       <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
@@ -536,6 +543,16 @@
         <div class="f-full checks">
           <label class="check"><input type="checkbox" id="empActive" checked><span data-i18n="activeLabel">نشط</span></label>
           <label class="check"><input type="checkbox" id="empAdmin"><span data-i18n="adminLabel">مدير</span></label>
+        </div>
+        <div class="f-full perms-block">
+          <span class="label" data-i18n="permsTitle">صلاحيات المشرف</span>
+          <p class="muted" data-i18n="permsHint">تُمنح وتُسحب من حساب المدير فقط.</p>
+          <div class="checks">
+            <label class="check"><input type="checkbox" class="perm-cb" value="attendance_view"><span data-i18n="permAttView">عرض حضور الموظفين والدوام</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="attendance_fix"><span data-i18n="permAttFix">تصحيح حضور الموظفين</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="leave_decide"><span data-i18n="permLeave">قبول طلبات الإجازة ورفضها</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="qr"><span data-i18n="permQr">عرض رمز QR للحضور</span></label>
+          </div>
         </div>
       </div>
       <div class="actions">
@@ -760,6 +777,21 @@ const hasLang = c => Object.prototype.hasOwnProperty.call(LANGS, c);
 
 // كل نص له الترجمة في العربية والإنجليزية والبنغالية والهندية
 const STR = {
+  permsTitle: { ar: 'صلاحيات المشرف', en: 'Supervisor permissions', bn: 'সুপারভাইজারের অনুমতি', hi: 'पर्यवेक्षक की अनुमतियाँ' },
+  permsHint: { ar: 'تُمنح وتُسحب من حساب المدير فقط. من يملك صلاحية واحدة يصبح مشرفاً ويرى الشاشات المسموحة له فقط.', en: 'Only the manager account can grant or revoke these. A staff member with one permission becomes a supervisor and sees only the allowed screens.', bn: 'শুধু ম্যানেজার অ্যাকাউন্ট এগুলো দিতে বা প্রত্যাহার করতে পারে। একটি অনুমতি থাকলেই কর্মী সুপারভাইজার হন এবং শুধু অনুমোদিত স্ক্রিন দেখেন।', hi: 'ये अनुमतियाँ केवल मैनेजर खाते से दी या हटाई जा सकती हैं। एक भी अनुमति वाला कर्मचारी पर्यवेक्षक बन जाता है और केवल अनुमत स्क्रीन देखता है।' },
+  permAttView: { ar: 'عرض حضور الموظفين والدوام', en: 'View staff attendance and schedules', bn: 'কর্মীদের উপস্থিতি ও সময়সূচি দেখা', hi: 'कर्मचारियों की उपस्थिति और समय-सारणी देखना' },
+  permAttFix: { ar: 'تصحيح حضور الموظفين', en: 'Correct staff attendance', bn: 'কর্মীদের উপস্থিতি সংশোধন', hi: 'कर्मचारियों की उपस्थिति सुधारना' },
+  permLeave: { ar: 'قبول طلبات الإجازة ورفضها', en: 'Approve or reject leave requests', bn: 'ছুটির আবেদন অনুমোদন বা প্রত্যাখ্যান', hi: 'छुट्टी के अनुरोध स्वीकृत या अस्वीकृत करना' },
+  permQr: { ar: 'عرض رمز QR للحضور', en: 'Show the attendance QR code', bn: 'উপস্থিতির QR কোড দেখানো', hi: 'उपस्थिति QR कोड दिखाना' },
+  roleSupervisor: { ar: 'مشرف', en: 'Supervisor', bn: 'সুপারভাইজার', hi: 'पर्यवेक्षक' },
+  supPanel: { ar: 'لوحة المشرف', en: 'Supervisor panel', bn: 'সুপারভাইজার প্যানেল', hi: 'पर्यवेक्षक पैनल' },
+  supBack: { ar: 'حسابي', en: 'My account', bn: 'আমার অ্যাকাউন্ট', hi: 'मेरा खाता' },
+  err_no_perm: { ar: 'ليس لديك صلاحية لهذه العملية.', en: 'You do not have permission for this action.', bn: 'এই কাজের জন্য আপনার অনুমতি নেই।', hi: 'इस कार्य के लिए आपके पास अनुमति नहीं है।' },
+  err_self_att: { ar: 'لا يمكنك تعديل حضورك بنفسك، اطلب ذلك من المدير.', en: 'You cannot correct your own attendance. Ask the manager.', bn: 'নিজের উপস্থিতি নিজে সংশোধন করতে পারবেন না। ম্যানেজারকে বলুন।', hi: 'अपनी उपस्थिति स्वयं नहीं सुधार सकते। मैनेजर से कहें।' },
+  err_self_leave: { ar: 'لا يمكنك البت في طلب إجازتك بنفسك.', en: 'You cannot decide your own leave request.', bn: 'নিজের ছুটির আবেদন নিজে অনুমোদন করতে পারবেন না।', hi: 'अपने छुट्टी अनुरोध पर स्वयं निर्णय नहीं ले सकते।' },
+  err_leave_status_only: { ar: 'يمكن للمشرف تغيير حالة الطلب فقط.', en: 'Supervisors can only change the status of a request.', bn: 'সুপারভাইজার শুধু আবেদনের অবস্থা বদলাতে পারেন।', hi: 'पर्यवेक्षक केवल अनुरोध की स्थिति बदल सकते हैं।' },
+  err_last_manager: { ar: 'لا يمكن إزالة صلاحية آخر مدير نشط أو تعطيله.', en: 'The last active manager cannot be demoted or deactivated.', bn: 'সর্বশেষ সক্রিয় ম্যানেজারের ক্ষমতা সরানো বা নিষ্ক্রিয় করা যাবে না।', hi: 'आखिरी सक्रिय मैनेजर को पद से हटाया या निष्क्रिय नहीं किया जा सकता।' },
+  err_perm_invalid: { ar: 'صلاحية غير معروفة.', en: 'Unknown permission.', bn: 'অজানা অনুমতি।', hi: 'अज्ञात अनुमति।' },
   appTitle: { ar: 'الحضور والانصراف', en: 'Check-in & Check-out', bn: 'চেক ইন ও চেক আউট', hi: 'चेक-इन और चेक-आउट' },
   logout: { ar: 'خروج', en: 'Sign out', bn: 'লগ আউট', hi: 'लॉग आउट' },
   loginTitle: { ar: 'تسجيل الدخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
@@ -996,6 +1028,12 @@ const STR = {
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
 const ERROR_RULES = [
+  [/ليس لديك صلاحية/, 'err_no_perm'],
+  [/تعديل حضورك بنفسك/, 'err_self_att'],
+  [/البت في طلب إجازتك بنفسك/, 'err_self_leave'],
+  [/تغيير حالة الطلب فقط/, 'err_leave_status_only'],
+  [/آخر مدير نشط/, 'err_last_manager'],
+  [/employees_permissions_valid/, 'err_perm_invalid'],
   [/Invalid login credentials/i, 'err_creds'],
   [/rate limit/i, 'err_rate'],
   [/after (\d+) seconds/i, 'err_wait', 1],
@@ -1058,6 +1096,55 @@ const badge = s => {
 };
 const currentTab = () => document.querySelector('.tabs button.active')?.dataset.tab || 'qr';
 
+// ===== الصلاحيات: المدير وحده يمنحها أو يسحبها =====
+const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr' };
+const isMgr = () => !!me?.is_admin;
+// مطابقة لدالة has_permission في قاعدة البيانات: المدير يملك كل شيء، وتصحيح الحضور يتضمن عرضه
+const hasPerm = p => !!me && (me.is_admin || (me.permissions || []).includes(p)
+  || (p === 'attendance_view' && (me.permissions || []).includes('attendance_fix')));
+const isSupervisor = () => !!me && !me.is_admin && (me.permissions || []).length > 0;
+// من يرى كل تبويب؛ بقية التبويبات للمدير وحده
+const TAB_RIGHTS = {
+  qr: () => hasPerm('qr'),
+  today: () => hasPerm('attendance_view') || hasPerm('attendance_fix'),
+  employees: isMgr, leave: () => hasPerm('leave_decide'), payroll: isMgr, audit: isMgr, settings: isMgr,
+};
+const TAB_ORDER = ['qr', 'today', 'employees', 'leave', 'payroll', 'audit', 'settings'];
+const canUseTab = name => !!TAB_RIGHTS[name]?.();
+const firstTab = () => TAB_ORDER.find(canUseTab) || null;
+function applyTabRights() {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('hidden', !canUseTab(b.dataset.tab)));
+}
+// المشرف يفتح لوحته من شاشته الشخصية، ويعود إليها بزر "حسابي"
+function openSupervisorPanel() {
+  showView('adminView');
+  $('supBackWrap').classList.remove('hidden');
+  applyTabRights();
+  const first = firstTab();
+  if (first) openTab(first);
+}
+function backToStaffView() {
+  stopQr();
+  $('supBackWrap').classList.add('hidden');
+  showView('employeeView');
+  renderEmployee();
+}
+// نموذج الموظف: صلاحيات المشرف؛ المدير لا يحمل صلاحيات
+const permsFromForm = () => [...document.querySelectorAll('.perm-cb:checked')].map(c => c.value);
+function setPermsForm(arr = []) { document.querySelectorAll('.perm-cb').forEach(c => (c.checked = arr.includes(c.value))); }
+function updatePermUi() {
+  const mgr = $('empAdmin').checked;
+  if (mgr) setPermsForm([]);
+  document.querySelectorAll('.perm-cb').forEach(c => (c.disabled = mgr));
+}
+function bindPermUi() {
+  const view = () => document.querySelector('.perm-cb[value="attendance_view"]');
+  const fix = () => document.querySelector('.perm-cb[value="attendance_fix"]');
+  $('empAdmin').addEventListener('change', updatePermUi);
+  view().addEventListener('change', () => { if (!view().checked) fix().checked = false; }); // إلغاء العرض يلغي التصحيح
+  fix().addEventListener('change', () => { if (fix().checked) view().checked = true; });    // التصحيح يتطلب العرض
+}
+
 // ===== الرسائل =====
 function localizeError(msg) {
   const text = String(msg || '');
@@ -1109,8 +1196,8 @@ function refreshDynamic() {
   buildDays();
   setDays(selected);
   updateFormTitle();
-  if (me && !me.is_admin) renderEmployee();
-  if (me && me.is_admin) openTab(currentTab());
+  if (me && !$('adminView').classList.contains('hidden')) openTab(currentTab());
+  else if (me) renderEmployee();
 }
 
 function setLang(code) {
@@ -1152,11 +1239,12 @@ async function loadMe() {
 
   me = data;
   if (me.is_admin) {
+    applyTabRights();
     showView('adminView');
     openTab('qr');
-    startQr();
   } else {
     showView('employeeView');
+    $('supCard').classList.toggle('hidden', !isSupervisor());
     renderEmployee();
   }
 }
@@ -1269,8 +1357,11 @@ function startQr() {
 
 // ===== واجهة المدير: التبويبات =====
 function openTab(name) {
+  if (!canUseTab(name)) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== name));
+  // رمز QR يتجدد وهو معروض فقط، فلا يطلبه من لا يملك صلاحية qr
+  if (name === 'qr') startQr(); else stopQr();
   if (name === 'today') loadTodayAdmin();
   if (name === 'employees') loadEmployees();
   if (name === 'settings') loadSettings();
@@ -1290,7 +1381,7 @@ async function loadTodayAdmin() {
   picker.value = d;
   $('todayDate').textContent = fmtDate(d);
   const [emps, att, sched] = await Promise.all([
-    sb.from('employees').select('id, full_name, work_days, is_active, created_at').order('full_name'),
+    sb.from('staff_public').select('id, full_name, is_active').order('full_name'),
     sb.from('attendance').select('*').eq('work_date', d),
     sb.from('employee_schedule_history').select('employee_id, valid_from, work_days').lte('valid_from', d).order('valid_from'),
   ]);
@@ -1299,15 +1390,18 @@ async function loadTodayAdmin() {
 
   const byEmp = Object.fromEntries(att.data.map(a => [a.employee_id, a]));
   // النشطون، ومن له سجل في هذا اليوم حتى لو أوقف حسابه، ولا نعرض من بدأ العمل بعد هذا التاريخ
-  const list = emps.data.filter(e => (e.is_active || byEmp[e.id]) && (!e.created_at || toRiyadhDate(e.created_at) <= d));
+  // السجل الأول للدوام يبدأ يوم إنشاء الموظف، والاستعلام يعيد السجلات السارية في هذا اليوم أو قبله فقط
+  const list = emps.data.filter(e => (e.is_active || byEmp[e.id]) && (schedBy[e.id] || []).length > 0);
   todayState = { day: d, emps: list, byEmp };
   const iso = isoDow(d);
   $('todayBody').innerHTML = list.map(e => {
     const a = byEmp[e.id];
     const name = `<strong>${esc(e.full_name)}</strong>${e.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}`;
-    const edit = `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>`;
+    // التصحيح يحتاج صلاحية attendance_fix، ولا يصحح أحد حضوره بنفسه
+    const canEdit = hasPerm('attendance_fix') && (isMgr() || e.id !== me.id);
+    const edit = canEdit ? `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>` : '';
     if (!a) {
-      const st = (scheduleAt(schedBy[e.id] || [], d) || e).work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
+      const st = scheduleAt(schedBy[e.id], d).work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
       return `<tr><td>${name}</td><td colspan="4">${st}</td><td class="td-end">${edit}</td></tr>`;
     }
     const fixed = a.corrected_at ? `<br><span class="badge gray" title="${esc(a.correction_reason)}">${t('corrected')}</span>` : '';
@@ -1395,6 +1489,8 @@ function resetEmpForm() {
   $('empGrace').value = 5;
   $('empActive').checked = true;
   $('empAdmin').checked = false;
+  setPermsForm([]);
+  updatePermUi();
   setDays(DAY_IDS);
   formMode = 'add';
   formName = '';
@@ -1409,7 +1505,10 @@ async function loadEmployees() {
   $('empBody').innerHTML = data.map(e => `<tr>
       <td><strong>${esc(e.full_name)}</strong><br><span class="muted">${esc(e.email)}</span></td>
       <td>${hm(e.work_start)} - ${hm(e.work_end)}<br><span class="muted">${t('graceShort', { n: e.grace_minutes })}</span></td>
-      <td><div class="badges">${e.user_id
+      <td><div class="badges">${e.is_admin
+            ? `<span class="badge warn">${t('adminLabel')}</span>`
+            : (e.permissions || []).length ? `<span class="badge warn">${t('roleSupervisor')}</span>` : ''}
+          ${e.user_id
             ? `<span class="badge ok">${t('registered')}</span>`
             : `<span class="badge gray">${t('notRegistered')}</span>`}
           ${e.is_active ? '' : `<span class="badge bad">${t('suspended')}</span>`}</div></td>
@@ -1428,6 +1527,8 @@ function editEmployee(id) {
   $('empGrace').value = e.grace_minutes;
   $('empActive').checked = e.is_active;
   $('empAdmin').checked = e.is_admin;
+  setPermsForm(e.permissions || []);
+  updatePermUi();
   setDays(e.work_days);
   formMode = 'edit';
   formName = e.full_name;
@@ -1443,6 +1544,7 @@ async function saveEmployee() {
     email: $('empEmail').value.trim().toLowerCase(),
     is_active: $('empActive').checked,
     is_admin: $('empAdmin').checked,
+    permissions: $('empAdmin').checked ? [] : permsFromForm(),
   };
   const sched = {
     work_start: $('empStart').value,
@@ -1686,17 +1788,23 @@ async function submitLeave() {
 
 // ----- الإجازات: المدير -----
 async function loadLeaveAdmin() {
-  const { data, error } = await sb.from('leave_requests')
-    .select('id, start_date, end_date, reason, status, employees(full_name)')
-    .order('created_at', { ascending: false }).limit(200);
-  if (error) return show(error.message, 'error');
-  $('leaveBody').innerHTML = data.map(l => {
-    const actions = l.status === 'pending'
+  // الأسماء من staff_public لأن جدول الموظفين لا يعرض للمشرف إلا صفه
+  const [leaves, staff] = await Promise.all([
+    sb.from('leave_requests').select('id, employee_id, start_date, end_date, reason, status')
+      .order('created_at', { ascending: false }).limit(200),
+    sb.from('staff_public').select('id, full_name'),
+  ]);
+  if (leaves.error || staff.error) return show((leaves.error || staff.error).message, 'error');
+  const names = Object.fromEntries(staff.data.map(s => [s.id, s.full_name]));
+  $('leaveBody').innerHTML = leaves.data.map(l => {
+    // لا يبت أحد في طلب إجازته بنفسه؛ المدير يبت في طلبه كما يسمح الخادم
+    const mayDecide = hasPerm('leave_decide') && (isMgr() || l.employee_id !== me.id);
+    const actions = l.status === 'pending' && mayDecide
       ? `<button type="button" class="btn btn-primary btn-sm" onclick="setLeaveStatus('${l.id}', 'approved')">${t('leaveApprove')}</button>
          <button type="button" class="btn btn-outline btn-sm" onclick="setLeaveStatus('${l.id}', 'rejected')">${t('leaveReject')}</button>`
       : '';
     return `<tr>
-      <td><strong>${esc(l.employees?.full_name || '—')}</strong></td>
+      <td><strong>${esc(names[l.employee_id] || '—')}</strong></td>
       <td>${fmtShort(l.start_date)} – ${fmtShort(l.end_date)}</td>
       <td>${fmtInt(daysBetween(l.start_date, l.end_date))}</td>
       <td>${esc(l.reason)}</td>
@@ -1915,12 +2023,13 @@ const AUDIT_FIELD = {
   end_date: 'leaveTo', reason: 'thReason', work_start: 'startLabel', work_end: 'endLabel',
   grace_minutes: 'graceLabel', work_days: 'daysLabel', is_active: 'activeLabel', is_admin: 'adminLabel',
   office_name: 'setNameLabel', office_lat: 'latLabel', office_lng: 'lngLabel', radius_m: 'radiusLabel',
-  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel', valid_from: 'effFrom',
+  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel', valid_from: 'effFrom', permissions: 'permsTitle',
 };
 const fmtStamp = iso => new Date(iso).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function auditVal(k, v) {
   if (v === null || v === undefined || v === '') return '—';
+  if (k === 'permissions' && Array.isArray(v)) return v.length ? v.map(p => t(PERM_LABEL[p] || 'err_perm_invalid')).join(LANGS[lang].sep) : '—';
   if (typeof v === 'boolean') return v ? '✓' : '✗';
   if (k === 'kind') return t(v === 'bonus' ? 'adjBonus' : 'adjDeduction');
   if (k === 'status' && LEAVE_BADGE[v]) return t(LEAVE_BADGE[v][0]);
@@ -2084,6 +2193,9 @@ async function init() {
   $('refreshToday').onclick = loadTodayAdmin;
   $('saveEmpBtn').onclick = saveEmployee;
   $('resetEmpBtn').onclick = resetEmpForm;
+  $('supPanelBtn').onclick = openSupervisorPanel;
+  $('supBackBtn').onclick = backToStaffView;
+  bindPermUi();
   $('saveSetBtn').onclick = saveSettings;
   $('useMyLocBtn').onclick = useMyLocation;
   $('leaveSendBtn').onclick = submitLeave;

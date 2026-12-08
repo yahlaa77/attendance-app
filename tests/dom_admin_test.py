@@ -242,7 +242,7 @@ def s_admin(page):
                         "p_work_date: d, p_check_in: null, p_check_out: null, p_reason: 'تجربة' }); "
                         "return r.error ? r.error.message : ''; }", YEST)
     page.evaluate("() => { window.__DB.__me = 'u-admin'; }")
-    check('a non-manager cannot run the correction', 'للمدير فقط' in err, err)
+    check('a non-manager cannot run the correction', 'ليس لديك صلاحية' in err, err)
 
     # 10) سجل التغييرات
     page.click(".tabs button[data-tab='audit']")
