@@ -8,7 +8,7 @@
   const hm = s => String(s || '').slice(0, 5);
   let auditSeq = 1000;
 
-  const PERM_KEYS = ['attendance_view', 'attendance_fix', 'leave_decide', 'qr'];
+  const PERM_KEYS = ['attendance_view', 'attendance_fix', 'leave_decide', 'qr', 'tasks'];
 
   function validate(table, row) {
     if (table === 'employees' && Array.isArray(row.permissions) && row.permissions.some(p => !PERM_KEYS.includes(p))) {
@@ -265,6 +265,74 @@
     return { data: emp, error: null };
   }
 
+  // ===== المهام اليومية: تحاكي tasks.sql بالترتيب نفسه وبرسائل الخطأ نفسها =====
+  const currentActor = () => (DB.employees || []).find(e => e.user_id === (DB.__me || 'u-admin') && e.is_active) || null;
+  const canManageTasks = actor => !!actor && (actor.is_admin || (actor.permissions || []).includes('tasks'));
+  const shiftDay = (d, n) => riyadhDay(Date.parse(d + 'T12:00:00+03:00') + n * DAY_MS);
+  const taskFail = message => ({ data: null, error: { message: message } });
+
+  // يحاكي admin_add_task: توزيع لليوم أو لأيام قادمة حتى 60 يوماً، لموظف نشط
+  function adminAddTaskFake(a) {
+    const actor = currentActor();
+    if (!canManageTasks(actor)) return taskFail('ليس لديك صلاحية لهذه العملية.');
+    const today = riyadhDay(Date.now());
+    if (!a.p_work_date || a.p_work_date < today || a.p_work_date > shiftDay(today, 60)) {
+      return taskFail('تاريخ المهمة يجب أن يكون اليوم أو خلال 60 يوماً قادمة.');
+    }
+    const title = String(a.p_title || '').trim();
+    if (title.length === 0 || title.length > 200) return taskFail('عنوان المهمة مطلوب، ولا يتجاوز 200 حرف.');
+    const details = String(a.p_details || '').trim() || null;
+    if (details && details.length > 1000) return taskFail('تفاصيل المهمة لا تتجاوز 1000 حرف.');
+    const emp = (DB.employees || []).find(e => e.id === a.p_employee_id && e.is_active);
+    if (!emp) return taskFail('الموظف غير موجود أو غير فعّال.');
+    DB.daily_tasks = DB.daily_tasks || [];
+    const row = {
+      id: crypto.randomUUID(), employee_id: emp.id, work_date: a.p_work_date, title: title, details: details,
+      done_at: null, created_by: actor.user_id, created_at: new Date().toISOString(),
+    };
+    DB.daily_tasks.push(row);
+    auditWrite('daily_tasks', row.id, 'insert', null, null, row, actor.id);
+    return { data: row.id, error: null };
+  }
+
+  // يحاكي admin_delete_task: الحذف للمهمة غير المنجزة فقط
+  function adminDeleteTaskFake(a) {
+    const actor = currentActor();
+    if (!canManageTasks(actor)) return taskFail('ليس لديك صلاحية لهذه العملية.');
+    const rows = DB.daily_tasks || [];
+    const idx = rows.findIndex(r => r.id === a.p_task_id && !r.done_at);
+    if (idx < 0) return taskFail('لا يمكن حذف هذه المهمة (منجزة أو غير موجودة).');
+    const old = rows.splice(idx, 1)[0];
+    auditWrite('daily_tasks', old.id, 'delete', null, old, null, actor.id);
+    return { data: null, error: null };
+  }
+
+  // يحاكي admin_set_task_done: التصحيح من المدير أو المشرف في أي يوم
+  function adminSetTaskDoneFake(a) {
+    const actor = currentActor();
+    if (!canManageTasks(actor)) return taskFail('ليس لديك صلاحية لهذه العملية.');
+    const row = (DB.daily_tasks || []).find(r => r.id === a.p_task_id);
+    if (!row) return taskFail('المهمة غير موجودة.');
+    const prev = { ...row };
+    row.done_at = a.p_done ? (row.done_at || new Date().toISOString()) : null;
+    auditWrite('daily_tasks', row.id, 'update', null, prev, { ...row }, actor.id);
+    return { data: null, error: null };
+  }
+
+  // يحاكي task_set_done: الموظف يُنجز مهامه هو فقط، وفي يومها فقط
+  function taskSetDoneFake(a) {
+    const uid = DB.__me || 'u-admin';
+    if (!uid) return taskFail('يجب تسجيل الدخول أولاً');
+    const me = (DB.employees || []).find(e => e.user_id === uid && e.is_active);
+    const row = me && (DB.daily_tasks || []).find(r => r.id === a.p_task_id && r.employee_id === me.id);
+    if (!row) return taskFail('المهمة غير موجودة.');
+    if (row.work_date !== riyadhDay(Date.now())) return taskFail('لا يمكن تعديل إلا مهام اليوم.');
+    const prev = { ...row };
+    row.done_at = a.p_done ? (row.done_at || new Date().toISOString()) : null;
+    auditWrite('daily_tasks', row.id, 'update', null, prev, { ...row }, me.id);
+    return { data: null, error: null };
+  }
+
   const auth = {
     getUser: async () => ({ data: { user: DB.__authDeleted ? null : { id: DB.__me || 'u-admin', email: DB.__meEmail } }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
@@ -284,6 +352,10 @@
       if (name === 'admin_set_schedule') return adminSetSchedule(args || {});
       if (name === 'admin_set_salary') return adminSetSalary(args || {});
       if (name === 'claim_my_employee') return claimMyEmployeeFake();
+      if (name === 'admin_add_task') return adminAddTaskFake(args || {});
+      if (name === 'admin_delete_task') return adminDeleteTaskFake(args || {});
+      if (name === 'admin_set_task_done') return adminSetTaskDoneFake(args || {});
+      if (name === 'task_set_done') return taskSetDoneFake(args || {});
       return { data: null, error: null };
     },
     auth,

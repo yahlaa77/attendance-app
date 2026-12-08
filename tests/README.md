@@ -8,6 +8,7 @@
   - `python3 tests/dom_effective_test.py`: تغييرات الرواتب والدوام بتاريخ السريان.
   - `python3 tests/dom_admin_test.py`: الإدارة وسجل التغييرات والنسخ الاحتياطي.
   - `python3 tests/dom_roles_test.py`: صلاحيات المشرفين، أي ما يراه كل دور وما ينفّذه، ومنح الصلاحيات من حساب المدير وحده.
+  - `python3 tests/dom_tasks_test.py`: المهام اليومية، أي توزيعها من المدير أو المشرف، وإنجاز الموظف لمهام يومه فقط، وتصحيح المدير.
   - `python3 tests/dom_store_test.py`: ملفات التثبيت كتطبيق (manifest وService Worker والأيقونات).
 - المتطلبات: `pip install playwright` ومتصفح Chrome. إن لم يكن Chrome في مساره الافتراضي فعيّن `CHROME_PATH=/path/to/chrome`، أو ثبّت متصفح Playwright المدمج بالأمر `playwright install chromium`.
 

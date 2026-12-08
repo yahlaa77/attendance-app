@@ -381,6 +381,12 @@
     <div class="card hidden" id="supCard">
       <button type="button" class="btn btn-outline btn-block" id="supPanelBtn" data-i18n="supPanel">لوحة المشرف</button>
     </div>
+    <!-- مهام اليوم: تظهر فقط إذا وُزعت عليك مهام لهذا اليوم -->
+    <div class="card hidden" id="myTasksCard">
+      <h3 class="card-title" data-i18n="tasksTitle">مهام اليوم</h3>
+      <div class="checks" id="myTasksList" style="flex-direction:column;gap:12px"></div>
+      <p class="muted" style="margin-top:12px" data-i18n="tasksHint">ضع علامة على المهمة عند إنجازها. يمكنك تعديل الإنجاز في يوم المهمة فقط.</p>
+    </div>
     <!-- طلب إجازة -->
     <div class="card">
       <h3 class="card-title" data-i18n="leaveTitle">طلب إجازة</h3>
@@ -437,6 +443,7 @@
       <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
       <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
       <button type="button" data-tab="leave" data-i18n="tabLeave">طلبات الإجازة</button>
+      <button type="button" data-tab="tasks" data-i18n="tabTasks">المهام اليومية</button>
       <button type="button" data-tab="payroll" data-i18n="tabPayroll">الرواتب والتقارير</button>
       <button type="button" data-tab="audit" data-i18n="tabAudit">سجل التغييرات</button>
       <button type="button" data-tab="settings" data-i18n="tabSettings">إعدادات الفرع</button>
@@ -546,6 +553,7 @@
             <label class="check"><input type="checkbox" class="perm-cb" value="attendance_fix"><span data-i18n="permAttFix">تصحيح حضور الموظفين</span></label>
             <label class="check"><input type="checkbox" class="perm-cb" value="leave_decide"><span data-i18n="permLeave">قبول طلبات الإجازة ورفضها</span></label>
             <label class="check"><input type="checkbox" class="perm-cb" value="qr"><span data-i18n="permQr">عرض رمز QR للحضور</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="tasks"><span data-i18n="permTasks">توزيع المهام اليومية ومتابعتها</span></label>
           </div>
         </div>
       </div>
@@ -589,6 +597,50 @@
             </tr>
           </thead>
           <tbody id="leaveBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- المهام اليومية: توزيع المهام على الموظفين ومتابعتها -->
+    <div class="card hidden" data-pane="tasks">
+      <div class="pane-head">
+        <div class="pay-controls">
+          <label class="inline-field"><span data-i18n="dateLabel">التاريخ</span>
+            <input type="date" id="taskDay"></label>
+          <strong id="taskDayLabel"></strong>
+        </div>
+      </div>
+      <div class="f-full">
+        <span class="label" data-i18n="taskEmpLabel">الموظفون (يمكن اختيار أكثر من موظف)</span>
+        <div class="checks" id="taskEmpList"></div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="taskAll"><span data-i18n="taskSelectAll">تحديد الكل</span></label>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div>
+          <label for="taskTitle" data-i18n="taskTitleLabel">عنوان المهمة</label>
+          <input type="text" id="taskTitle" maxlength="200">
+        </div>
+        <div>
+          <label for="taskDetails" data-i18n="taskDetailsLabel">تفاصيل (اختياري)</label>
+          <textarea id="taskDetails" rows="2" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="taskAddBtn" data-i18n="taskAdd">توزيع المهمة</button>
+      </div>
+      <p class="muted" id="taskSummary"></p>
+      <h3 class="section-title" data-i18n="taskListTitle">مهام اليوم المختار</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thName">الاسم</th>
+              <th data-i18n="thTask">المهمة</th>
+              <th data-i18n="thStatus">الحالة</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
         </table>
       </div>
     </div>
@@ -727,7 +779,7 @@
       </div>
       <div class="adj-box">
         <h3 class="card-title" data-i18n="backupTitle">نسخة احتياطية</h3>
-        <p class="muted" style="margin-bottom:12px" data-i18n="backupHint">تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات.</p>
+        <p class="muted" style="margin-bottom:12px" data-i18n="backupHint">تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت والمهام اليومية وسجل التغييرات.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-outline" id="backupBtn" data-i18n="backupBtn">تنزيل نسخة احتياطية</button>
         </div>
@@ -1012,11 +1064,39 @@ const STR = {
   err_future_time: { ar: 'لا يمكن تسجيل وقت في المستقبل.', en: 'A time in the future cannot be recorded.', bn: 'ভবিষ্যতের সময় নিবন্ধন করা যাবে না।', hi: 'भविष्य का समय दर्ज नहीं किया जा सकता।' },
   err_employee_missing: { ar: 'الموظف غير موجود.', en: 'Employee not found.', bn: 'কর্মী পাওয়া যায়নি।', hi: 'कर्मचारी नहीं मिला।' },
   backupTitle: { ar: 'نسخة احتياطية', en: 'Backup', bn: 'ব্যাকআপ', hi: 'बैकअप' },
-  backupHint: { ar: 'تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات. الملف يحتوي على الرواتب، فاحفظه في مكان آمن. ولا يشمل مفاتيح التحقق من QR.', en: 'Downloads a JSON file with employees, salaries, attendance, leave, bonuses and the change log. It contains salaries, so store it securely. QR verification keys are not included.', bn: 'কর্মী, বেতন, উপস্থিতি, ছুটি, বোনাস ও পরিবর্তনের লগ সহ একটি JSON ফাইল ডাউনলোড হবে। এতে বেতনের তথ্য আছে, তাই নিরাপদ স্থানে রাখুন। QR যাচাইয়ের কী এতে নেই।', hi: 'कर्मचारी, वेतन, उपस्थिति, छुट्टी, बोनस और बदलाव लॉग वाली JSON फ़ाइल डाउनलोड होगी। इसमें वेतन की जानकारी है, इसलिए सुरक्षित रखें। QR सत्यापन की कुंजियाँ इसमें शामिल नहीं हैं।' },
+  backupHint: { ar: 'تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت والمهام اليومية وسجل التغييرات. الملف يحتوي على الرواتب، فاحفظه في مكان آمن. ولا يشمل مفاتيح التحقق من QR.', en: 'Downloads a JSON file with employees, salaries, attendance, leave, bonuses, daily tasks and the change log. It contains salaries, so store it securely. QR verification keys are not included.', bn: 'কর্মী, বেতন, উপস্থিতি, ছুটি, বোনাস, দৈনিক কাজ ও পরিবর্তনের লগ সহ একটি JSON ফাইল ডাউনলোড হবে। এতে বেতনের তথ্য আছে, তাই নিরাপদ স্থানে রাখুন। QR যাচাইয়ের কী এতে নেই।', hi: 'कर्मचारी, वेतन, उपस्थिति, छुट्टी, बोनस, दैनिक कार्य और बदलाव लॉग वाली JSON फ़ाइल डाउनलोड होगी। इसमें वेतन की जानकारी है, इसलिए सुरक्षित रखें। QR सत्यापन की कुंजियाँ इसमें शामिल नहीं हैं।' },
   backupBtn: { ar: 'تنزيل نسخة احتياطية', en: 'Download backup', bn: 'ব্যাকআপ ডাউনলোড করুন', hi: 'बैकअप डाउनलोड करें' },
   backupWorking: { ar: 'جارٍ تجهيز النسخة الاحتياطية…', en: 'Preparing the backup…', bn: 'ব্যাকআপ প্রস্তুত হচ্ছে…', hi: 'बैकअप तैयार हो रहा है…' },
   backupDone: { ar: 'تم تنزيل النسخة الاحتياطية.', en: 'Backup downloaded.', bn: 'ব্যাকআপ ডাউনলোড হয়েছে।', hi: 'बैकअप डाउनलोड हो गया।' },
   managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
+  tabTasks: { ar: 'المهام اليومية', en: 'Daily tasks', bn: 'দৈনিক কাজ', hi: 'दैनिक कार्य' },
+  tasksTitle: { ar: 'مهام اليوم', en: "Today's tasks", bn: 'আজকের কাজ', hi: 'आज के कार्य' },
+  tasksHint: { ar: 'ضع علامة على المهمة عند إنجازها. يمكنك تعديل الإنجاز في يوم المهمة فقط.', en: 'Tick a task when you finish it. You can change it only on the task day.', bn: 'কাজ শেষ হলে টিক দিন। শুধু কাজের দিনেই পরিবর্তন করা যাবে।', hi: 'कार्य पूरा होने पर टिक करें। केवल कार्य के दिन ही बदलाव कर सकते हैं।' },
+  taskEmpLabel: { ar: 'الموظفون (يمكن اختيار أكثر من موظف)', en: 'Staff (you can pick more than one)', bn: 'কর্মী (একাধিক বেছে নেওয়া যাবে)', hi: 'कर्मचारी (एक से अधिक चुन सकते हैं)' },
+  taskSelectAll: { ar: 'تحديد الكل', en: 'Select all', bn: 'সবাইকে বেছে নিন', hi: 'सभी चुनें' },
+  taskTitleLabel: { ar: 'عنوان المهمة', en: 'Task title', bn: 'কাজের শিরোনাম', hi: 'कार्य का शीर्षक' },
+  taskDetailsLabel: { ar: 'تفاصيل (اختياري)', en: 'Details (optional)', bn: 'বিবরণ (ঐচ্ছিক)', hi: 'विवरण (वैकल्पिक)' },
+  taskAdd: { ar: 'توزيع المهمة', en: 'Assign task', bn: 'কাজ বরাদ্দ করুন', hi: 'कार्य सौंपें' },
+  taskAdded: { ar: 'تم توزيع المهمة على {n} من الموظفين.', en: 'Task assigned to {n} staff member(s).', bn: 'কাজটি {n} জন কর্মীকে বরাদ্দ হয়েছে।', hi: 'कार्य {n} कर्मचारियों को सौंपा गया।' },
+  taskNeedEmp: { ar: 'اختر موظفاً واحداً على الأقل.', en: 'Select at least one staff member.', bn: 'অন্তত একজন কর্মী বেছে নিন।', hi: 'कम से कम एक कर्मचारी चुनें।' },
+  taskListTitle: { ar: 'مهام اليوم المختار', en: 'Tasks for the selected day', bn: 'নির্বাচিত দিনের কাজ', hi: 'चुने गए दिन के कार्य' },
+  taskSummary: { ar: 'أنجز {done} من {total}', en: 'Done: {done} of {total}', bn: 'সম্পন্ন {done} / {total}', hi: '{total} में से {done} पूरे' },
+  taskNone: { ar: 'لا توجد مهام لهذا اليوم.', en: 'No tasks for this day.', bn: 'এই দিনে কোনো কাজ নেই।', hi: 'इस दिन कोई कार्य नहीं है।' },
+  thTask: { ar: 'المهمة', en: 'Task', bn: 'কাজ', hi: 'कार्य' },
+  taskPending: { ar: 'لم تُنجز', en: 'Pending', bn: 'বাকি', hi: 'बाकी' },
+  taskDoneAt: { ar: 'أُنجزت {time}', en: 'Done at {time}', bn: 'সম্পন্ন {time}', hi: '{time} पर पूरा' },
+  taskMarkDone: { ar: 'تم الإنجاز', en: 'Mark done', bn: 'সম্পন্ন চিহ্নিত করুন', hi: 'पूरा चिह्नित करें' },
+  taskUndo: { ar: 'إلغاء الإنجاز', en: 'Undo', bn: 'বাতিল করুন', hi: 'वापस लें' },
+  taskDelete: { ar: 'حذف', en: 'Delete', bn: 'মুছুন', hi: 'हटाएं' },
+  taskUpdated: { ar: 'تم تحديث حالة المهمة.', en: 'Task status updated.', bn: 'কাজের অবস্থা হালনাগাদ হয়েছে।', hi: 'कार्य की स्थिति अपडेट हुई।' },
+  taskDeleted: { ar: 'تم حذف المهمة.', en: 'Task deleted.', bn: 'কাজ মুছে ফেলা হয়েছে।', hi: 'कार्य हटा दिया गया।' },
+  permTasks: { ar: 'توزيع المهام اليومية ومتابعتها', en: 'Assign and follow daily tasks', bn: 'দৈনিক কাজ বরাদ্দ ও অনুসরণ', hi: 'दैनिक कार्य सौंपना और देखना' },
+  err_task_date: { ar: 'تاريخ المهمة يجب أن يكون اليوم أو خلال 60 يوماً قادمة.', en: 'The task date must be today or up to 60 days ahead.', bn: 'কাজের তারিখ আজ বা আগামী ৬০ দিনের মধ্যে হতে হবে।', hi: 'कार्य की तारीख आज या अगले 60 दिनों के भीतर होनी चाहिए।' },
+  err_task_title: { ar: 'عنوان المهمة مطلوب، ولا يتجاوز 200 حرف.', en: 'The task title is required and can be up to 200 characters.', bn: 'কাজের শিরোনাম আবশ্যক, সর্বোচ্চ ২০০ অক্ষর।', hi: 'कार्य का शीर्षक ज़रूरी है और 200 अक्षरों तक हो सकता है।' },
+  err_task_details: { ar: 'تفاصيل المهمة لا تتجاوز 1000 حرف.', en: 'Task details can be up to 1000 characters.', bn: 'কাজের বিবরণ সর্বোচ্চ ১০০০ অক্ষর।', hi: 'कार्य का विवरण 1000 अक्षरों तक हो सकता है।' },
+  err_task_delete: { ar: 'لا يمكن حذف هذه المهمة (منجزة أو غير موجودة).', en: 'This task cannot be deleted (it is done or no longer exists).', bn: 'এই কাজ মোছা যাবে না (সম্পন্ন অথবা আর নেই)।', hi: 'यह कार्य हटाया नहीं जा सकता (पूरा हो चुका है या मौजूद नहीं है)।' },
+  err_task_today_only: { ar: 'لا يمكن تعديل إلا مهام اليوم.', en: 'Only tasks for today can be changed.', bn: 'শুধু আজকের কাজ পরিবর্তন করা যাবে।', hi: 'केवल आज के कार्य बदले जा सकते हैं।' },
+  err_task_missing: { ar: 'المهمة غير موجودة.', en: 'Task not found.', bn: 'কাজ পাওয়া যায়নি।', hi: 'कार्य नहीं मिला।' },
 };
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
@@ -1052,6 +1132,12 @@ const ERROR_RULES = [
   [/لا يمكن أن تتجاوز 18 ساعة/, 'err_shift_too_long'],
   [/لا يمكن تسجيل وقت في المستقبل/, 'err_future_time'],
   [/الموظف غير موجود/, 'err_employee_missing'],
+  [/تاريخ المهمة يجب أن يكون/, 'err_task_date'],
+  [/عنوان المهمة مطلوب/, 'err_task_title'],
+  [/تفاصيل المهمة لا تتجاوز/, 'err_task_details'],
+  [/لا يمكن حذف هذه المهمة/, 'err_task_delete'],
+  [/لا يمكن تعديل إلا مهام اليوم/, 'err_task_today_only'],
+  [/المهمة غير موجودة/, 'err_task_missing'],
 ];
 
 const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -1089,7 +1175,7 @@ const badge = s => {
 const currentTab = () => document.querySelector('.tabs button.active')?.dataset.tab || 'qr';
 
 // ===== الصلاحيات: المدير وحده يمنحها أو يسحبها =====
-const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr' };
+const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr', tasks: 'permTasks' };
 const isMgr = () => !!me?.is_admin;
 // مطابقة لدالة has_permission في قاعدة البيانات: المدير يملك كل شيء، وتصحيح الحضور يتضمن عرضه
 const hasPerm = p => !!me && (me.is_admin || (me.permissions || []).includes(p)
@@ -1099,9 +1185,9 @@ const isSupervisor = () => !!me && !me.is_admin && (me.permissions || []).length
 const TAB_RIGHTS = {
   qr: () => hasPerm('qr'),
   today: () => hasPerm('attendance_view') || hasPerm('attendance_fix'),
-  employees: isMgr, leave: () => hasPerm('leave_decide'), payroll: isMgr, audit: isMgr, settings: isMgr,
+  employees: isMgr, leave: () => hasPerm('leave_decide'), tasks: () => hasPerm('tasks'), payroll: isMgr, audit: isMgr, settings: isMgr,
 };
-const TAB_ORDER = ['qr', 'today', 'employees', 'leave', 'payroll', 'audit', 'settings'];
+const TAB_ORDER = ['qr', 'today', 'employees', 'leave', 'tasks', 'payroll', 'audit', 'settings'];
 const canUseTab = name => !!TAB_RIGHTS[name]?.();
 const firstTab = () => TAB_ORDER.find(canUseTab) || null;
 function applyTabRights() {
@@ -1253,6 +1339,7 @@ function renderEmployee() {
   const days = [...me.work_days].sort((a, b) => a - b).map(d => t('day' + d)).join(LANGS[lang].sep);
   $('schedule').textContent = t('scheduleFmt', { start: hm(me.work_start), end: hm(me.work_end), grace: me.grace_minutes, days });
   loadToday();
+  loadMyTasks();
   loadMyLeaves();
 }
 
@@ -1364,6 +1451,7 @@ function openTab(name) {
   if (name === 'employees') loadEmployees();
   if (name === 'settings') loadSettings();
   if (name === 'leave') loadLeaveAdmin();
+  if (name === 'tasks') loadTasksAdmin();
   if (name === 'payroll') runPayroll();
   if (name === 'audit') loadAudit();
 }
@@ -1820,6 +1908,134 @@ async function setLeaveStatus(id, status) {
   loadLeaveAdmin();
 }
 
+// ----- المهام اليومية: الموظف -----
+// تظهر مهام اليوم فقط، والإنجاز يُسجَّل في الخادم ولا يُقبل إلا في يوم المهمة
+async function loadMyTasks() {
+  const { data, error } = await sb.from('daily_tasks').select('id, title, details, done_at')
+    .eq('employee_id', me.id).eq('work_date', todayStr()).order('created_at');
+  if (error) return show(error.message, 'error');
+  $('myTasksCard').classList.toggle('hidden', !data.length);
+  $('myTasksList').innerHTML = data.map(k => `<label class="check">
+      <input type="checkbox" class="js-task-done" data-id="${k.id}" ${k.done_at ? 'checked' : ''}>
+      <span><strong>${esc(k.title)}</strong>${k.details ? `<br><span class="muted">${esc(k.details)}</span>` : ''}</span>
+    </label>`).join('');
+}
+
+async function toggleMyTask(id, done) {
+  const { error } = await sb.rpc('task_set_done', { p_task_id: id, p_done: done });
+  if (error) show(error.message, 'error');
+  else show('taskUpdated');
+  loadMyTasks();   // إعادة الرسم تعيد العلامة إلى ما هو محفوظ فعلاً في الخادم
+}
+
+// ----- المهام اليومية: المدير والمشرف -----
+// الأسماء من staff_public، والموزَّعون إليهم من النشطين فقط. يمكن مراجعة الأيام السابقة،
+// أما التوزيع فيقبله الخادم لليوم وما بعده حتى 60 يوماً
+async function loadTasksAdmin() {
+  const picker = $('taskDay');
+  picker.max = addDays(todayStr(), 60);
+  const d = picker.value || todayStr();
+  picker.value = d;
+  $('taskDayLabel').textContent = fmtDate(d);
+  // نحفظ اختيار الموظفين عند إعادة الرسم (مثلاً بعد تغيير حالة مهمة)
+  const kept = new Set([...document.querySelectorAll('.task-emp-cb:checked')].map(c => c.value));
+  const [staff, tasks] = await Promise.all([
+    sb.from('staff_public').select('id, full_name, is_active').order('full_name'),
+    sb.from('daily_tasks').select('id, employee_id, title, details, done_at').eq('work_date', d).order('created_at'),
+  ]);
+  if (staff.error || tasks.error) return show((staff.error || tasks.error).message, 'error');
+  const active = staff.data.filter(s => s.is_active);
+  $('taskEmpList').innerHTML = active.map(s => `<label class="check">
+      <input type="checkbox" class="task-emp-cb" value="${s.id}" ${kept.has(s.id) ? 'checked' : ''}>
+      <span>${esc(s.full_name)}</span>
+    </label>`).join('') || `<span class="muted">${t('noActive')}</span>`;
+  $('taskAll').checked = active.length > 0 && active.every(s => kept.has(s.id));
+
+  const names = Object.fromEntries(staff.data.map(s => [s.id, s.full_name]));
+  const doneCount = tasks.data.filter(k => k.done_at).length;
+  $('taskSummary').textContent = tasks.data.length ? t('taskSummary', { done: doneCount, total: tasks.data.length }) : '';
+  $('taskBody').innerHTML = tasks.data.map(k => {
+    const done = !!k.done_at;
+    const status = done
+      ? `<span class="badge ok">${t('taskDoneAt', { time: fmtTime(k.done_at) })}</span>`
+      : `<span class="badge warn">${t('taskPending')}</span>`;
+    const toggle = `<button type="button" class="btn btn-outline btn-sm" data-act="done" data-id="${k.id}" data-next="${done ? 0 : 1}">${t(done ? 'taskUndo' : 'taskMarkDone')}</button>`;
+    // المهمة المنجزة لا تُحذف، فيبقى أثرها في السجل
+    const del = done ? '' : `<button type="button" class="btn btn-outline btn-sm" data-act="del" data-id="${k.id}">${t('taskDelete')}</button>`;
+    return `<tr>
+      <td><strong>${esc(names[k.employee_id] || '—')}</strong></td>
+      <td>${esc(k.title)}${k.details ? `<br><span class="muted">${esc(k.details)}</span>` : ''}</td>
+      <td>${status}</td>
+      <td class="td-end"><div class="badges">${toggle}${del}</div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="4" class="empty">${t('taskNone')}</td></tr>`;
+}
+
+async function addTasks() {
+  const day = $('taskDay').value || todayStr();
+  const title = $('taskTitle').value.trim();
+  const details = $('taskDetails').value.trim();
+  const ids = [...document.querySelectorAll('.task-emp-cb:checked')].map(c => c.value);
+  if (!ids.length) return show('taskNeedEmp', 'error');
+  if (!title) return show('err_task_title', 'error');
+  if (day < todayStr() || day > addDays(todayStr(), 60)) return show('err_task_date', 'error');
+  const btn = $('taskAddBtn');
+  btn.disabled = true;
+  let added = 0, failure = null;
+  try {
+    // نوزّع واحداً واحداً: عند الخطأ يبقى ما أُضيف ظاهراً، ويُلغى تحديد من أُضيفت له المهمة كي لا تتكرر
+    for (const id of ids) {
+      const { error } = await sb.rpc('admin_add_task', {
+        p_employee_id: id, p_work_date: day, p_title: title, p_details: details || null,
+      });
+      if (error) { failure = error; break; }
+      added++;
+      const cb = document.querySelector(`.task-emp-cb[value="${id}"]`);
+      if (cb) cb.checked = false;
+    }
+  } finally {
+    btn.disabled = false;
+  }
+  if (failure) {
+    show(failure.message, 'error');
+  } else {
+    $('taskTitle').value = '';
+    $('taskDetails').value = '';
+    show(t('taskAdded', { n: added }));
+  }
+  loadTasksAdmin();
+}
+
+async function setTaskDone(id, done) {
+  const { error } = await sb.rpc('admin_set_task_done', { p_task_id: id, p_done: done });
+  if (error) return show(error.message, 'error');
+  show('taskUpdated');
+  loadTasksAdmin();
+}
+
+async function deleteTask(id) {
+  const { error } = await sb.rpc('admin_delete_task', { p_task_id: id });
+  if (error) return show(error.message, 'error');
+  show('taskDeleted');
+  loadTasksAdmin();
+}
+
+function bindTasksUi() {
+  $('myTasksList').onchange = e => {
+    const cb = e.target.closest('.js-task-done');
+    if (cb) toggleMyTask(cb.dataset.id, cb.checked);
+  };
+  $('taskAll').onchange = e => document.querySelectorAll('.task-emp-cb').forEach(c => (c.checked = e.target.checked));
+  $('taskDay').onchange = loadTasksAdmin;
+  $('taskAddBtn').onclick = addTasks;
+  $('taskBody').onclick = e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'done') setTaskDone(b.dataset.id, b.dataset.next === '1');
+    else deleteTask(b.dataset.id);
+  };
+}
+
 // ----- الرواتب والتقارير: المدير -----
 async function runPayroll() {
   const month = $('payMonth').value || todayStr().slice(0, 7);
@@ -2083,7 +2299,7 @@ async function loadAudit() {
 // ===== النسخة الاحتياطية: الجداول كلها على دفعات، لأن الخادم يعيد 1000 سطر كحد أقصى للطلب =====
 // secrets (مفاتيح QR) لا تُنسخ عمداً
 const BACKUP_TABLES = [['employees', 'id'], ['employee_pay', 'employee_id'], ['attendance', 'id'],
-  ['leave_requests', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id'],
+  ['leave_requests', 'id'], ['daily_tasks', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id'],
   ['employee_pay_history', ['employee_id', 'valid_from']], ['employee_schedule_history', ['employee_id', 'valid_from']]];
 async function fetchAllRows(table, orderCols) {
   const PAGE = 1000, rows = [];
@@ -2194,6 +2410,7 @@ async function init() {
   $('supPanelBtn').onclick = openSupervisorPanel;
   $('supBackBtn').onclick = backToStaffView;
   bindPermUi();
+  bindTasksUi();
   $('saveSetBtn').onclick = saveSettings;
   $('useMyLocBtn').onclick = useMyLocation;
   $('leaveSendBtn').onclick = submitLeave;

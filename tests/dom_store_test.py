@@ -209,7 +209,7 @@ def s_pwa_assets(page):
         icons.push({ src: ic.src, status: r.status, purpose: ic.purpose, sizes: ic.sizes });
       }
       const sw = await (await fetch('sw.js')).text();
-      return { icons, cache: sw.includes("'attendance-v2'"), shell: sw.includes("'privacy.html'"),
+      return { icons, cache: /const CACHE = 'attendance-v[0-9]+'/.test(sw), shell: sw.includes("'privacy.html'"),
                lang: m.lang, dir: m.dir };
     }""")
     for ic in info['icons']:
@@ -217,7 +217,7 @@ def s_pwa_assets(page):
     check('manifest has a 512px "any" PNG and a maskable icon',
           any(i['sizes'] == '512x512' and i['purpose'] == 'any' and i['src'].endswith('.png') for i in info['icons'])
           and any(i['purpose'] == 'maskable' for i in info['icons']))
-    check('service worker uses the attendance-v2 cache', info['cache'])
+    check('service worker uses a versioned attendance cache', info['cache'])
     check('service worker precaches the privacy page', info['shell'])
     check('manifest declares Arabic right-to-left', info['lang'] == 'ar' and info['dir'] == 'rtl', info)
     check('apple-touch-icon link is present', page.locator("link[rel='apple-touch-icon']").count() == 1)
