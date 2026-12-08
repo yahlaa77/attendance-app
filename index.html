@@ -132,6 +132,15 @@
   .inline-field input { width: auto; min-width: 170px; }
   .pay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   input.cell-input { width: 130px; padding: 8px 10px; }
+  select {
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: #fff; font: inherit; font-size: 16px; color: var(--text);
+  }
+  select:focus { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
+  .inline-field select { width: auto; min-width: 170px; }
+  .adj-box { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .adj-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
   tfoot td { font-weight: 700; background: var(--surface-alt); border-top: 1px solid var(--border-strong); }
   input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
@@ -548,6 +557,8 @@
               <th data-i18n="thBase">المستحق</th>
               <th data-i18n="thAbsDed">خصم الغياب</th>
               <th data-i18n="thLateDed">خصم التأخير</th>
+              <th data-i18n="thBonus">المكافآت</th>
+              <th data-i18n="thExtraDed">خصومات إضافية</th>
               <th data-i18n="thNet">الصافي</th>
             </tr>
           </thead>
@@ -559,6 +570,39 @@
         <button type="button" class="btn btn-primary" id="paySaveBtn" data-i18n="paySaveSalaries">حفظ الرواتب</button>
         <button type="button" class="btn btn-outline" id="payCsvBtn" data-i18n="payCsv">تنزيل CSV</button>
         <button type="button" class="btn btn-outline" id="payMailBtn" data-i18n="payMail">إرسال التقرير بالبريد</button>
+      </div>
+
+      <div class="adj-box">
+        <h3 class="card-title" data-i18n="payAdjTitle">المكافآت والخصومات</h3>
+        <p class="muted" style="margin-bottom:12px" data-i18n="payAdjNotes">تُطبَّق البنود على الشهر المختار: المكافأة تزيد الصافي، والخصم الإضافي ينقصه.</p>
+        <div class="adj-form">
+          <label class="inline-field"><span data-i18n="adjEmployee">الموظف</span>
+            <select id="adjEmp"></select></label>
+          <label class="inline-field"><span data-i18n="adjType">النوع</span>
+            <select id="adjKind">
+              <option value="bonus" data-i18n="adjBonus">مكافأة</option>
+              <option value="deduction" data-i18n="adjDeduction">خصم</option>
+            </select></label>
+          <label class="inline-field"><span data-i18n="adjAmount">المبلغ</span>
+            <input type="number" id="adjAmount" min="0.01" step="0.01"></label>
+          <label class="inline-field"><span data-i18n="adjNote">ملاحظة</span>
+            <input type="text" id="adjNote" maxlength="200"></label>
+          <button type="button" class="btn btn-primary btn-sm" id="adjAddBtn" data-i18n="adjAdd">إضافة</button>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thName">الاسم</th>
+                <th data-i18n="adjType">النوع</th>
+                <th data-i18n="adjAmount">المبلغ</th>
+                <th data-i18n="adjNote">ملاحظة</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="adjBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -766,8 +810,8 @@ const STR = {
   payBadSalary: { ar: 'الراتب يجب أن يكون رقماً موجباً.', en: 'Salary must be a positive number.', bn: 'বেতন একটি ধনাত্মক সংখ্যা হতে হবে।', hi: 'वेतन एक धनात्मक संख्या होनी चाहिए।' },
   paySaved: { ar: 'تم حفظ الرواتب وتحديث التقرير.', en: 'Salaries saved and the report updated.', bn: 'বেতন সংরক্ষিত হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'वेतन सेव हो गया और रिपोर्ट अपडेट हो गई।' },
   payMailSubject: { ar: 'تقرير الحضور والرواتب - {m}', en: 'Attendance and payroll report - {m}', bn: 'উপস্থিতি ও বেতন প্রতিবেদন - {m}', hi: 'उपस्थिति और वेतन रिपोर्ट - {m}' },
-  payMailLine: { ar: '{name}: غياب {absent} يوم، تأخير {late} دقيقة، خصم {ded} ر.س، الصافي {net} ر.س', en: '{name}: {absent} day(s) absent, {late} min late, deduction {ded} SAR, net {net} SAR', bn: '{name}: {absent} দিন অনুপস্থিত, {late} মিনিট দেরি, কর্তন {ded} রিয়াল, নিট {net} রিয়াল', hi: '{name}: {absent} दिन अनुपस्थित, {late} मिनट देर, कटौती {ded} रियाल, शुद्ध {net} रियाल' },
-  payMailTotal: { ar: 'إجمالي الخصومات: {ded} ر.س · إجمالي الصافي: {net} ر.س', en: 'Total deductions: {ded} SAR · Total net: {net} SAR', bn: 'মোট কর্তন: {ded} রিয়াল · মোট নিট: {net} রিয়াল', hi: 'कुल कटौती: {ded} रियाल · कुल शुद्ध: {net} रियाल' },
+  payMailLine: { ar: '{name}: غياب {absent} يوم، تأخير {late} دقيقة، خصومات {ded} ر.س، مكافآت {bonus} ر.س، الصافي {net} ر.س', en: '{name}: {absent} day(s) absent, {late} min late, deductions {ded} SAR, bonuses {bonus} SAR, net {net} SAR', bn: '{name}: {absent} দিন অনুপস্থিত, {late} মিনিট দেরি, কর্তন {ded} রিয়াল, বোনাস {bonus} রিয়াল, নিট {net} রিয়াল', hi: '{name}: {absent} दिन अनुपस्थित, {late} मिनट देर, कटौती {ded} रियाल, बोनस {bonus} रियाल, शुद्ध {net} रियाल' },
+  payMailTotal: { ar: 'إجمالي الخصومات: {ded} ر.س · إجمالي المكافآت: {bonus} ر.س · إجمالي الصافي: {net} ر.س', en: 'Total deductions: {ded} SAR · Total bonuses: {bonus} SAR · Total net: {net} SAR', bn: 'মোট কর্তন: {ded} রিয়াল · মোট বোনাস: {bonus} রিয়াল · মোট নিট: {net} রিয়াল', hi: 'कुल कटौती: {ded} रियाल · कुल बोनस: {bonus} रियाल · कुल शुद्ध: {net} रियाल' },
   thSalary: { ar: 'الراتب الشهري', en: 'Monthly salary', bn: 'মাসিক বেতন', hi: 'मासिक वेतन' },
   thWorkDays: { ar: 'أيام الدوام', en: 'Working days', bn: 'কর্মদিবস', hi: 'कार्यदिवस' },
   thPresent: { ar: 'حضور', en: 'Present', bn: 'উপস্থিত', hi: 'उपस्थित' },
@@ -780,6 +824,25 @@ const STR = {
   thAbsDed: { ar: 'خصم الغياب', en: 'Absence deduction', bn: 'অনুপস্থিতির কর্তন', hi: 'अनुपस्थिति कटौती' },
   thLateDed: { ar: 'خصم التأخير', en: 'Lateness deduction', bn: 'দেরির কর্তন', hi: 'देर की कटौती' },
   thNet: { ar: 'الصافي', en: 'Net pay', bn: 'নিট বেতন', hi: 'शुद्ध वेतन' },
+  thBonus: { ar: 'المكافآت', en: 'Bonuses', bn: 'বোনাস', hi: 'बोनस' },
+  thExtraDed: { ar: 'خصومات إضافية', en: 'Extra deductions', bn: 'অতিরিক্ত কর্তন', hi: 'अतिरिक्त कटौती' },
+  payAdjTitle: { ar: 'المكافآت والخصومات', en: 'Bonuses and deductions', bn: 'বোনাস ও কর্তন', hi: 'बोनस और कटौती' },
+  payAdjNotes: { ar: 'تُطبَّق البنود على الشهر المختار: المكافأة تزيد الصافي، والخصم الإضافي ينقصه.', en: 'Items apply to the selected month: a bonus adds to net pay, an extra deduction reduces it.', bn: 'নির্বাচিত মাসের জন্য আইটেম প্রযোজ্য: বোনাস নিট বেতন বাড়ায়, অতিরিক্ত কর্তন কমায়।', hi: 'चयनित महीने पर आइटम लागू होते हैं: बोनस शुद्ध वेतन बढ़ाता है, अतिरिक्त कटौती उसे घटाती है।' },
+  adjEmployee: { ar: 'الموظف', en: 'Employee', bn: 'কর্মী', hi: 'कर्मचारी' },
+  adjType: { ar: 'النوع', en: 'Type', bn: 'ধরন', hi: 'प्रकार' },
+  adjBonus: { ar: 'مكافأة', en: 'Bonus', bn: 'বোনাস', hi: 'बोनस' },
+  adjDeduction: { ar: 'خصم', en: 'Deduction', bn: 'কর্তন', hi: 'कटौती' },
+  adjAmount: { ar: 'المبلغ', en: 'Amount', bn: 'পরিমাণ', hi: 'राशि' },
+  adjNote: { ar: 'ملاحظة', en: 'Note', bn: 'নোট', hi: 'नोट' },
+  adjAdd: { ar: 'إضافة', en: 'Add', bn: 'যোগ করুন', hi: 'जोड़ें' },
+  adjDelete: { ar: 'حذف', en: 'Delete', bn: 'মুছুন', hi: 'हटाएं' },
+  adjNone: { ar: 'لا توجد مكافآت أو خصومات لهذا الشهر.', en: 'No bonuses or deductions for this month.', bn: 'এই মাসে কোনো বোনাস বা কর্তন নেই।', hi: 'इस महीने कोई बोनस या कटौती नहीं है।' },
+  adjConfirmDelete: { ar: 'هل تريد حذف هذا البند؟', en: 'Delete this item?', bn: 'এই আইটেমটি মুছবেন?', hi: 'क्या यह आइटम हटाना है?' },
+  adjNeedEmployee: { ar: 'اختر الموظف أولاً.', en: 'Choose an employee first.', bn: 'প্রথমে একজন কর্মী বেছে নিন।', hi: 'पहले कर्मचारी चुनें।' },
+  adjBadAmount: { ar: 'المبلغ يجب أن يكون أكبر من صفر.', en: 'Amount must be greater than zero.', bn: 'পরিমাণ শূন্যের চেয়ে বড় হতে হবে।', hi: 'राशि शून्य से अधिक होनी चाहिए।' },
+  adjAdded: { ar: 'تمت إضافة البند وتحديث التقرير.', en: 'Item added and report updated.', bn: 'আইটেম যোগ হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'आइटम जोड़ा गया और रिपोर्ट अपडेट हो गई।' },
+  adjDeleted: { ar: 'تم حذف البند وتحديث التقرير.', en: 'Item deleted and report updated.', bn: 'আইটেম মুছে ফেলা হয়েছে এবং প্রতিবেদন আপডেট হয়েছে।', hi: 'आइटम हटा दिया गया और रिपोर्ट अपडेट हो गई।' },
+  payExcessDed: { ar: 'الخصومات تتجاوز المستحق بمقدار {amt}', en: 'Deductions exceed the amount due by {amt}', bn: 'কর্তন প্রাপ্য টাকার চেয়ে {amt} বেশি', hi: 'कटौती देय राशि से {amt} अधिक है' },
   total: { ar: 'الإجمالي', en: 'Total', bn: 'মোট', hi: 'कुल' },
   managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
 };
@@ -1241,7 +1304,9 @@ function daysBetween(from, to) {
 
 // يحسب تقرير شهر واحد لموظف واحد
 // records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
-function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs) {
+// adjustments: بنود الشهر اليدوية للموظف [{ kind: 'bonus' | 'deduction', amount }]
+const sumOf = (items, kind) => items.reduce((s, a) => (a.kind === kind ? s + Number(a.amount) : s), 0);
+function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs, adjustments = []) {
   const hours = shiftHours(emp.work_start, emp.work_end);
   const daily = monthlySalary / PAY_DAYS;
   const minuteRate = daily / (hours * 60);
@@ -1280,12 +1345,17 @@ function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, m
   r.base = r2(firstDay === monthStart ? monthlySalary : monthlySalary * employedDays / daysInMonth);
   r.absenceDed = r2(r.absent * daily);
   r.lateDed = r2(r.lateDed);
-  r.net = Math.max(0, r2(r.base - r.absenceDed - r.lateDed));
+  r.bonus = r2(sumOf(adjustments, 'bonus'));               // المكافآت تُضاف إلى الصافي
+  r.extraDed = r2(sumOf(adjustments, 'deduction'));        // الخصومات اليدوية الإضافية
+  const raw = r2(r.base + r.bonus - r.absenceDed - r.lateDed - r.extraDed);
+  r.net = Math.max(0, raw);
+  r.excessDed = raw < 0 ? r2(-raw) : 0;                    // خصومات تتجاوز المستحق ولا يمكن تطبيقها
   return r;
 }
 /* PAYROLL:END */
 
 let payrollRows = [];
+let payrollAdjustments = [];   // بنود مكافآت وخصومات الشهر المعروض
 let payrollMonth = '';
 let managerEmailCache = null;
 const LEAVE_BADGE = { pending: ['leave_pending', 'warn'], approved: ['leave_approved', 'ok'], rejected: ['leave_rejected', 'bad'] };
@@ -1378,26 +1448,30 @@ async function runPayroll() {
   const [y, m] = month.split('-').map(Number);
   const monthStart = `${month}-01`;
   const monthEnd = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
-  const [emps, att, leaves, pay] = await Promise.all([
+  const [emps, att, leaves, pay, adj] = await Promise.all([
     sb.from('employees').select('id, full_name, is_active, work_start, work_end, work_days, grace_minutes, created_at').order('full_name'),
     sb.from('attendance').select('employee_id, work_date, check_in_at, check_out_at').gte('work_date', monthStart).lte('work_date', monthEnd),
     sb.from('leave_requests').select('employee_id, start_date, end_date').eq('status', 'approved').lte('start_date', monthEnd).gte('end_date', monthStart),
     sb.from('employee_pay').select('employee_id, monthly_salary'),
+    sb.from('payroll_adjustments').select('id, employee_id, kind, amount, note').eq('period', month).order('created_at'),
   ]);
-  const failed = [emps, att, leaves, pay].find(x => x.error);
+  const failed = [emps, att, leaves, pay, adj].find(x => x.error);
   if (failed) return show(failed.error.message, 'error');
 
   const group = (rows, key) => rows.reduce((acc, x) => { (acc[x[key]] = acc[x[key]] || []).push(x); return acc; }, {});
   const salaryBy = Object.fromEntries(pay.data.map(p => [p.employee_id, Number(p.monthly_salary)]));
   const attBy = group(att.data, 'employee_id');
   const leaveBy = group(leaves.data, 'employee_id');
+  const adjBy = group(adj.data, 'employee_id');
   const nowMs = Date.now();
   payrollMonth = month;
   payrollRows = emps.data.map(e => {
     const salary = salaryBy[e.id] ?? 0;
-    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs) };
+    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs, adjBy[e.id] || []) };
   });
+  payrollAdjustments = adj.data;
   renderPayroll();
+  renderAdjustments();
 }
 
 function renderPayroll() {
@@ -1415,8 +1489,10 @@ function renderPayroll() {
       <td class="money">${fmtMoney(r.base)}</td>
       <td class="money">${fmtMoney(r.absenceDed)}</td>
       <td class="money">${fmtMoney(r.lateDed)}</td>
-      <td class="money"><strong>${fmtMoney(r.net)}</strong></td>
-    </tr>`).join('') || `<tr><td colspan="13" class="empty">${t('noEmployees')}</td></tr>`;
+      <td class="money">${fmtMoney(r.bonus)}</td>
+      <td class="money">${fmtMoney(r.extraDed)}</td>
+      <td class="money"><strong>${fmtMoney(r.net)}</strong>${r.excessDed > 0 ? `<br><span class="muted">${t('payExcessDed', { amt: fmtMoney(r.excessDed) })}</span>` : ''}</td>
+    </tr>`).join('') || `<tr><td colspan="15" class="empty">${t('noEmployees')}</td></tr>`;
 
   const sum = k => rows.reduce((a, r) => a + r[k], 0);
   $('payFoot').innerHTML = rows.length ? `<tr>
@@ -1431,6 +1507,8 @@ function renderPayroll() {
       <td class="money">${fmtMoney(sum('base'))}</td>
       <td class="money">${fmtMoney(sum('absenceDed'))}</td>
       <td class="money">${fmtMoney(sum('lateDed'))}</td>
+      <td class="money">${fmtMoney(sum('bonus'))}</td>
+      <td class="money">${fmtMoney(sum('extraDed'))}</td>
       <td class="money">${fmtMoney(sum('net'))}</td>
     </tr>` : '';
 }
@@ -1450,10 +1528,10 @@ async function savePayrollSalaries() {
 function downloadPayrollCsv() {
   if (!payrollRows.length) return;
   const cell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const head = ['thName', 'thSalary', 'thWorkDays', 'thPresent', 'thAbsent', 'thLeave', 'thLateCount', 'thLateMin', 'thNoOut', 'thBase', 'thAbsDed', 'thLateDed', 'thNet'].map(k => t(k));
+  const head = ['thName', 'thSalary', 'thWorkDays', 'thPresent', 'thAbsent', 'thLeave', 'thLateCount', 'thLateMin', 'thNoOut', 'thBase', 'thAbsDed', 'thLateDed', 'thBonus', 'thExtraDed', 'thNet'].map(k => t(k));
   const lines = payrollRows.map(r => [
     r.emp.full_name, r.salary.toFixed(2), r.scheduled, r.present, r.absent, r.leave,
-    r.lateCount, r.lateMinutes, r.missingOut, r.base.toFixed(2), r.absenceDed.toFixed(2), r.lateDed.toFixed(2), r.net.toFixed(2),
+    r.lateCount, r.lateMinutes, r.missingOut, r.base.toFixed(2), r.absenceDed.toFixed(2), r.lateDed.toFixed(2), r.bonus.toFixed(2), r.extraDed.toFixed(2), r.net.toFixed(2),
   ]);
   const csv = '﻿' + [head, ...lines].map(row => row.map(cell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -1467,14 +1545,62 @@ function downloadPayrollCsv() {
 async function mailPayroll() {
   if (!payrollRows.length) return;
   const money = n => n.toFixed(2);
+  const deds = r => r.absenceDed + r.lateDed + r.extraDed;
   const lines = payrollRows.map(r => t('payMailLine', {
     name: r.emp.full_name, absent: r.absent, late: r.lateMinutes,
-    ded: money(r.absenceDed + r.lateDed), net: money(r.net),
+    ded: money(deds(r)), bonus: money(r.bonus), net: money(r.net),
   }));
-  const totalDed = payrollRows.reduce((a, r) => a + r.absenceDed + r.lateDed, 0);
+  const totalDed = payrollRows.reduce((a, r) => a + deds(r), 0);
+  const totalBonus = payrollRows.reduce((a, r) => a + r.bonus, 0);
   const totalNet = payrollRows.reduce((a, r) => a + r.net, 0);
-  const body = [...lines, '', t('payMailTotal', { ded: money(totalDed), net: money(totalNet) })].join('\n');
+  const body = [...lines, '', t('payMailTotal', { ded: money(totalDed), bonus: money(totalBonus), net: money(totalNet) })].join('\n');
   openMail(await getManagerEmail(), t('payMailSubject', { m: payrollMonth }), body);
+}
+
+// ----- المكافآت والخصومات اليدوية: لكل موظف ولكل شهر -----
+function renderAdjustments() {
+  const emps = payrollRows.map(r => r.emp);
+  const label = e => esc(e.full_name) + (e.is_active ? '' : ` (${t('payInactive')})`);
+  const prev = $('adjEmp').value;
+  $('adjEmp').innerHTML = emps.map(e => `<option value="${e.id}">${label(e)}</option>`).join('');
+  if (emps.some(e => e.id === prev)) $('adjEmp').value = prev;
+
+  const nameOf = Object.fromEntries(emps.map(e => [e.id, e.full_name]));
+  $('adjBody').innerHTML = payrollAdjustments.map(a => `<tr>
+      <td>${esc(nameOf[a.employee_id] ?? '')}</td>
+      <td>${t(a.kind === 'bonus' ? 'adjBonus' : 'adjDeduction')}</td>
+      <td class="money">${fmtMoney(a.amount)}</td>
+      <td>${esc(a.note)}</td>
+      <td><button type="button" class="btn btn-outline btn-sm" onclick="deleteAdjustment('${a.id}')">${t('adjDelete')}</button></td>
+    </tr>`).join('') || `<tr><td colspan="5" class="empty">${t('adjNone')}</td></tr>`;
+}
+
+// إضافة مكافأة أو خصم لموظف في الشهر المختار
+async function addAdjustment() {
+  const employee_id = $('adjEmp').value;
+  const amount = r2(Number($('adjAmount').value));
+  if (!employee_id) return show('adjNeedEmployee', 'error');
+  if (!Number.isFinite(amount) || amount <= 0) return show('adjBadAmount', 'error');
+  const { error } = await sb.from('payroll_adjustments').insert({
+    employee_id,
+    period: $('payMonth').value || todayStr().slice(0, 7),
+    kind: $('adjKind').value === 'deduction' ? 'deduction' : 'bonus',
+    amount,
+    note: $('adjNote').value.trim(),
+  });
+  if (error) return show(error.message, 'error');
+  $('adjAmount').value = '';
+  $('adjNote').value = '';
+  show('adjAdded');
+  runPayroll();
+}
+
+async function deleteAdjustment(id) {
+  if (!confirm(t('adjConfirmDelete'))) return;
+  const { error } = await sb.from('payroll_adjustments').delete().eq('id', id);
+  if (error) return show(error.message, 'error');
+  show('adjDeleted');
+  runPayroll();
 }
 
 // ===== التهيئة =====
@@ -1560,6 +1686,7 @@ async function init() {
   $('paySaveBtn').onclick = savePayrollSalaries;
   $('payCsvBtn').onclick = downloadPayrollCsv;
   $('payMailBtn').onclick = mailPayroll;
+  $('adjAddBtn').onclick = addAdjustment;
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
