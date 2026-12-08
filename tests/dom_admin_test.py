@@ -274,7 +274,8 @@ def s_admin(page):
           downloads)
     check('backup holds the business tables and the change log, never secrets',
           set(tables) == {'employees', 'employee_pay', 'attendance', 'leave_requests', 'payroll_adjustments',
-                          'settings', 'audit_log', 'employee_pay_history', 'employee_schedule_history'}, sorted(tables))
+                          'settings', 'audit_log', 'employee_pay_history', 'employee_schedule_history',
+                          'daily_tasks'}, sorted(tables))
     check('backup pages past the 1000-row limit without losing rows',
           len(tables.get('attendance', [])) == expected_att and expected_att > 1000,
           (len(tables.get('attendance', [])), expected_att))

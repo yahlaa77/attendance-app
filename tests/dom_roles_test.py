@@ -147,7 +147,7 @@ def s_manager(page):
     page.goto(ORIGIN + '?lang=ar')
     wait_visible(page, '#adminView')
     tabs = visible_tabs(page)
-    check('manager sees all seven tabs', len(tabs) == 7, tabs)
+    check('manager sees all eight tabs', len(tabs) == 8, tabs)
     check('manager gets no supervisor card or back button', not page.is_visible('#supCard') and not page.is_visible('#supBackBtn'))
     check('manager opens on the QR tab', active_tab(page) == 'qr', active_tab(page))
     page.wait_for_function("() => qrLoaded === true", timeout=10000)
@@ -163,7 +163,7 @@ def s_manager(page):
 
     page.click("#empBody button[onclick=\"editEmployee('e2')\"]")
     check('permission boxes are enabled for a staff member',
-          page.eval_on_selector_all('.perm-cb', 'els => els.length === 4 && els.every(e => !e.disabled)'))
+          page.eval_on_selector_all('.perm-cb', 'els => els.length === 5 && els.every(e => !e.disabled)'))
     page.check(".perm-cb[value='attendance_fix']")
     check('ticking fix also ticks view', page.is_checked(".perm-cb[value='attendance_view']"))
     page.check(".perm-cb[value='qr']")
