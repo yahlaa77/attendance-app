@@ -232,6 +232,16 @@ end $$;
 revoke execute on function public.admin_current_qr() from anon;
 revoke execute on function public.record_attendance(text, double precision, double precision, double precision) from anon;
 
+-- ---------- صلاحيات المستخدم المسجّل (تعمل مع سياسات RLS أعلاه) ----------
+-- Supabase لا تمنح هذه الصلاحيات تلقائياً للجداول الجديدة، وبدونها يظهر الخطأ: permission denied for table employees
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.employees to authenticated;
+grant select on public.attendance to authenticated;
+grant select, update on public.settings to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.admin_current_qr() to authenticated;
+grant execute on function public.record_attendance(text, double precision, double precision, double precision) to authenticated;
+
 -- ---------- أول مدير ----------
 -- شغّل هذا السطر بعد الملف، ثم سجّل الدخول من التطبيق بالبريد نفسه:
 -- insert into public.employees (full_name, email, is_admin)
