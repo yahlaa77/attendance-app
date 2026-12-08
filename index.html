@@ -115,7 +115,7 @@
     display: block; font-size: .9rem; font-weight: 600; color: var(--text-soft); margin: 14px 0 6px;
   }
   input[type=text], input[type=email], input[type=password], input[type=time], input[type=number],
-  input[type=date], input[type=month], textarea {
+  input[type=date], input[type=datetime-local], input[type=month], textarea {
     width: 100%; padding: 12px 14px;
     border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
     background: #fff; font: inherit; font-size: 16px; color: var(--text);
@@ -123,11 +123,11 @@
   }
   input[type=text]:focus, input[type=email]:focus, input[type=password]:focus,
   input[type=time]:focus, input[type=number]:focus, input[type=date]:focus,
-  input[type=month]:focus, textarea:focus {
+  input[type=month]:focus, input[type=datetime-local]:focus, textarea:focus {
     outline: none; border-color: var(--accent); box-shadow: var(--ring);
   }
   input[type=email], input[type=password], input[type=time], input[type=number],
-  input[type=date], input[type=month] { direction: ltr; text-align: start; }
+  input[type=date], input[type=datetime-local], input[type=month] { direction: ltr; text-align: start; }
   textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
   .inline-field { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; color: var(--text-soft); }
   .inline-field input { width: auto; min-width: 170px; }
@@ -436,6 +436,7 @@
       <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
       <button type="button" data-tab="leave" data-i18n="tabLeave">طلبات الإجازة</button>
       <button type="button" data-tab="payroll" data-i18n="tabPayroll">الرواتب والتقارير</button>
+      <button type="button" data-tab="audit" data-i18n="tabAudit">سجل التغييرات</button>
       <button type="button" data-tab="settings" data-i18n="tabSettings">إعدادات الفرع</button>
     </nav>
 
@@ -451,7 +452,11 @@
     <!-- حضور اليوم -->
     <div class="card hidden" data-pane="today">
       <div class="pane-head">
-        <p><span class="muted" data-i18n="dateLabel">التاريخ</span> · <strong id="todayDate"></strong></p>
+        <div class="pay-controls">
+          <label class="inline-field"><span data-i18n="dateLabel">التاريخ</span>
+            <input type="date" id="todayPick"></label>
+          <strong id="todayDate"></strong>
+        </div>
         <button type="button" class="btn btn-outline btn-sm" id="refreshToday" data-i18n="refresh">تحديث</button>
       </div>
       <div class="table-wrap">
@@ -463,10 +468,34 @@
               <th data-i18n="thStatus">الحالة</th>
               <th data-i18n="thCheckOut">الانصراف</th>
               <th data-i18n="thStatus">الحالة</th>
+              <th data-i18n="thActions">إجراءات</th>
             </tr>
           </thead>
           <tbody id="todayBody"></tbody>
         </table>
+      </div>
+      <div id="attEdit" class="adj-box hidden">
+        <h3 class="card-title" id="attEditTitle"></h3>
+        <div class="grid">
+          <div>
+            <label for="attIn" data-i18n="attIn">وقت الحضور</label>
+            <input type="datetime-local" id="attIn">
+          </div>
+          <div>
+            <label for="attOut" data-i18n="attOut">وقت الانصراف</label>
+            <input type="datetime-local" id="attOut">
+          </div>
+          <div class="f-full">
+            <label for="attReason" data-i18n="attReason">سبب التعديل (إلزامي)</label>
+            <input type="text" id="attReason" maxlength="200">
+            <p class="muted" style="margin-top:8px" data-i18n="attHint">يُحفظ كل تعديل مع اسمك وسببه في سجل التغييرات. زر الحذف يزيل سجل اليوم كاملاً.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="attSave" data-i18n="attSave">حفظ التصحيح</button>
+          <button type="button" class="btn btn-danger" id="attDelete" data-i18n="attDelete">حذف سجل اليوم</button>
+          <button type="button" class="btn btn-outline" id="attCancel" data-i18n="cancel">إلغاء</button>
+        </div>
       </div>
     </div>
 
@@ -623,6 +652,29 @@
       </div>
     </div>
 
+    <!-- سجل التغييرات -->
+    <div class="card hidden" data-pane="audit">
+      <div class="pane-head">
+        <h3 class="card-title" data-i18n="tabAudit">سجل التغييرات</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshAudit" data-i18n="refresh">تحديث</button>
+      </div>
+      <p class="muted" style="margin-bottom:14px" data-i18n="auditHelp">كل تعديل على الحضور والموظفين والرواتب والمكافآت والإجازات والإعدادات، مع من قام به وسببه.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="auditWhen">الوقت</th>
+              <th data-i18n="auditWho">بواسطة</th>
+              <th data-i18n="auditWhat">البيان</th>
+              <th data-i18n="auditAction">الإجراء</th>
+              <th data-i18n="thReason">السبب</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- إعدادات الفرع -->
     <div class="card hidden" data-pane="settings">
       <div class="grid">
@@ -654,6 +706,13 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="saveSetBtn" data-i18n="saveSettings">حفظ الإعدادات</button>
         <button type="button" class="btn btn-outline" id="useMyLocBtn" data-i18n="useMyLoc">استخدام موقعي الحالي للفرع</button>
+      </div>
+      <div class="adj-box">
+        <h3 class="card-title" data-i18n="backupTitle">نسخة احتياطية</h3>
+        <p class="muted" style="margin-bottom:12px" data-i18n="backupHint">تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات.</p>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="btn btn-outline" id="backupBtn" data-i18n="backupBtn">تنزيل نسخة احتياطية</button>
+        </div>
       </div>
       <div class="danger-zone">
         <h3 class="card-title" data-i18n="delAccTitle">حذف الحساب</h3>
@@ -876,6 +935,50 @@ const STR = {
   delAccDone: { ar: 'تم حذف حسابك. شكراً لاستخدامك التطبيق.', en: 'Your account has been deleted. Thank you for using the app.', bn: 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে। অ্যাপ ব্যবহারের জন্য ধন্যবাদ।', hi: 'आपका खाता हटा दिया गया है। ऐप इस्तेमाल करने के लिए धन्यवाद।' },
   err_last_admin: { ar: 'لا يمكن حذف حساب المدير الوحيد. أضف مديراً آخر أولاً.', en: 'You are the only active admin. Add another admin before deleting this account.', bn: 'আপনিই একমাত্র সক্রিয় প্রশাসক। এই অ্যাকাউন্ট মোছার আগে আরেকজন প্রশাসক যোগ করুন।', hi: 'आप अकेले सक्रिय एडमिन हैं। यह खाता हटाने से पहले दूसरा एडमिन जोड़ें।' },
   total: { ar: 'الإجمالي', en: 'Total', bn: 'মোট', hi: 'कुल' },
+  tabAudit: { ar: 'سجل التغييرات', en: 'Change log', bn: 'পরিবর্তনের লগ', hi: 'बदलाव लॉग' },
+  auditHelp: { ar: 'كل تعديل على الحضور والموظفين والرواتب والمكافآت والإجازات والإعدادات، مع من قام به وسببه.', en: 'Every change to attendance, employees, salaries, bonuses, leave and settings, with who made it and why.', bn: 'উপস্থিতি, কর্মী, বেতন, বোনাস, ছুটি ও সেটিংসের প্রতিটি পরিবর্তন, কে করেছেন ও কেন।', hi: 'उपस्थिति, कर्मचारी, वेतन, बोनस, छुट्टी और सेटिंग्स में हर बदलाव, किसने किया और क्यों।' },
+  auditWhen: { ar: 'الوقت', en: 'When', bn: 'সময়', hi: 'कब' },
+  auditWho: { ar: 'بواسطة', en: 'By', bn: 'করেছেন', hi: 'किसने' },
+  auditWhat: { ar: 'البيان', en: 'Item', bn: 'বিষয়', hi: 'विवरण' },
+  auditAction: { ar: 'الإجراء', en: 'Action', bn: 'কাজ', hi: 'क्रिया' },
+  auditSystem: { ar: 'النظام', en: 'System', bn: 'সিস্টেম', hi: 'सिस्टम' },
+  audit_insert: { ar: 'إضافة', en: 'Added', bn: 'যোগ', hi: 'जोड़ा' },
+  audit_update: { ar: 'تعديل', en: 'Changed', bn: 'পরিবর্তন', hi: 'बदला' },
+  audit_delete: { ar: 'حذف', en: 'Deleted', bn: 'মুছে ফেলা', hi: 'हटाया' },
+  auditTbl_employees: { ar: 'الموظفون', en: 'Employees', bn: 'কর্মী', hi: 'कर्मचारी' },
+  auditTbl_attendance: { ar: 'الحضور', en: 'Attendance', bn: 'উপস্থিতি', hi: 'उपस्थिति' },
+  auditTbl_leave_requests: { ar: 'طلبات الإجازة', en: 'Leave requests', bn: 'ছুটির আবেদন', hi: 'छुट्टी के अनुरोध' },
+  auditTbl_employee_pay: { ar: 'الرواتب', en: 'Salaries', bn: 'বেতন', hi: 'वेतन' },
+  auditTbl_payroll_adjustments: { ar: 'المكافآت والخصومات', en: 'Bonuses and deductions', bn: 'বোনাস ও কর্তন', hi: 'बोनस और कटौती' },
+  auditTbl_settings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
+  auditEmpty: { ar: 'لا توجد تغييرات مسجّلة بعد.', en: 'No changes recorded yet.', bn: 'এখনও কোনো পরিবর্তন নিবন্ধিত নেই।', hi: 'अभी कोई बदलाव दर्ज नहीं है।' },
+  thActions: { ar: 'إجراءات', en: 'Actions', bn: 'কাজ', hi: 'कार्य' },
+  corrected: { ar: 'مُصحَّح', en: 'Corrected', bn: 'সংশোধিত', hi: 'सुधारा गया' },
+  attEdit: { ar: 'تصحيح', en: 'Correct', bn: 'সংশোধন', hi: 'सुधारें' },
+  attEditTitle: { ar: 'تصحيح حضور {name} · {date}', en: 'Correct attendance: {name} · {date}', bn: 'উপস্থিতি সংশোধন: {name} · {date}', hi: 'उपस्थिति सुधारें: {name} · {date}' },
+  attIn: { ar: 'وقت الحضور', en: 'Check-in time', bn: 'চেক-ইন সময়', hi: 'चेक-इन समय' },
+  attOut: { ar: 'وقت الانصراف', en: 'Check-out time', bn: 'চেক-আউট সময়', hi: 'चेक-आउट समय' },
+  attReason: { ar: 'سبب التعديل (إلزامي)', en: 'Reason for the change (required)', bn: 'পরিবর্তনের কারণ (আবশ্যক)', hi: 'बदलाव का कारण (ज़रूरी)' },
+  attHint: { ar: 'يُحفظ كل تعديل مع اسمك وسببه في سجل التغييرات. زر الحذف يزيل سجل اليوم كاملاً.', en: 'Every change is saved with your name and reason in the change log. Delete removes the whole day record.', bn: 'প্রতিটি পরিবর্তন আপনার নাম ও কারণসহ পরিবর্তনের লগে সংরক্ষিত হয়। মুছলে দিনের পুরো রেকর্ড মুছে যাবে।', hi: 'हर बदलाव आपके नाम और कारण के साथ बदलाव लॉग में सेव होता है। हटाने पर दिन का पूरा रिकॉर्ड मिट जाएगा।' },
+  attSave: { ar: 'حفظ التصحيح', en: 'Save correction', bn: 'সংশোধন সংরক্ষণ', hi: 'सुधार सेव करें' },
+  attDelete: { ar: 'حذف سجل اليوم', en: 'Delete the day record', bn: 'দিনের রেকর্ড মুছুন', hi: 'दिन का रिकॉर्ड हटाएं' },
+  attSaved: { ar: 'تم حفظ التصحيح وتسجيله في سجل التغييرات.', en: 'Correction saved and logged in the change log.', bn: 'সংশোধন সংরক্ষিত হয়েছে ও পরিবর্তনের লগে যোগ হয়েছে।', hi: 'सुधार सेव हो गया और बदलाव लॉग में दर्ज हो गया।' },
+  attDeleted: { ar: 'تم حذف سجل اليوم وتسجيل الحذف.', en: 'Day record deleted and the deletion logged.', bn: 'দিনের রেকর্ড মুছে ফেলা হয়েছে ও মোছা লগ করা হয়েছে।', hi: 'दिन का रिकॉर्ड हटा दिया गया और हटाना दर्ज हो गया।' },
+  attConfirmDelete: { ar: 'هل تريد حذف سجل هذا اليوم؟ يبقى الحذف مسجّلاً في سجل التغييرات.', en: 'Delete this day record? The deletion stays in the change log.', bn: 'এই দিনের রেকর্ড মুছবেন? মোছা বিষয়টি পরিবর্তনের লগে থাকবে।', hi: 'क्या इस दिन का रिकॉर्ड हटाना है? हटाना बदलाव लॉग में दर्ज रहेगा।' },
+  attNoRecord: { ar: 'لا يوجد سجل حضور لهذا اليوم.', en: 'There is no attendance record for this day.', bn: 'এই দিনের জন্য কোনো উপস্থিতির রেকর্ড নেই।', hi: 'इस दिन के लिए उपस्थिति रिकॉर्ड नहीं है।' },
+  err_reason_short: { ar: 'اكتب سبب التعديل (3 أحرف على الأقل).', en: 'Enter a reason for the change (at least 3 characters).', bn: 'পরিবর্তনের কারণ লিখুন (কমপক্ষে ৩ অক্ষর)।', hi: 'बदलाव का कारण लिखें (कम से कम 3 अक्षर)।' },
+  err_future_date: { ar: 'لا يمكن تسجيل حضور لتاريخ مستقبلي.', en: 'Attendance cannot be recorded for a future date.', bn: 'ভবিষ্যতের তারিখের জন্য উপস্থিতি নিবন্ধন করা যাবে না।', hi: 'भविष्य की तारीख के लिए उपस्थिति दर्ज नहीं की जा सकती।' },
+  err_checkin_required: { ar: 'أدخل وقت الحضور قبل وقت الانصراف.', en: 'Enter the check-in time before the check-out time.', bn: 'চেক-আউট সময়ের আগে চেক-ইন সময় লিখুন।', hi: 'चेक-आउट समय से पहले चेक-इन समय लिखें।' },
+  err_checkin_date: { ar: 'وقت الحضور يجب أن يقع في تاريخ السجل.', en: 'The check-in time must fall on the record date.', bn: 'চেক-ইন সময় অবশ্যই রেকর্ডের তারিখের মধ্যে হতে হবে।', hi: 'चेक-इन समय रिकॉर्ड की तारीख के भीतर होना चाहिए।' },
+  err_checkout_order: { ar: 'وقت الانصراف يجب أن يكون بعد وقت الحضور.', en: 'The check-out time must be after the check-in time.', bn: 'চেক-আউট সময় অবশ্যই চেক-ইন সময়ের পরে হতে হবে।', hi: 'चेक-आउट समय चेक-इन समय के बाद होना चाहिए।' },
+  err_shift_too_long: { ar: 'مدة الحضور لا يمكن أن تتجاوز 18 ساعة.', en: 'A shift cannot be longer than 18 hours.', bn: 'একটি শিফট ১৮ ঘণ্টার বেশি হতে পারে না।', hi: 'एक शिफ्ट 18 घंटे से लंबी नहीं हो सकती।' },
+  err_future_time: { ar: 'لا يمكن تسجيل وقت في المستقبل.', en: 'A time in the future cannot be recorded.', bn: 'ভবিষ্যতের সময় নিবন্ধন করা যাবে না।', hi: 'भविष्य का समय दर्ज नहीं किया जा सकता।' },
+  err_employee_missing: { ar: 'الموظف غير موجود.', en: 'Employee not found.', bn: 'কর্মী পাওয়া যায়নি।', hi: 'कर्मचारी नहीं मिला।' },
+  backupTitle: { ar: 'نسخة احتياطية', en: 'Backup', bn: 'ব্যাকআপ', hi: 'बैकअप' },
+  backupHint: { ar: 'تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات. الملف يحتوي على الرواتب، فاحفظه في مكان آمن. ولا يشمل مفاتيح التحقق من QR.', en: 'Downloads a JSON file with employees, salaries, attendance, leave, bonuses and the change log. It contains salaries, so store it securely. QR verification keys are not included.', bn: 'কর্মী, বেতন, উপস্থিতি, ছুটি, বোনাস ও পরিবর্তনের লগ সহ একটি JSON ফাইল ডাউনলোড হবে। এতে বেতনের তথ্য আছে, তাই নিরাপদ স্থানে রাখুন। QR যাচাইয়ের কী এতে নেই।', hi: 'कर्मचारी, वेतन, उपस्थिति, छुट्टी, बोनस और बदलाव लॉग वाली JSON फ़ाइल डाउनलोड होगी। इसमें वेतन की जानकारी है, इसलिए सुरक्षित रखें। QR सत्यापन की कुंजियाँ इसमें शामिल नहीं हैं।' },
+  backupBtn: { ar: 'تنزيل نسخة احتياطية', en: 'Download backup', bn: 'ব্যাকআপ ডাউনলোড করুন', hi: 'बैकअप डाउनलोड करें' },
+  backupWorking: { ar: 'جارٍ تجهيز النسخة الاحتياطية…', en: 'Preparing the backup…', bn: 'ব্যাকআপ প্রস্তুত হচ্ছে…', hi: 'बैकअप तैयार हो रहा है…' },
+  backupDone: { ar: 'تم تنزيل النسخة الاحتياطية.', en: 'Backup downloaded.', bn: 'ব্যাকআপ ডাউনলোড হয়েছে।', hi: 'बैकअप डाउनलोड हो गया।' },
   managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
 };
 
@@ -898,6 +1001,14 @@ const ERROR_RULES = [
   [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
   [/تم تسجيل الحضور والانصراف لهذا اليوم/, 'err_already'],
   [/لا يمكن حذف حساب المدير الوحيد/, 'err_last_admin'],
+  [/اكتب سبب التعديل/, 'err_reason_short'],
+  [/تاريخ مستقبلي/, 'err_future_date'],
+  [/أدخل وقت الحضور قبل/, 'err_checkin_required'],
+  [/يقع في تاريخ السجل/, 'err_checkin_date'],
+  [/وقت الانصراف يجب أن يكون بعد/, 'err_checkout_order'],
+  [/لا يمكن أن تتجاوز 18 ساعة/, 'err_shift_too_long'],
+  [/لا يمكن تسجيل وقت في المستقبل/, 'err_future_time'],
+  [/الموظف غير موجود/, 'err_employee_missing'],
 ];
 
 const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -1153,29 +1264,100 @@ function openTab(name) {
   if (name === 'settings') loadSettings();
   if (name === 'leave') loadLeaveAdmin();
   if (name === 'payroll') runPayroll();
+  if (name === 'audit') loadAudit();
 }
 
+// ===== واجهة المدير: حضور اليوم وتصحيحه =====
+let todayState = { day: '', emps: [], byEmp: {} };   // القائمة المعروضة حالياً، لتعبئة نموذج التصحيح
+
 async function loadTodayAdmin() {
-  const d = todayStr();
+  const today = todayStr();
+  const picker = $('todayPick');
+  picker.max = today;
+  const d = picker.value && picker.value <= today ? picker.value : today;   // لا تواريخ مستقبلية
+  picker.value = d;
   $('todayDate').textContent = fmtDate(d);
   const [emps, att] = await Promise.all([
-    sb.from('employees').select('id, full_name, work_days').eq('is_active', true).order('full_name'),
+    sb.from('employees').select('id, full_name, work_days, is_active, created_at').order('full_name'),
     sb.from('attendance').select('*').eq('work_date', d),
   ]);
   if (emps.error || att.error) return show((emps.error || att.error).message, 'error');
 
   const byEmp = Object.fromEntries(att.data.map(a => [a.employee_id, a]));
+  // النشطون، ومن له سجل في هذا اليوم حتى لو أوقف حسابه، ولا نعرض من بدأ العمل بعد هذا التاريخ
+  const list = emps.data.filter(e => (e.is_active || byEmp[e.id]) && (!e.created_at || toRiyadhDate(e.created_at) <= d));
+  todayState = { day: d, emps: list, byEmp };
   const iso = isoDow(d);
-  $('todayBody').innerHTML = emps.data.map(e => {
+  $('todayBody').innerHTML = list.map(e => {
     const a = byEmp[e.id];
+    const name = `<strong>${esc(e.full_name)}</strong>${e.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}`;
+    const edit = `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>`;
     if (!a) {
       const st = e.work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
-      return `<tr><td><strong>${esc(e.full_name)}</strong></td><td colspan="4">${st}</td></tr>`;
+      return `<tr><td>${name}</td><td colspan="4">${st}</td><td class="td-end">${edit}</td></tr>`;
     }
-    return `<tr><td><strong>${esc(e.full_name)}</strong></td>
+    const fixed = a.corrected_at ? `<br><span class="badge gray" title="${esc(a.correction_reason)}">${t('corrected')}</span>` : '';
+    return `<tr><td>${name}${fixed}</td>
       <td>${fmtTime(a.check_in_at)}</td><td>${badge(a.check_in_status)}</td>
-      <td>${fmtTime(a.check_out_at)}</td><td>${badge(a.check_out_status)}</td></tr>`;
-  }).join('') || `<tr><td colspan="5" class="empty">${t('noActive')}</td></tr>`;
+      <td>${fmtTime(a.check_out_at)}</td><td>${badge(a.check_out_status)}</td>
+      <td class="td-end">${edit}</td></tr>`;
+  }).join('') || `<tr><td colspan="6" class="empty">${t('noActive')}</td></tr>`;
+  renderAttEditTitle();
+}
+
+function toLocalInput(iso) {                      // وقت ISO إلى قيمة حقل datetime-local بتوقيت الرياض
+  return new Date(Date.parse(iso) + RIYADH_MS).toISOString().slice(0, 16);
+}
+function openAttEdit(empId) {
+  const a = todayState.byEmp[empId];
+  const card = $('attEdit');
+  card.dataset.emp = empId;
+  $('attIn').value = a?.check_in_at ? toLocalInput(a.check_in_at) : '';
+  $('attOut').value = a?.check_out_at ? toLocalInput(a.check_out_at) : '';
+  $('attReason').value = '';
+  card.classList.remove('hidden');
+  renderAttEditTitle();
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function renderAttEditTitle() {
+  const card = $('attEdit');
+  if (card.classList.contains('hidden')) return;
+  const emp = todayState.emps.find(e => e.id === card.dataset.emp);
+  if (!emp) return closeAttEdit();
+  $('attEditTitle').textContent = t('attEditTitle', { name: emp.full_name, date: fmtDate(todayState.day) });
+}
+function closeAttEdit() {
+  $('attEdit').classList.add('hidden');
+  $('attReason').value = '';
+}
+// يرسل التصحيح إلى الخادم؛ الحقل الفارغ يعني عدم وجود ذلك الوقت
+async function writeAttendance(empId, checkIn, checkOut, reason, okKey) {
+  const toTs = v => (v ? v.slice(0, 16) + ':00+03:00' : null);
+  const { error } = await sb.rpc('admin_set_attendance', {
+    p_employee_id: empId,
+    p_work_date: todayState.day,
+    p_check_in: toTs(checkIn),
+    p_check_out: toTs(checkOut),
+    p_reason: reason,
+  });
+  if (error) return show(error.message, 'error');
+  show(okKey);
+  closeAttEdit();
+  loadTodayAdmin();
+}
+async function saveAttendanceCorrection() {
+  const reason = $('attReason').value.trim();
+  if (reason.length < 3) return show('err_reason_short', 'error');
+  if (!$('attIn').value) return show('err_checkin_required', 'error');
+  await writeAttendance($('attEdit').dataset.emp, $('attIn').value, $('attOut').value, reason, 'attSaved');
+}
+async function deleteAttendanceRecord() {
+  const empId = $('attEdit').dataset.emp;
+  const reason = $('attReason').value.trim();
+  if (reason.length < 3) return show('err_reason_short', 'error');
+  if (!todayState.byEmp[empId]) return show('attNoRecord', 'error');
+  if (!confirm(t('attConfirmDelete'))) return;
+  await writeAttendance(empId, '', '', reason, 'attDeleted');
 }
 
 // ===== واجهة المدير: الموظفون =====
@@ -1650,6 +1832,110 @@ async function deleteMyAccount() {
   show('delAccDone');
 }
 
+// ===== واجهة المدير: سجل التغييرات =====
+const AUDIT_CLASS = { insert: 'ok', update: 'warn', delete: 'bad' };
+const AUDIT_ACTION_KEY = { insert: 'audit_insert', update: 'audit_update', delete: 'audit_delete' };
+const AUDIT_TABLE_KEY = {
+  employees: 'auditTbl_employees', attendance: 'auditTbl_attendance', leave_requests: 'auditTbl_leave_requests',
+  employee_pay: 'auditTbl_employee_pay', payroll_adjustments: 'auditTbl_payroll_adjustments', settings: 'auditTbl_settings',
+};
+// حقول تقنية أو مكررة لا تُعرض في التفاصيل
+const AUDIT_SKIP = ['id', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
+  'check_in_distance_m', 'check_out_distance_m', 'check_in_status', 'check_out_status', 'decided_at'];
+// أسماء الحقول بالترجمة (مفاتيح موجودة في STR)
+const AUDIT_FIELD = {
+  check_in_at: 'attIn', check_out_at: 'attOut', monthly_salary: 'thSalary', status: 'thStatus',
+  period: 'payMonth', kind: 'adjType', amount: 'adjAmount', note: 'adjNote', start_date: 'leaveFrom',
+  end_date: 'leaveTo', reason: 'thReason', work_start: 'startLabel', work_end: 'endLabel',
+  grace_minutes: 'graceLabel', work_days: 'daysLabel', is_active: 'activeLabel', is_admin: 'adminLabel',
+  office_name: 'setNameLabel', office_lat: 'latLabel', office_lng: 'lngLabel', radius_m: 'radiusLabel',
+  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel',
+};
+const fmtStamp = iso => new Date(iso).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function auditVal(k, v) {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'boolean') return v ? '✓' : '✗';
+  if (k === 'kind') return t(v === 'bonus' ? 'adjBonus' : 'adjDeduction');
+  if (k === 'status' && LEAVE_BADGE[v]) return t(LEAVE_BADGE[v][0]);
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(v))) return fmtTime(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return fmtShort(v);
+  return String(v);
+}
+function auditChanges(a) {
+  const o = a.old_row || {}, n = a.new_row || {};
+  return Object.keys({ ...o, ...n })
+    .filter(k => !AUDIT_SKIP.includes(k) && JSON.stringify(o[k]) !== JSON.stringify(n[k]))
+    .map(k => `${AUDIT_FIELD[k] ? t(AUDIT_FIELD[k]) : k}: ${auditVal(k, o[k])} → ${auditVal(k, n[k])}`);
+}
+function auditDetails(a) {
+  if (a.action === 'update') return auditChanges(a);
+  if (a.table_name === 'attendance') {
+    const r = a.new_row || a.old_row || {};
+    return [`${t('attIn')}: ${auditVal('check_in_at', r.check_in_at)}`, `${t('attOut')}: ${auditVal('check_out_at', r.check_out_at)}`];
+  }
+  return [];
+}
+function auditRow(a, nameOf) {
+  const row = a.new_row || a.old_row || {};
+  const label = t(AUDIT_TABLE_KEY[a.table_name] || a.table_name);
+  const subject = nameOf[a.table_name === 'employees' ? row.id : row.employee_id] || '';
+  const day = a.table_name === 'attendance' && row.work_date ? ' · ' + fmtShort(row.work_date) : '';
+  const who = a.actor_id ? (nameOf[a.actor_id] || '—') : t('auditSystem');
+  const details = auditDetails(a).map(d => `<div dir="auto">${esc(d)}</div>`).join('');
+  return `<tr>
+      <td>${esc(fmtStamp(a.changed_at))}</td>
+      <td>${esc(who)}</td>
+      <td><strong>${esc(subject || label)}</strong>${subject ? `<br><span class="muted">${esc(label + day)}</span>` : ''}${details ? `<div class="muted">${details}</div>` : ''}</td>
+      <td><span class="badge ${AUDIT_CLASS[a.action] || 'gray'}">${t(AUDIT_ACTION_KEY[a.action] || a.action)}</span></td>
+      <td>${esc(a.reason || '—')}</td>
+    </tr>`;
+}
+async function loadAudit() {
+  const [log, emps] = await Promise.all([
+    sb.from('audit_log').select('*').order('changed_at', { ascending: false }).limit(200),
+    sb.from('employees').select('id, full_name'),
+  ]);
+  if (log.error || emps.error) return show((log.error || emps.error).message, 'error');
+  const nameOf = Object.fromEntries(emps.data.map(e => [e.id, e.full_name]));
+  $('auditBody').innerHTML = log.data.map(a => auditRow(a, nameOf)).join('')
+    || `<tr><td colspan="5" class="empty">${t('auditEmpty')}</td></tr>`;
+}
+
+// ===== النسخة الاحتياطية: الجداول كلها على دفعات، لأن الخادم يعيد 1000 سطر كحد أقصى للطلب =====
+// secrets (مفاتيح QR) لا تُنسخ عمداً
+const BACKUP_TABLES = [['employees', 'id'], ['employee_pay', 'employee_id'], ['attendance', 'id'],
+  ['leave_requests', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id']];
+async function fetchAllRows(table, orderCol) {
+  const PAGE = 1000, rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await sb.from(table).select('*').order(orderCol).range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
+}
+async function downloadBackup() {
+  const btn = $('backupBtn');
+  btn.disabled = true;
+  show('backupWorking');
+  try {
+    const backup = { exported_at: new Date().toISOString(), timezone: 'Asia/Riyadh', tables: {} };
+    for (const [table, col] of BACKUP_TABLES) backup.tables[table] = await fetchAllRows(table, col);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `darb-backup-${todayStr()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    show('backupDone');
+  } catch (e) {
+    show(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ===== التهيئة =====
 async function init() {
   buildDays();
@@ -1734,6 +2020,13 @@ async function init() {
   $('payCsvBtn').onclick = downloadPayrollCsv;
   $('payMailBtn').onclick = mailPayroll;
   $('adjAddBtn').onclick = addAdjustment;
+  $('todayPick').onchange = () => { closeAttEdit(); loadTodayAdmin(); };
+  $('todayBody').onclick = e => { const b = e.target.closest('.js-edit-att'); if (b) openAttEdit(b.dataset.emp); };
+  $('attSave').onclick = saveAttendanceCorrection;
+  $('attDelete').onclick = deleteAttendanceRecord;
+  $('attCancel').onclick = closeAttEdit;
+  $('refreshAudit').onclick = loadAudit;
+  $('backupBtn').onclick = downloadBackup;
   document.querySelectorAll('.js-delete-account').forEach(b => (b.onclick = deleteMyAccount));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
