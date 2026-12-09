@@ -144,7 +144,7 @@
   .adj-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
   tfoot td { font-weight: 700; background: var(--surface-alt); border-top: 1px solid var(--border-strong); }
-  input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+  input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 16px; }
   .f-full { grid-column: 1 / -1; }
 
@@ -228,11 +228,6 @@
     width: min(300px, 80vw); height: auto; padding: 10px; background: #fff;
     border: 1px solid var(--border); border-radius: 14px;
   }
-  .qr-count {
-    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--primary); font-weight: 700; font-size: .92rem;
-    font-variant-numeric: tabular-nums;
-  }
   .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 
   .check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-soft); cursor: pointer; }
@@ -269,6 +264,38 @@
   .badge.warn { background: var(--warning-bg); color: var(--warning); }
   .badge.bad { background: var(--danger-bg); color: var(--danger); }
   .badge.gray { background: var(--neutral-bg); color: var(--neutral); }
+
+  /* ===== التعاميم والتوجيهات ===== */
+  .hero-pill {
+    appearance: none; display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+    border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .16); color: #fff;
+    font: inherit; font-size: .9rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .hero-pill:hover { background: rgba(255, 255, 255, .24); }
+  .hero-pill:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, .4); }
+  .card-title .badge { vertical-align: middle; margin-inline-start: 6px; }
+  .notice-list { display: flex; flex-direction: column; gap: 12px; }
+  .notice {
+    border: 1px solid var(--border); border-inline-start: 4px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 14px 16px; background: var(--surface);
+  }
+  .notice.is-important { border-inline-start-color: var(--danger); background: #fffaf9; }
+  .notice.is-read { border-inline-start-color: var(--border-strong); background: var(--surface-alt); }
+  .notice-title { font-size: 1rem; margin: 8px 0 4px; color: var(--text); }
+  .notice-body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-soft); }
+  .notice-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .notice-detail td { background: var(--surface-alt); }
+  .name-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+
+  /* ===== مهام الموظف ===== */
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+  .task-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .task-item.is-done { background: var(--surface-alt); }
+  .task-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .task-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .task-actions input { flex: 1; min-width: 0; padding: 8px 10px; }
+  .task-done { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .task-done p { flex-basis: 100%; }
 
   @media (max-width: 640px) {
     .topbar-in { padding: 10px 14px; }
@@ -371,6 +398,7 @@
       <h2 id="welcome"></h2>
       <p id="schedule" class="hero-sub"></p>
       <div id="todayStatus"></div>
+      <button type="button" class="hero-pill hidden" id="noticePill"></button>
     </div>
     <div class="card scan-card">
       <button type="button" class="btn btn-accent btn-xl btn-block" id="scanBtn">
@@ -381,6 +409,22 @@
         <div id="reader"></div>
         <button type="button" class="btn btn-outline btn-block" id="stopScanBtn" data-i18n="cancel" style="margin-top:12px">إلغاء</button>
       </div>
+    </div>
+    <!-- التعاميم والتوجيهات: تظهر إذا وصل للموظف تعميم أو توجيه لم يُؤرشف -->
+    <div class="card hidden" id="myNoticesCard">
+      <h3 class="card-title"><span data-i18n="noticesTitle">التعاميم والتوجيهات</span><span class="badge bad hidden" id="noticeUnreadBadge"></span></h3>
+      <div class="notice-list" id="myNoticesList"></div>
+      <button type="button" class="btn btn-link hidden" id="noticeMoreBtn" style="margin-top:8px"></button>
+    </div>
+    <!-- لوحة المشرف: تظهر لمن منحه المدير صلاحية واحدة أو أكثر -->
+    <div class="card hidden" id="supCard">
+      <button type="button" class="btn btn-outline btn-block" id="supPanelBtn" data-i18n="supPanel">لوحة المشرف</button>
+    </div>
+    <!-- مهام اليوم: تظهر فقط إذا وُزعت عليك مهام لهذا اليوم -->
+    <div class="card hidden" id="myTasksCard">
+      <h3 class="card-title" data-i18n="tasksTitle">مهام اليوم</h3>
+      <div class="task-list" id="myTasksList"></div>
+      <p class="muted" style="margin-top:12px" data-i18n="tasksHint">اضغط «تم الإنجاز» عند إنهاء المهمة، ويمكنك إضافة ملاحظة. يمكنك تعديل الإنجاز في يوم المهمة فقط.</p>
     </div>
     <!-- طلب إجازة -->
     <div class="card">
@@ -430,11 +474,16 @@
 
   <!-- واجهة المدير -->
   <section id="adminView" class="hidden">
+    <div id="supBackWrap" class="hidden" style="margin-bottom:12px">
+      <button type="button" class="btn btn-ghost btn-sm" id="supBackBtn" data-i18n="supBack">حسابي</button>
+    </div>
     <nav class="tabs" role="tablist">
       <button type="button" data-tab="qr" class="active" data-i18n="tabQr">رمز QR</button>
       <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
       <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
       <button type="button" data-tab="leave" data-i18n="tabLeave">طلبات الإجازة</button>
+      <button type="button" data-tab="tasks" data-i18n="tabTasks">المهام اليومية</button>
+      <button type="button" data-tab="notices" data-i18n="tabNotices">التعاميم</button>
       <button type="button" data-tab="payroll" data-i18n="tabPayroll">الرواتب والتقارير</button>
       <button type="button" data-tab="audit" data-i18n="tabAudit">سجل التغييرات</button>
       <button type="button" data-tab="settings" data-i18n="tabSettings">إعدادات الفرع</button>
@@ -444,8 +493,7 @@
     <div class="card qr-card" data-pane="qr">
       <div class="qr-wrap">
         <canvas id="qrCanvas"></canvas>
-        <span class="qr-count" id="qrCountdown"></span>
-        <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.</p>
+        <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز ثابت ولا يتغيّر.</p>
       </div>
     </div>
 
@@ -528,9 +576,26 @@
           <span class="label" data-i18n="daysLabel">أيام الدوام</span>
           <div class="days" id="empDays"></div>
         </div>
+        <div class="f-full hidden" id="empEffWrap">
+          <label for="empEffFrom" data-i18n="effFrom">يسري من</label>
+          <input type="date" id="empEffFrom">
+          <p class="muted" data-i18n="effHint">التغيير يسري من هذا التاريخ فقط، والأيام قبله تبقى بقيمها السابقة.</p>
+        </div>
         <div class="f-full checks">
           <label class="check"><input type="checkbox" id="empActive" checked><span data-i18n="activeLabel">نشط</span></label>
           <label class="check"><input type="checkbox" id="empAdmin"><span data-i18n="adminLabel">مدير</span></label>
+        </div>
+        <div class="f-full perms-block">
+          <span class="label" data-i18n="permsTitle">صلاحيات المشرف</span>
+          <p class="muted" data-i18n="permsHint">تُمنح وتُسحب من حساب المدير فقط.</p>
+          <div class="checks">
+            <label class="check"><input type="checkbox" class="perm-cb" value="attendance_view"><span data-i18n="permAttView">عرض حضور الموظفين والدوام</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="attendance_fix"><span data-i18n="permAttFix">تصحيح حضور الموظفين</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="leave_decide"><span data-i18n="permLeave">قبول طلبات الإجازة ورفضها</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="qr"><span data-i18n="permQr">عرض رمز QR للحضور</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="tasks"><span data-i18n="permTasks">توزيع المهام اليومية ومتابعتها</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="notices"><span data-i18n="permNotices">إرسال التعاميم والتوجيهات</span></label>
+          </div>
         </div>
       </div>
       <div class="actions">
@@ -577,12 +642,126 @@
       </div>
     </div>
 
+    <!-- المهام اليومية: توزيع المهام على الموظفين ومتابعتها -->
+    <div class="card hidden" data-pane="tasks">
+      <div class="pane-head">
+        <div class="pay-controls">
+          <label class="inline-field"><span data-i18n="dateLabel">التاريخ</span>
+            <input type="date" id="taskDay"></label>
+          <strong id="taskDayLabel"></strong>
+        </div>
+      </div>
+      <div class="f-full">
+        <span class="label" data-i18n="taskEmpLabel">الموظفون (يمكن اختيار أكثر من موظف)</span>
+        <div class="checks" id="taskEmpList"></div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="taskAll"><span data-i18n="taskSelectAll">تحديد الكل</span></label>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div>
+          <label for="taskTitle" data-i18n="taskTitleLabel">عنوان المهمة</label>
+          <input type="text" id="taskTitle" maxlength="200">
+        </div>
+        <div>
+          <label for="taskDetails" data-i18n="taskDetailsLabel">تفاصيل (اختياري)</label>
+          <textarea id="taskDetails" rows="2" maxlength="1000"></textarea>
+        </div>
+        <div>
+          <label for="taskDue" data-i18n="taskDueLabel">وقت التسليم (اختياري)</label>
+          <input type="time" id="taskDue">
+        </div>
+        <div>
+          <label for="taskTo" data-i18n="taskToLabel">تكرار حتى تاريخ (اختياري)</label>
+          <input type="date" id="taskTo">
+        </div>
+        <div class="f-full">
+          <p class="muted" data-i18n="taskRangeHint">التوزيع يبدأ من التاريخ المختار في الأعلى. اختر تاريخ النهاية لتكرار المهمة على عدة أيام، حتى 60 يوماً من اليوم.</p>
+          <label class="check hidden" id="taskWorkOnlyWrap" style="margin-top:8px"><input type="checkbox" id="taskWorkOnly" checked><span data-i18n="taskWorkDaysOnly">في أيام دوام كل موظف فقط</span></label>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="taskAddBtn" data-i18n="taskAdd">توزيع المهمة</button>
+      </div>
+      <p class="muted" id="taskSummary"></p>
+      <h3 class="section-title" data-i18n="taskListTitle">مهام اليوم المختار</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thName">الاسم</th>
+              <th data-i18n="thTask">المهمة</th>
+              <th data-i18n="thStatus">الحالة</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- التعاميم والتوجيهات: إرسالها ومتابعة من اطّلع عليها -->
+    <div class="card hidden" data-pane="notices">
+      <h3 class="card-title" data-i18n="noticeNew">تعميم أو توجيه جديد</h3>
+      <div class="grid">
+        <div>
+          <label for="noticeKind" data-i18n="adjType">النوع</label>
+          <select id="noticeKind">
+            <option value="circular" data-i18n="kind_circular">تعميم</option>
+            <option value="directive" data-i18n="kind_directive">توجيه</option>
+          </select>
+        </div>
+        <div class="f-full">
+          <label for="noticeTitle" data-i18n="noticeTitleLabel">العنوان</label>
+          <input type="text" id="noticeTitle" maxlength="200" dir="auto">
+        </div>
+        <div class="f-full">
+          <label for="noticeText" data-i18n="noticeBodyLabel">النص</label>
+          <textarea id="noticeText" rows="4" maxlength="4000" dir="auto"></textarea>
+        </div>
+      </div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="noticeImportant"><span data-i18n="noticeImportant">مهم (يظهر أولاً وبلون مميز)</span></label>
+      </div>
+      <span class="label" data-i18n="noticeTo">إلى</span>
+      <div class="checks" style="margin-top:4px">
+        <label class="check"><input type="radio" name="noticeTo" value="all" checked><span data-i18n="noticeToAll">جميع الموظفين</span></label>
+        <label class="check"><input type="radio" name="noticeTo" value="selected"><span data-i18n="noticeToSelected">موظفون محددون</span></label>
+      </div>
+      <div class="checks hidden" id="noticeEmpList"></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="noticeSendBtn" data-i18n="noticeSend">إرسال</button>
+      </div>
+      <p class="muted" style="margin-top:12px" data-i18n="noticeHint">يظهر للموظف في شاشته حتى يضغط «اطّلعت»، وترى هنا من اطّلع ومن لم يطّلع.</p>
+
+      <div class="pane-head" style="margin-top:26px">
+        <h3 class="card-title" style="margin:0" data-i18n="noticeListTitle">المرسلة</h3>
+        <div class="pay-controls">
+          <label class="check"><input type="checkbox" id="noticeShowArchived"><span data-i18n="noticeShowArchived">عرض المؤرشفة</span></label>
+          <button type="button" class="btn btn-outline btn-sm" id="refreshNotices" data-i18n="refresh">تحديث</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thNotice">التعميم</th>
+              <th data-i18n="noticeTo">إلى</th>
+              <th data-i18n="thReadBy">الاطّلاع</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="noticeListBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- الرواتب والتقارير -->
     <div class="card hidden" data-pane="payroll">
       <div class="pane-head">
         <div class="pay-controls">
           <label class="inline-field"><span data-i18n="payMonth">الشهر</span>
             <input type="month" id="payMonth"></label>
+          <label class="inline-field"><span data-i18n="effFrom">يسري من</span>
+            <input type="date" id="payEffFrom"></label>
           <button type="button" class="btn btn-outline btn-sm" id="payCalcBtn" data-i18n="payCalc">احسب التقرير</button>
         </div>
       </div>
@@ -709,7 +888,7 @@
       </div>
       <div class="adj-box">
         <h3 class="card-title" data-i18n="backupTitle">نسخة احتياطية</h3>
-        <p class="muted" style="margin-bottom:12px" data-i18n="backupHint">تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات.</p>
+        <p class="muted" style="margin-bottom:12px" data-i18n="backupHint">تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت والمهام اليومية وسجل التغييرات.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-outline" id="backupBtn" data-i18n="backupBtn">تنزيل نسخة احتياطية</button>
         </div>
@@ -753,6 +932,21 @@ const hasLang = c => Object.prototype.hasOwnProperty.call(LANGS, c);
 
 // كل نص له الترجمة في العربية والإنجليزية والبنغالية والهندية
 const STR = {
+  permsTitle: { ar: 'صلاحيات المشرف', en: 'Supervisor permissions', bn: 'সুপারভাইজারের অনুমতি', hi: 'पर्यवेक्षक की अनुमतियाँ' },
+  permsHint: { ar: 'تُمنح وتُسحب من حساب المدير فقط. من يملك صلاحية واحدة يصبح مشرفاً ويرى الشاشات المسموحة له فقط.', en: 'Only the manager account can grant or revoke these. A staff member with one permission becomes a supervisor and sees only the allowed screens.', bn: 'শুধু ম্যানেজার অ্যাকাউন্ট এগুলো দিতে বা প্রত্যাহার করতে পারে। একটি অনুমতি থাকলেই কর্মী সুপারভাইজার হন এবং শুধু অনুমোদিত স্ক্রিন দেখেন।', hi: 'ये अनुमतियाँ केवल मैनेजर खाते से दी या हटाई जा सकती हैं। एक भी अनुमति वाला कर्मचारी पर्यवेक्षक बन जाता है और केवल अनुमत स्क्रीन देखता है।' },
+  permAttView: { ar: 'عرض حضور الموظفين والدوام', en: 'View staff attendance and schedules', bn: 'কর্মীদের উপস্থিতি ও সময়সূচি দেখা', hi: 'कर्मचारियों की उपस्थिति और समय-सारणी देखना' },
+  permAttFix: { ar: 'تصحيح حضور الموظفين', en: 'Correct staff attendance', bn: 'কর্মীদের উপস্থিতি সংশোধন', hi: 'कर्मचारियों की उपस्थिति सुधारना' },
+  permLeave: { ar: 'قبول طلبات الإجازة ورفضها', en: 'Approve or reject leave requests', bn: 'ছুটির আবেদন অনুমোদন বা প্রত্যাখ্যান', hi: 'छुट्टी के अनुरोध स्वीकृत या अस्वीकृत करना' },
+  permQr: { ar: 'عرض رمز QR للحضور', en: 'Show the attendance QR code', bn: 'উপস্থিতির QR কোড দেখানো', hi: 'उपस्थिति QR कोड दिखाना' },
+  roleSupervisor: { ar: 'مشرف', en: 'Supervisor', bn: 'সুপারভাইজার', hi: 'पर्यवेक्षक' },
+  supPanel: { ar: 'لوحة المشرف', en: 'Supervisor panel', bn: 'সুপারভাইজার প্যানেল', hi: 'पर्यवेक्षक पैनल' },
+  supBack: { ar: 'حسابي', en: 'My account', bn: 'আমার অ্যাকাউন্ট', hi: 'मेरा खाता' },
+  err_no_perm: { ar: 'ليس لديك صلاحية لهذه العملية.', en: 'You do not have permission for this action.', bn: 'এই কাজের জন্য আপনার অনুমতি নেই।', hi: 'इस कार्य के लिए आपके पास अनुमति नहीं है।' },
+  err_self_att: { ar: 'لا يمكنك تعديل حضورك بنفسك، اطلب ذلك من المدير.', en: 'You cannot correct your own attendance. Ask the manager.', bn: 'নিজের উপস্থিতি নিজে সংশোধন করতে পারবেন না। ম্যানেজারকে বলুন।', hi: 'अपनी उपस्थिति स्वयं नहीं सुधार सकते। मैनेजर से कहें।' },
+  err_self_leave: { ar: 'لا يمكنك البت في طلب إجازتك بنفسك.', en: 'You cannot decide your own leave request.', bn: 'নিজের ছুটির আবেদন নিজে অনুমোদন করতে পারবেন না।', hi: 'अपने छुट्टी अनुरोध पर स्वयं निर्णय नहीं ले सकते।' },
+  err_leave_status_only: { ar: 'يمكن للمشرف تغيير حالة الطلب فقط.', en: 'Supervisors can only change the status of a request.', bn: 'সুপারভাইজার শুধু আবেদনের অবস্থা বদলাতে পারেন।', hi: 'पर्यवेक्षक केवल अनुरोध की स्थिति बदल सकते हैं।' },
+  err_last_manager: { ar: 'لا يمكن إزالة صلاحية آخر مدير نشط أو تعطيله.', en: 'The last active manager cannot be demoted or deactivated.', bn: 'সর্বশেষ সক্রিয় ম্যানেজারের ক্ষমতা সরানো বা নিষ্ক্রিয় করা যাবে না।', hi: 'आखिरी सक्रिय मैनेजर को पद से हटाया या निष्क्रिय नहीं किया जा सकता।' },
+  err_perm_invalid: { ar: 'صلاحية غير معروفة.', en: 'Unknown permission.', bn: 'অজানা অনুমতি।', hi: 'अज्ञात अनुमति।' },
   appTitle: { ar: 'الحضور والانصراف', en: 'Check-in & Check-out', bn: 'চেক ইন ও চেক আউট', hi: 'चेक-इन और चेक-आउट' },
   logout: { ar: 'خروج', en: 'Sign out', bn: 'লগ আউট', hi: 'लॉग आउट' },
   loginTitle: { ar: 'تسجيل الدخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
@@ -783,8 +977,7 @@ const STR = {
   tabToday: { ar: 'حضور اليوم', en: 'Attendance today', bn: 'আজকের হাজিরা', hi: 'आज की उपस्थिति' },
   tabEmployees: { ar: 'الموظفون', en: 'Employees', bn: 'কর্মী', hi: 'कर्मचारी' },
   tabSettings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
-  qrHelp: { ar: 'اعرض هذه الشاشة عند مدخل الفرع. الرمز يتغيّر كل 30 ثانية.', en: 'Display this screen at the branch entrance. The code changes every 30 seconds.', bn: 'শাখার প্রবেশপথে এই স্ক্রিনটি দেখান। কোডটি প্রতি ৩০ সেকেন্ডে বদলায়।', hi: 'शाखा के प्रवेश द्वार पर यह स्क्रीन दिखाएँ। कोड हर 30 सेकंड में बदलता है।' },
-  qrCountdown: { ar: 'يتغيّر الرمز بعد {s} ثانية', en: 'Code changes in {s} s', bn: 'কোড বদলাবে {s} সেকেন্ড পর', hi: 'कोड {s} सेकंड में बदलेगा' },
+  qrHelp: { ar: 'اعرض هذه الشاشة عند مدخل الفرع. الرمز ثابت ولا يتغيّر.', en: 'Display this screen at the branch entrance. The code is fixed and never changes.', bn: 'শাখার প্রবেশপথে এই স্ক্রিনটি দেখান। কোডটি স্থির, এটি বদলায় না।', hi: 'शाखा के प्रवेश द्वार पर यह स्क्रीन दिखाएँ। कोड स्थिर है और नहीं बदलता।' },
   dateLabel: { ar: 'التاريخ', en: 'Date', bn: 'তারিখ', hi: 'तारीख' },
   thEmployee: { ar: 'الموظف', en: 'Employee', bn: 'কর্মী', hi: 'कर्मचारी' },
   thCheckIn: { ar: 'الحضور', en: 'In', bn: 'ইন', hi: 'इन' },
@@ -846,8 +1039,8 @@ const STR = {
   err_not_employee: { ar: 'هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', en: 'This email is not registered as an employee. Ask your manager to add you first.', bn: 'এই ইমেইলটি কর্মী হিসেবে নিবন্ধিত নয়। আগে ম্যানেজারকে যোগ করতে বলুন।', hi: 'यह ईमेल कर्मचारी के रूप में दर्ज नहीं है। पहले मैनेजर से जुड़वाएँ।' },
   err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
   err_not_linked: { ar: 'حسابك غير مرتبط بموظف نشط.', en: 'Your account is not linked to an active employee.', bn: 'আপনার অ্যাকাউন্ট একজন সক্রিয় কর্মীর সঙ্গে যুক্ত নয়।', hi: 'आपका खाता किसी सक्रिय कर्मचारी से जुड़ा नहीं है।' },
+  err_email_unconfirmed: { ar: 'البريد الإلكتروني غير مؤكد. أكّده من الرسالة المرسلة إليك ثم سجّل الدخول.', en: 'Your email is not confirmed yet. Confirm it from the email we sent you, then sign in.', bn: 'আপনার ইমেল এখনো নিশ্চিত হয়নি। আমাদের পাঠানো ইমেল থেকে নিশ্চিত করে তারপর সাইন ইন করুন।', hi: 'आपका ईमेल अभी पुष्टि नहीं हुआ है। हमारे भेजे ईमेल से पुष्टि करें, फिर साइन इन करें।' },
   err_qr_invalid: { ar: 'رمز QR غير صالح.', en: 'Invalid QR code.', bn: 'QR কোডটি বৈধ নয়।', hi: 'QR कोड अमान्य है।' },
-  err_qr_expired: { ar: 'رمز QR منتهي الصلاحية. امسح الرمز المعروض حالياً.', en: 'This QR code has expired. Scan the code on screen now.', bn: 'QR কোডের মেয়াদ শেষ। এখন স্ক্রিনের কোডটি স্ক্যান করুন।', hi: 'QR कोड की अवधि समाप्त हो चुकी है। स्क्रीन पर दिख रहा कोड स्कैन करें।' },
   err_accuracy: { ar: 'دقة الموقع ضعيفة ({n} م). فعّل GPS واقترب من مدخل الفرع ثم حاول مجدداً.', en: 'Location accuracy is too low ({n} m). Turn on GPS, stand near the entrance and try again.', bn: 'লোকেশনের নির্ভুলতা কম ({n} মি)। GPS চালু করে প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन की सटीकता कम है ({n} मी)। GPS चालू करें, प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
   err_range: { ar: 'أنت خارج نطاق الفرع (المسافة تقريباً {n} م).', en: 'You are outside the branch area (about {n} m away).', bn: 'আপনি শাখার সীমানার বাইরে (প্রায় {n} মি দূরে)।', hi: 'आप शाखा के दायरे से बाहर हैं (लगभग {n} मी दूर)।' },
   err_already: { ar: 'تم تسجيل الحضور والانصراف لهذا اليوم.', en: 'Check-in and check-out are already recorded for today.', bn: 'আজকের চেক ইন ও চেক আউট ইতিমধ্যে নিবন্ধিত।', hi: 'आज का चेक-इन और चेक-आउट पहले ही दर्ज हो चुका है।' },
@@ -886,7 +1079,7 @@ const STR = {
   thReason: { ar: 'السبب', en: 'Reason', bn: 'কারণ', hi: 'कारण' },
   payMonth: { ar: 'الشهر', en: 'Month', bn: 'মাস', hi: 'महीना' },
   payCalc: { ar: 'احسب التقرير', en: 'Calculate', bn: 'হিসাব করুন', hi: 'गणना करें' },
-  payNotes: { ar: 'الخصم اليومي = الراتب ÷ 30. الغياب: يوم دوام بلا حضور وبلا إجازة معتمدة. التأخير: كل دقيقة بعد فترة السماح تُخصم بسعر الدقيقة، ولا يتجاوز خصم اليوم الواحد قيمة يوم كامل. الإجازة المعتمدة لا تُخصم، ومن بدأ في منتصف الشهر يُحسب له الراتب بالتناسب. هذه حسابات تقريبية للمراجعة قبل الصرف.', en: 'Daily deduction = salary ÷ 30. Absence: a working day with no check-in and no approved leave. Lateness: each minute after the grace period is deducted at the per-minute rate, and the deduction for one day never exceeds a full day’s pay. Approved leave is not deducted. An employee who started mid-month is paid pro rata. These are estimates to review before payment.', bn: 'দৈনিক কর্তন = বেতন ÷ ৩০। অনুপস্থিতি: কর্মদিবসে চেক-ইন ও অনুমোদিত ছুটি না থাকলে। দেরি: গ্রেস সময়ের পরের প্রতিটি মিনিট মিনিট-হারে কাটা হয়; এক দিনের কর্তন পূর্ণ দিনের বেতনের বেশি হয় না। অনুমোদিত ছুটি কাটা হয় না। মাসের মাঝে যোগ দিলে আনুপাতিক বেতন দেওয়া হয়। এগুলো পরিশোধের আগে যাচাইয়ের আনুমানিক হিসাব।', hi: 'दैनिक कटौती = वेतन ÷ 30। अनुपस्थिति: कार्यदिवस पर न चेक-इन हुआ और न स्वीकृत छुट्टी है। देर: ग्रेस अवधि के बाद हर मिनट प्रति-मिनट दर से कटता है, और एक दिन की कटौती पूरे दिन के वेतन से अधिक नहीं होती। स्वीकृत छुट्टी नहीं काटी जाती। महीने के बीच जुड़ने वाले कर्मचारी को आनुपातिक वेतन मिलता है। ये भुगतान से पहले की समीक्षा के लिए अनुमानित हिसाब हैं।' },
+  payNotes: { ar: 'الخصم اليومي = الراتب ÷ 30. الغياب: يوم دوام بلا حضور وبلا إجازة معتمدة. التأخير: كل دقيقة بعد فترة السماح تُخصم بسعر الدقيقة، ولا يتجاوز خصم اليوم الواحد قيمة يوم كامل. الإجازة المعتمدة لا تُخصم، ومن بدأ في منتصف الشهر يُحسب له الراتب بالتناسب. ومن أُوقف حسابه يُحسب له حتى يوم إيقافه، ولا يظهر في الأشهر التالية. هذه حسابات تقريبية للمراجعة قبل الصرف.', en: 'Daily deduction = salary ÷ 30. Absence: a working day with no check-in and no approved leave. Lateness: each minute after the grace period is deducted at the per-minute rate, and the deduction for one day never exceeds a full day’s pay. Approved leave is not deducted. An employee who started mid-month is paid pro rata. A deactivated employee is counted up to the day of deactivation and no longer appears in later months. These are estimates to review before payment.', bn: 'দৈনিক কর্তন = বেতন ÷ ৩০। অনুপস্থিতি: কর্মদিবসে চেক-ইন ও অনুমোদিত ছুটি না থাকলে। দেরি: গ্রেস সময়ের পরের প্রতিটি মিনিট মিনিট-হারে কাটা হয়; এক দিনের কর্তন পূর্ণ দিনের বেতনের বেশি হয় না। অনুমোদিত ছুটি কাটা হয় না। মাসের মাঝে যোগ দিলে আনুপাতিক বেতন দেওয়া হয়। নিষ্ক্রিয় করা কর্মীর হিসাব নিষ্ক্রিয় করার দিন পর্যন্ত হয়, এবং পরের মাসগুলোতে তিনি আর দেখাবেন না। এগুলো পরিশোধের আগে যাচাইয়ের আনুমানিক হিসাব।', hi: 'दैनिक कटौती = वेतन ÷ 30। अनुपस्थिति: कार्यदिवस पर न चेक-इन हुआ और न स्वीकृत छुट्टी है। देर: ग्रेस अवधि के बाद हर मिनट प्रति-मिनट दर से कटता है, और एक दिन की कटौती पूरे दिन के वेतन से अधिक नहीं होती। स्वीकृत छुट्टी नहीं काटी जाती। महीने के बीच जुड़ने वाले कर्मचारी को आनुपातिक वेतन मिलता है। निष्क्रिय किए गए कर्मचारी का हिसाब निष्क्रिय करने के दिन तक होता है, और वे अगले महीनों में नहीं दिखते। ये भुगतान से पहले की समीक्षा के लिए अनुमानित हिसाब हैं।' },
   payInactive: { ar: 'غير نشط', en: 'Inactive', bn: 'নিষ্ক্রিয়', hi: 'निष्क्रिय' },
   paySaveSalaries: { ar: 'حفظ الرواتب', en: 'Save salaries', bn: 'বেতন সংরক্ষণ করুন', hi: 'वेतन सेव करें' },
   payCsv: { ar: 'تنزيل CSV', en: 'Download CSV', bn: 'CSV ডাউনলোড', hi: 'CSV डाउनलोड करें' },
@@ -897,6 +1090,9 @@ const STR = {
   payMailLine: { ar: '{name}: غياب {absent} يوم، تأخير {late} دقيقة، خصومات {ded} ر.س، مكافآت {bonus} ر.س، الصافي {net} ر.س', en: '{name}: {absent} day(s) absent, {late} min late, deductions {ded} SAR, bonuses {bonus} SAR, net {net} SAR', bn: '{name}: {absent} দিন অনুপস্থিত, {late} মিনিট দেরি, কর্তন {ded} রিয়াল, বোনাস {bonus} রিয়াল, নিট {net} রিয়াল', hi: '{name}: {absent} दिन अनुपस्थित, {late} मिनट देर, कटौती {ded} रियाल, बोनस {bonus} रियाल, शुद्ध {net} रियाल' },
   payMailTotal: { ar: 'إجمالي الخصومات: {ded} ر.س · إجمالي المكافآت: {bonus} ر.س · إجمالي الصافي: {net} ر.س', en: 'Total deductions: {ded} SAR · Total bonuses: {bonus} SAR · Total net: {net} SAR', bn: 'মোট কর্তন: {ded} রিয়াল · মোট বোনাস: {bonus} রিয়াল · মোট নিট: {net} রিয়াল', hi: 'कुल कटौती: {ded} रियाल · कुल बोनस: {bonus} रियाल · कुल शुद्ध: {net} रियाल' },
   thSalary: { ar: 'الراتب الشهري', en: 'Monthly salary', bn: 'মাসিক বেতন', hi: 'मासिक वेतन' },
+  effFrom: { ar: 'يسري من', en: 'Effective from', bn: 'কার্যকর তারিখ', hi: 'लागू होने की तारीख' },
+  effHint: { ar: 'التغيير يسري من هذا التاريخ فقط، والأيام قبله تبقى بقيمها السابقة.', en: 'The change applies from this date only; earlier days keep their previous values.', bn: 'এই পরিবর্তন শুধু এই তারিখ থেকে কার্যকর হবে; এর আগের দিনগুলো আগের মানেই থাকবে।', hi: 'यह बदलाव केवल इसी तारीख से लागू होगा; इससे पहले के दिन पिछले मान पर ही रहेंगे।' },
+  err_eff_future: { ar: 'لا يمكن أن يسري التغيير بعد اليوم.', en: 'A change cannot take effect after today.', bn: 'আজকের পরে কোনো পরিবর্তন কার্যকর হতে পারে না।', hi: 'कोई बदलाव आज के बाद लागू नहीं हो सकता।' },
   thWorkDays: { ar: 'أيام الدوام', en: 'Working days', bn: 'কর্মদিবস', hi: 'कार्यदिवस' },
   thPresent: { ar: 'حضور', en: 'Present', bn: 'উপস্থিত', hi: 'उपस्थित' },
   thAbsent: { ar: 'غياب', en: 'Absent', bn: 'অনুপস্থিত', hi: 'अनुपस्थित' },
@@ -936,7 +1132,7 @@ const STR = {
   err_last_admin: { ar: 'لا يمكن حذف حساب المدير الوحيد. أضف مديراً آخر أولاً.', en: 'You are the only active admin. Add another admin before deleting this account.', bn: 'আপনিই একমাত্র সক্রিয় প্রশাসক। এই অ্যাকাউন্ট মোছার আগে আরেকজন প্রশাসক যোগ করুন।', hi: 'आप अकेले सक्रिय एडमिन हैं। यह खाता हटाने से पहले दूसरा एडमिन जोड़ें।' },
   total: { ar: 'الإجمالي', en: 'Total', bn: 'মোট', hi: 'कुल' },
   tabAudit: { ar: 'سجل التغييرات', en: 'Change log', bn: 'পরিবর্তনের লগ', hi: 'बदलाव लॉग' },
-  auditHelp: { ar: 'كل تعديل على الحضور والموظفين والرواتب والمكافآت والإجازات والإعدادات، مع من قام به وسببه.', en: 'Every change to attendance, employees, salaries, bonuses, leave and settings, with who made it and why.', bn: 'উপস্থিতি, কর্মী, বেতন, বোনাস, ছুটি ও সেটিংসের প্রতিটি পরিবর্তন, কে করেছেন ও কেন।', hi: 'उपस्थिति, कर्मचारी, वेतन, बोनस, छुट्टी और सेटिंग्स में हर बदलाव, किसने किया और क्यों।' },
+  auditHelp: { ar: 'كل تعديل على الحضور والموظفين والرواتب والمكافآت والإجازات والمهام والتعاميم والإعدادات، مع من قام به وسببه.', en: 'Every change to attendance, employees, salaries, bonuses, leave, tasks, circulars and settings, with who made it and why.', bn: 'উপস্থিতি, কর্মী, বেতন, বোনাস, ছুটি, কাজ, বিজ্ঞপ্তি ও সেটিংসের প্রতিটি পরিবর্তন, কে করেছেন ও কেন।', hi: 'उपस्थिति, कर्मचारी, वेतन, बोनस, छुट्टी, कार्य, परिपत्र और सेटिंग्स में हर बदलाव, किसने किया और क्यों।' },
   auditWhen: { ar: 'الوقت', en: 'When', bn: 'সময়', hi: 'कब' },
   auditWho: { ar: 'بواسطة', en: 'By', bn: 'করেছেন', hi: 'किसने' },
   auditWhat: { ar: 'البيان', en: 'Item', bn: 'বিষয়', hi: 'विवरण' },
@@ -949,6 +1145,9 @@ const STR = {
   auditTbl_attendance: { ar: 'الحضور', en: 'Attendance', bn: 'উপস্থিতি', hi: 'उपस्थिति' },
   auditTbl_leave_requests: { ar: 'طلبات الإجازة', en: 'Leave requests', bn: 'ছুটির আবেদন', hi: 'छुट्टी के अनुरोध' },
   auditTbl_employee_pay: { ar: 'الرواتب', en: 'Salaries', bn: 'বেতন', hi: 'वेतन' },
+  auditTbl_employee_pay_history: { ar: 'سجل الرواتب', en: 'Salary history', bn: 'বেতনের ইতিহাস', hi: 'वेतन इतिहास' },
+  auditTbl_employee_schedule_history: { ar: 'سجل الدوام', en: 'Schedule history', bn: 'কাজের সময়সূচির ইতিহাস', hi: 'कार्य समय इतिहास' },
+  auditTbl_daily_tasks: { ar: 'المهام اليومية', en: 'Daily tasks', bn: 'দৈনিক কাজ', hi: 'दैनिक कार्य' },
   auditTbl_payroll_adjustments: { ar: 'المكافآت والخصومات', en: 'Bonuses and deductions', bn: 'বোনাস ও কর্তন', hi: 'बोनस और कटौती' },
   auditTbl_settings: { ar: 'إعدادات الفرع', en: 'Branch settings', bn: 'শাখার সেটিংস', hi: 'शाखा सेटिंग्स' },
   auditEmpty: { ar: 'لا توجد تغييرات مسجّلة بعد.', en: 'No changes recorded yet.', bn: 'এখনও কোনো পরিবর্তন নিবন্ধিত নেই।', hi: 'अभी कोई बदलाव दर्ज नहीं है।' },
@@ -975,15 +1174,109 @@ const STR = {
   err_future_time: { ar: 'لا يمكن تسجيل وقت في المستقبل.', en: 'A time in the future cannot be recorded.', bn: 'ভবিষ্যতের সময় নিবন্ধন করা যাবে না।', hi: 'भविष्य का समय दर्ज नहीं किया जा सकता।' },
   err_employee_missing: { ar: 'الموظف غير موجود.', en: 'Employee not found.', bn: 'কর্মী পাওয়া যায়নি।', hi: 'कर्मचारी नहीं मिला।' },
   backupTitle: { ar: 'نسخة احتياطية', en: 'Backup', bn: 'ব্যাকআপ', hi: 'बैकअप' },
-  backupHint: { ar: 'تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت وسجل التغييرات. الملف يحتوي على الرواتب، فاحفظه في مكان آمن. ولا يشمل مفاتيح التحقق من QR.', en: 'Downloads a JSON file with employees, salaries, attendance, leave, bonuses and the change log. It contains salaries, so store it securely. QR verification keys are not included.', bn: 'কর্মী, বেতন, উপস্থিতি, ছুটি, বোনাস ও পরিবর্তনের লগ সহ একটি JSON ফাইল ডাউনলোড হবে। এতে বেতনের তথ্য আছে, তাই নিরাপদ স্থানে রাখুন। QR যাচাইয়ের কী এতে নেই।', hi: 'कर्मचारी, वेतन, उपस्थिति, छुट्टी, बोनस और बदलाव लॉग वाली JSON फ़ाइल डाउनलोड होगी। इसमें वेतन की जानकारी है, इसलिए सुरक्षित रखें। QR सत्यापन की कुंजियाँ इसमें शामिल नहीं हैं।' },
+  backupHint: { ar: 'تنزيل ملف JSON يضم الموظفين والرواتب والحضور والإجازات والمكافآت والمهام اليومية والتعاميم وسجل التغييرات. الملف يحتوي على الرواتب، فاحفظه في مكان آمن. ولا يشمل مفاتيح التحقق من QR.', en: 'Downloads a JSON file with employees, salaries, attendance, leave, bonuses, daily tasks, circulars and the change log. It contains salaries, so store it securely. QR verification keys are not included.', bn: 'কর্মী, বেতন, উপস্থিতি, ছুটি, বোনাস, দৈনিক কাজ, বিজ্ঞপ্তি ও পরিবর্তনের লগ সহ একটি JSON ফাইল ডাউনলোড হবে। এতে বেতনের তথ্য আছে, তাই নিরাপদ স্থানে রাখুন। QR যাচাইয়ের কী এতে নেই।', hi: 'कर्मचारी, वेतन, उपस्थिति, छुट्टी, बोनस, दैनिक कार्य, परिपत्र और बदलाव लॉग वाली JSON फ़ाइल डाउनलोड होगी। इसमें वेतन की जानकारी है, इसलिए सुरक्षित रखें। QR सत्यापन की कुंजियाँ इसमें शामिल नहीं हैं।' },
   backupBtn: { ar: 'تنزيل نسخة احتياطية', en: 'Download backup', bn: 'ব্যাকআপ ডাউনলোড করুন', hi: 'बैकअप डाउनलोड करें' },
   backupWorking: { ar: 'جارٍ تجهيز النسخة الاحتياطية…', en: 'Preparing the backup…', bn: 'ব্যাকআপ প্রস্তুত হচ্ছে…', hi: 'बैकअप तैयार हो रहा है…' },
   backupDone: { ar: 'تم تنزيل النسخة الاحتياطية.', en: 'Backup downloaded.', bn: 'ব্যাকআপ ডাউনলোড হয়েছে।', hi: 'बैकअप डाउनलोड हो गया।' },
   managerEmailLabel: { ar: 'البريد الإلكتروني للمدير (لاستقبال الإجازات والتقارير)', en: 'Manager email (for leave requests and reports)', bn: 'ম্যানেজারের ইমেইল (ছুটি ও প্রতিবেদনের জন্য)', hi: 'मैनेजर का ईमेल (छुट्टी और रिपोर्ट के लिए)' },
+  tabTasks: { ar: 'المهام اليومية', en: 'Daily tasks', bn: 'দৈনিক কাজ', hi: 'दैनिक कार्य' },
+  tasksTitle: { ar: 'مهام اليوم', en: "Today's tasks", bn: 'আজকের কাজ', hi: 'आज के कार्य' },
+  tasksHint: { ar: 'اضغط «تم الإنجاز» عند إنهاء المهمة، ويمكنك إضافة ملاحظة. يمكنك تعديل الإنجاز في يوم المهمة فقط.', en: 'Tap "Mark done" when you finish a task; you can add a note. You can change it only on the task day.', bn: 'কাজ শেষ হলে "সম্পন্ন চিহ্নিত করুন" চাপুন; চাইলে নোট যোগ করুন। শুধু কাজের দিনেই পরিবর্তন করা যাবে।', hi: 'कार्य पूरा होने पर "पूरा चिह्नित करें" दबाएँ; चाहें तो नोट जोड़ें। केवल कार्य के दिन ही बदलाव कर सकते हैं।' },
+  taskEmpLabel: { ar: 'الموظفون (يمكن اختيار أكثر من موظف)', en: 'Staff (you can pick more than one)', bn: 'কর্মী (একাধিক বেছে নেওয়া যাবে)', hi: 'कर्मचारी (एक से अधिक चुन सकते हैं)' },
+  taskSelectAll: { ar: 'تحديد الكل', en: 'Select all', bn: 'সবাইকে বেছে নিন', hi: 'सभी चुनें' },
+  taskTitleLabel: { ar: 'عنوان المهمة', en: 'Task title', bn: 'কাজের শিরোনাম', hi: 'कार्य का शीर्षक' },
+  taskDetailsLabel: { ar: 'تفاصيل (اختياري)', en: 'Details (optional)', bn: 'বিবরণ (ঐচ্ছিক)', hi: 'विवरण (वैकल्पिक)' },
+  taskAdd: { ar: 'توزيع المهمة', en: 'Assign task', bn: 'কাজ বরাদ্দ করুন', hi: 'कार्य सौंपें' },
+  taskAdded: { ar: 'تمت إضافة {n} مهمة.', en: '{n} task(s) added.', bn: '{n}টি কাজ যোগ হয়েছে।', hi: '{n} कार्य जोड़े गए।' },
+  taskNeedEmp: { ar: 'اختر موظفاً واحداً على الأقل.', en: 'Select at least one staff member.', bn: 'অন্তত একজন কর্মী বেছে নিন।', hi: 'कम से कम एक कर्मचारी चुनें।' },
+  taskListTitle: { ar: 'مهام اليوم المختار', en: 'Tasks for the selected day', bn: 'নির্বাচিত দিনের কাজ', hi: 'चुने गए दिन के कार्य' },
+  taskSummary: { ar: 'أنجز {done} من {total}', en: 'Done: {done} of {total}', bn: 'সম্পন্ন {done} / {total}', hi: '{total} में से {done} पूरे' },
+  taskNone: { ar: 'لا توجد مهام لهذا اليوم.', en: 'No tasks for this day.', bn: 'এই দিনে কোনো কাজ নেই।', hi: 'इस दिन कोई कार्य नहीं है।' },
+  thTask: { ar: 'المهمة', en: 'Task', bn: 'কাজ', hi: 'कार्य' },
+  taskPending: { ar: 'لم تُنجز', en: 'Pending', bn: 'বাকি', hi: 'बाकी' },
+  taskDoneAt: { ar: 'أُنجزت {time}', en: 'Done at {time}', bn: 'সম্পন্ন {time}', hi: '{time} पर पूरा' },
+  taskMarkDone: { ar: 'تم الإنجاز', en: 'Mark done', bn: 'সম্পন্ন চিহ্নিত করুন', hi: 'पूरा चिह्नित करें' },
+  taskUndo: { ar: 'إلغاء الإنجاز', en: 'Undo', bn: 'বাতিল করুন', hi: 'वापस लें' },
+  taskDelete: { ar: 'حذف', en: 'Delete', bn: 'মুছুন', hi: 'हटाएं' },
+  taskUpdated: { ar: 'تم تحديث حالة المهمة.', en: 'Task status updated.', bn: 'কাজের অবস্থা হালনাগাদ হয়েছে।', hi: 'कार्य की स्थिति अपडेट हुई।' },
+  taskDeleted: { ar: 'تم حذف المهمة.', en: 'Task deleted.', bn: 'কাজ মুছে ফেলা হয়েছে।', hi: 'कार्य हटा दिया गया।' },
+  taskDoneLabel: { ar: 'وقت الإنجاز', en: 'Done at', bn: 'সম্পন্নের সময়', hi: 'पूरा होने का समय' },
+  permTasks: { ar: 'توزيع المهام اليومية ومتابعتها', en: 'Assign and follow daily tasks', bn: 'দৈনিক কাজ বরাদ্দ ও অনুসরণ', hi: 'दैनिक कार्य सौंपना और देखना' },
+  err_task_date: { ar: 'تاريخ المهمة يجب أن يكون اليوم أو خلال 60 يوماً قادمة.', en: 'The task date must be today or up to 60 days ahead.', bn: 'কাজের তারিখ আজ বা আগামী ৬০ দিনের মধ্যে হতে হবে।', hi: 'कार्य की तारीख आज या अगले 60 दिनों के भीतर होनी चाहिए।' },
+  err_task_title: { ar: 'عنوان المهمة مطلوب، ولا يتجاوز 200 حرف.', en: 'The task title is required and can be up to 200 characters.', bn: 'কাজের শিরোনাম আবশ্যক, সর্বোচ্চ ২০০ অক্ষর।', hi: 'कार्य का शीर्षक ज़रूरी है और 200 अक्षरों तक हो सकता है।' },
+  err_task_details: { ar: 'تفاصيل المهمة لا تتجاوز 1000 حرف.', en: 'Task details can be up to 1000 characters.', bn: 'কাজের বিবরণ সর্বোচ্চ ১০০০ অক্ষর।', hi: 'कार्य का विवरण 1000 अक्षरों तक हो सकता है।' },
+  err_task_delete: { ar: 'لا يمكن حذف هذه المهمة (منجزة أو غير موجودة).', en: 'This task cannot be deleted (it is done or no longer exists).', bn: 'এই কাজ মোছা যাবে না (সম্পন্ন অথবা আর নেই)।', hi: 'यह कार्य हटाया नहीं जा सकता (पूरा हो चुका है या मौजूद नहीं है)।' },
+  err_task_today_only: { ar: 'لا يمكن تعديل إلا مهام اليوم.', en: 'Only tasks for today can be changed.', bn: 'শুধু আজকের কাজ পরিবর্তন করা যাবে।', hi: 'केवल आज के कार्य बदले जा सकते हैं।' },
+  err_task_missing: { ar: 'المهمة غير موجودة.', en: 'Task not found.', bn: 'কাজ পাওয়া যায়নি।', hi: 'कार्य नहीं मिला।' },
+  // المهام: وقت التسليم والملاحظة والتكرار
+  taskDueLabel: { ar: 'وقت التسليم (اختياري)', en: 'Due time (optional)', bn: 'জমার সময় (ঐচ্ছিক)', hi: 'पूरा करने का समय (वैकल्पिक)' },
+  taskToLabel: { ar: 'تكرار حتى تاريخ (اختياري)', en: 'Repeat until (optional)', bn: 'যে তারিখ পর্যন্ত পুনরাবৃত্তি (ঐচ্ছিক)', hi: 'इस तारीख तक दोहराएँ (वैकल्पिक)' },
+  taskRangeHint: { ar: 'التوزيع يبدأ من التاريخ المختار في الأعلى. اختر تاريخ النهاية لتكرار المهمة على عدة أيام، حتى 60 يوماً من اليوم.', en: 'Assignment starts on the date chosen above. Pick an end date to repeat the task over several days, up to 60 days from today.', bn: 'বরাদ্দ উপরে বেছে নেওয়া তারিখ থেকে শুরু হয়। কয়েক দিন ধরে কাজটি পুনরাবৃত্তি করতে শেষ তারিখ বেছে নিন, আজ থেকে ৬০ দিন পর্যন্ত।', hi: 'कार्य ऊपर चुनी गई तारीख से शुरू होता है। इसे कई दिनों तक दोहराने के लिए अंतिम तारीख चुनें, आज से 60 दिनों तक।' },
+  taskWorkDaysOnly: { ar: 'في أيام دوام كل موظف فقط', en: "Only on each person's working days", bn: 'শুধু প্রত্যেকের কর্মদিবসে', hi: 'केवल हर कर्मचारी के कार्यदिवसों पर' },
+  taskDue: { ar: 'التسليم قبل {time}', en: 'Due by {time}', bn: '{time}-এর মধ্যে জমা', hi: '{time} तक पूरा करें' },
+  taskLate: { ar: 'متأخرة', en: 'Late', bn: 'দেরিতে', hi: 'देर से' },
+  taskNoteLabel: { ar: 'ملاحظة (اختياري)', en: 'Note (optional)', bn: 'নোট (ঐচ্ছিক)', hi: 'नोट (वैकल्पिक)' },
+  taskNoteOf: { ar: 'ملاحظة الموظف: {note}', en: 'Staff note: {note}', bn: 'কর্মীর নোট: {note}', hi: 'कर्मचारी का नोट: {note}' },
+  err_task_range: { ar: 'تاريخ النهاية لا يسبق تاريخ البداية، ولا يتجاوز 60 يوماً من اليوم.', en: 'The end date cannot be before the start date or more than 60 days from today.', bn: 'শেষ তারিখ শুরুর আগে বা আজ থেকে ৬০ দিনের বেশি হতে পারে না।', hi: 'अंतिम तारीख शुरुआत से पहले या आज से 60 दिनों के बाद नहीं हो सकती।' },
+  err_task_no_days: { ar: 'لا توجد أيام دوام للموظفين المختارين في هذه الفترة.', en: 'The selected staff have no working days in this period.', bn: 'এই সময়ে নির্বাচিত কর্মীদের কোনো কর্মদিবস নেই।', hi: 'इस अवधि में चुने गए कर्मचारियों का कोई कार्यदिवस नहीं है।' },
+  err_task_note: { ar: 'ملاحظة الإنجاز لا تتجاوز 500 حرف.', en: 'The note can be up to 500 characters.', bn: 'নোট সর্বোচ্চ ৫০০ অক্ষর।', hi: 'नोट 500 अक्षरों तक हो सकता है।' },
+  // التعاميم والتوجيهات
+  tabNotices: { ar: 'التعاميم', en: 'Circulars', bn: 'বিজ্ঞপ্তি', hi: 'परिपत्र' },
+  permNotices: { ar: 'إرسال التعاميم والتوجيهات', en: 'Send circulars and directives', bn: 'বিজ্ঞপ্তি ও নির্দেশনা পাঠানো', hi: 'परिपत्र और निर्देश भेजना' },
+  noticesTitle: { ar: 'التعاميم والتوجيهات', en: 'Circulars & directives', bn: 'বিজ্ঞপ্তি ও নির্দেশনা', hi: 'परिपत्र और निर्देश' },
+  noticeNew: { ar: 'تعميم أو توجيه جديد', en: 'New circular or directive', bn: 'নতুন বিজ্ঞপ্তি বা নির্দেশনা', hi: 'नया परिपत्र या निर्देश' },
+  kind_circular: { ar: 'تعميم', en: 'Circular', bn: 'বিজ্ঞপ্তি', hi: 'परिपत्र' },
+  kind_directive: { ar: 'توجيه', en: 'Directive', bn: 'নির্দেশনা', hi: 'निर्देश' },
+  noticeTitleLabel: { ar: 'العنوان', en: 'Title', bn: 'শিরোনাম', hi: 'शीर्षक' },
+  noticeBodyLabel: { ar: 'النص', en: 'Message', bn: 'বার্তা', hi: 'संदेश' },
+  noticeImportant: { ar: 'مهم (يظهر أولاً وبلون مميز)', en: 'Important (shown first and highlighted)', bn: 'গুরুত্বপূর্ণ (প্রথমে ও আলাদা রঙে দেখাবে)', hi: 'महत्वपूर्ण (सबसे ऊपर और अलग रंग में दिखेगा)' },
+  importantBadge: { ar: 'مهم', en: 'Important', bn: 'গুরুত্বপূর্ণ', hi: 'महत्वपूर्ण' },
+  noticeTo: { ar: 'إلى', en: 'To', bn: 'প্রাপক', hi: 'किसे' },
+  noticeToAll: { ar: 'جميع الموظفين', en: 'All staff', bn: 'সব কর্মী', hi: 'सभी कर्मचारी' },
+  noticeToSelected: { ar: 'موظفون محددون', en: 'Selected staff', bn: 'নির্বাচিত কর্মী', hi: 'चुने हुए कर्मचारी' },
+  noticeSend: { ar: 'إرسال', en: 'Send', bn: 'পাঠান', hi: 'भेजें' },
+  noticeSent: { ar: 'تم الإرسال إلى {n} من الموظفين.', en: 'Sent to {n} staff member(s).', bn: '{n} জন কর্মীর কাছে পাঠানো হয়েছে।', hi: '{n} कर्मचारियों को भेजा गया।' },
+  noticeHint: { ar: 'يظهر للموظف في شاشته حتى يضغط «اطّلعت»، وترى هنا من اطّلع ومن لم يطّلع.', en: 'Staff see it on their screen until they tap "I\'ve read it", and you can see here who has read it.', bn: 'কর্মীরা "পড়েছি" চাপা পর্যন্ত এটি তাদের স্ক্রিনে দেখবেন; কে পড়েছেন আর কে পড়েননি তা এখানে দেখা যাবে।', hi: 'कर्मचारी "पढ़ लिया" दबाने तक इसे अपनी स्क्रीन पर देखेंगे; किसने पढ़ा और किसने नहीं, यह आप यहाँ देख सकते हैं।' },
+  noticeListTitle: { ar: 'المرسلة', en: 'Sent', bn: 'পাঠানো', hi: 'भेजे गए' },
+  noticeShowArchived: { ar: 'عرض المؤرشفة', en: 'Show archived', bn: 'আর্কাইভ করা দেখান', hi: 'संग्रहीत दिखाएँ' },
+  noticeNone: { ar: 'لا توجد تعاميم بعد.', en: 'Nothing sent yet.', bn: 'এখনও কিছু পাঠানো হয়নি।', hi: 'अभी कुछ नहीं भेजा गया।' },
+  thNotice: { ar: 'التعميم', en: 'Circular', bn: 'বিজ্ঞপ্তি', hi: 'परिपत्र' },
+  thReadBy: { ar: 'الاطّلاع', en: 'Read', bn: 'পড়েছেন', hi: 'पढ़ा' },
+  noticeReadCount: { ar: '{read} من {total}', en: '{read} of {total}', bn: '{total} জনের মধ্যে {read}', hi: '{total} में से {read}' },
+  noticeDetails: { ar: 'التفاصيل', en: 'Details', bn: 'বিস্তারিত', hi: 'विवरण' },
+  noticeHide: { ar: 'إخفاء', en: 'Hide', bn: 'লুকান', hi: 'छिपाएँ' },
+  noticeReadList: { ar: 'اطّلع', en: 'Read', bn: 'পড়েছেন', hi: 'पढ़ा' },
+  noticeUnreadList: { ar: 'لم يطّلع بعد', en: 'Not read yet', bn: 'এখনও পড়েননি', hi: 'अभी नहीं पढ़ा' },
+  noticeArchive: { ar: 'أرشفة', en: 'Archive', bn: 'আর্কাইভ', hi: 'संग्रहित करें' },
+  noticeArchiveConfirm: { ar: 'أرشفة هذا التعميم؟ يختفي من شاشات الموظفين ويبقى هنا وفي سجل التغييرات.', en: 'Archive this? It disappears from staff screens but stays here and in the change log.', bn: 'আর্কাইভ করবেন? এটি কর্মীদের স্ক্রিন থেকে সরে যাবে, তবে এখানে ও পরিবর্তনের লগে থাকবে।', hi: 'संग्रहित करें? यह कर्मचारियों की स्क्रीन से हट जाएगा, पर यहाँ और बदलाव लॉग में रहेगा।' },
+  noticeArchived: { ar: 'تمت الأرشفة.', en: 'Archived.', bn: 'আর্কাইভ করা হয়েছে।', hi: 'संग्रहित किया गया।' },
+  archivedBadge: { ar: 'مؤرشف', en: 'Archived', bn: 'আর্কাইভ করা', hi: 'संग्रहीत' },
+  noticeArchivedAt: { ar: 'تاريخ الأرشفة', en: 'Archived at', bn: 'আর্কাইভের সময়', hi: 'संग्रहित करने का समय' },
+  noticeBy: { ar: 'من {name} · {date}', en: 'From {name} · {date}', bn: '{name} থেকে · {date}', hi: '{name} से · {date}' },
+  noticeAck: { ar: 'اطّلعت', en: "I've read it", bn: 'পড়েছি', hi: 'पढ़ लिया' },
+  noticeAckDone: { ar: 'اطّلعت {time}', en: 'Read {time}', bn: 'পড়েছেন {time}', hi: 'पढ़ा {time}' },
+  noticeAcked: { ar: 'تم تسجيل اطّلاعك.', en: 'Marked as read.', bn: 'পড়া হিসেবে চিহ্নিত হয়েছে।', hi: 'पढ़ा हुआ दर्ज हो गया।' },
+  noticePill: { ar: 'لديك {n} جديد في التعاميم والتوجيهات', en: 'You have {n} new circular(s) or directive(s)', bn: 'আপনার {n}টি নতুন বিজ্ঞপ্তি বা নির্দেশনা আছে', hi: 'आपके {n} नए परिपत्र या निर्देश हैं' },
+  noticeShowAll: { ar: 'عرض السابقة ({n})', en: 'Show earlier ({n})', bn: 'আগেরগুলো দেখুন ({n})', hi: 'पिछले देखें ({n})' },
+  auditTbl_notices: { ar: 'التعاميم والتوجيهات', en: 'Circulars & directives', bn: 'বিজ্ঞপ্তি ও নির্দেশনা', hi: 'परिपत्र और निर्देश' },
+  err_notice_title: { ar: 'عنوان التعميم مطلوب، ولا يتجاوز 200 حرف.', en: 'The title is required and can be up to 200 characters.', bn: 'শিরোনাম আবশ্যক, সর্বোচ্চ ২০০ অক্ষর।', hi: 'शीर्षक ज़रूरी है और 200 अक्षरों तक हो सकता है।' },
+  err_notice_body: { ar: 'نص التعميم لا يتجاوز 4000 حرف.', en: 'The message can be up to 4000 characters.', bn: 'বার্তা সর্বোচ্চ ৪০০০ অক্ষর।', hi: 'संदेश 4000 अक्षरों तक हो सकता है।' },
+  err_notice_no_recipients: { ar: 'لا يوجد موظفون لإرسال التعميم إليهم.', en: 'There are no staff to send this to.', bn: 'পাঠানোর মতো কোনো কর্মী নেই।', hi: 'भेजने के लिए कोई कर्मचारी नहीं है।' },
+  err_notice_missing: { ar: 'التعميم غير موجود.', en: 'Circular not found.', bn: 'বিজ্ঞপ্তি পাওয়া যায়নি।', hi: 'परिपत्र नहीं मिला।' },
+  err_notice_not_owner: { ar: 'يمكن للمشرف أرشفة ما أرسله فقط.', en: 'Supervisors can archive only what they sent.', bn: 'সুপারভাইজার শুধু নিজের পাঠানোগুলো আর্কাইভ করতে পারেন।', hi: 'पर्यवेक्षक केवल अपने भेजे हुए ही संग्रहित कर सकते हैं।' },
+  // إيقاف الموظف في الرواتب
+  deactivatedOn: { ar: 'تاريخ الإيقاف', en: 'Deactivated on', bn: 'নিষ্ক্রিয় করার তারিখ', hi: 'निष्क्रिय करने की तारीख' },
+  payInactiveSince: { ar: 'غير نشط منذ {date}', en: 'Inactive since {date}', bn: '{date} থেকে নিষ্ক্রিয়', hi: '{date} से निष्क्रिय' },
 };
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
 const ERROR_RULES = [
+  [/ليس لديك صلاحية/, 'err_no_perm'],
+  [/تعديل حضورك بنفسك/, 'err_self_att'],
+  [/البت في طلب إجازتك بنفسك/, 'err_self_leave'],
+  [/تغيير حالة الطلب فقط/, 'err_leave_status_only'],
+  [/آخر مدير نشط/, 'err_last_manager'],
+  [/employees_permissions_valid/, 'err_perm_invalid'],
   [/Invalid login credentials/i, 'err_creds'],
   [/rate limit/i, 'err_rate'],
   [/after (\d+) seconds/i, 'err_wait', 1],
@@ -995,8 +1288,8 @@ const ERROR_RULES = [
   [/duplicate key/i, 'err_dup_emp'],
   [/للمدير فقط/, 'err_admin_only'],
   [/غير مرتبط بموظف نشط/, 'err_not_linked'],
+  [/البريد الإلكتروني غير مؤكد/, 'err_email_unconfirmed'],
   [/رمز QR غير صالح/, 'err_qr_invalid'],
-  [/منتهي الصلاحية/, 'err_qr_expired'],
   [/دقة الموقع ضعيفة \((\d+)/, 'err_accuracy', 1],
   [/خارج نطاق الفرع \(المسافة تقريباً (\d+)/, 'err_range', 1],
   [/تم تسجيل الحضور والانصراف لهذا اليوم/, 'err_already'],
@@ -1009,6 +1302,20 @@ const ERROR_RULES = [
   [/لا يمكن أن تتجاوز 18 ساعة/, 'err_shift_too_long'],
   [/لا يمكن تسجيل وقت في المستقبل/, 'err_future_time'],
   [/الموظف غير موجود/, 'err_employee_missing'],
+  [/تاريخ المهمة يجب أن يكون/, 'err_task_date'],
+  [/عنوان المهمة مطلوب/, 'err_task_title'],
+  [/تفاصيل المهمة لا تتجاوز/, 'err_task_details'],
+  [/لا يمكن حذف هذه المهمة/, 'err_task_delete'],
+  [/لا يمكن تعديل إلا مهام اليوم/, 'err_task_today_only'],
+  [/المهمة غير موجودة/, 'err_task_missing'],
+  [/نطاق تواريخ المهمة غير صحيح/, 'err_task_range'],
+  [/لا توجد أيام دوام/, 'err_task_no_days'],
+  [/ملاحظة الإنجاز لا تتجاوز/, 'err_task_note'],
+  [/عنوان التعميم مطلوب/, 'err_notice_title'],
+  [/نص التعميم لا يتجاوز/, 'err_notice_body'],
+  [/لا يوجد موظفون لإرسال التعميم/, 'err_notice_no_recipients'],
+  [/التعميم غير موجود/, 'err_notice_missing'],
+  [/أرشفة ما أرسله فقط/, 'err_notice_not_owner'],
 ];
 
 const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -1021,8 +1328,7 @@ const hasKey = k => Object.prototype.hasOwnProperty.call(STR, k);
 
 let lang = 'ar';
 let me = null;               // بيانات الموظف الحالي
-let qrTimer = null;          // مؤقت تحديث رمز QR للمدير
-let lastSlot = null, qrBusy = false;
+let qrGen = 0, qrLoaded = false;   // رمز QR الثابت: رقم الطلب الجاري، وهل رُسم الرمز في هذه الجلسة
 let scanner = null, scanBusy = false;
 let employeesCache = [];
 let msgTimer;
@@ -1045,6 +1351,56 @@ const badge = s => {
   return `<span class="badge ${STATUS_CLASS[s] || 'gray'}">${t(STATUS_KEY[s] || s)}</span>`;
 };
 const currentTab = () => document.querySelector('.tabs button.active')?.dataset.tab || 'qr';
+
+// ===== الصلاحيات: المدير وحده يمنحها أو يسحبها =====
+const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr', tasks: 'permTasks', notices: 'permNotices' };
+const isMgr = () => !!me?.is_admin;
+// مطابقة لدالة has_permission في قاعدة البيانات: المدير يملك كل شيء، وتصحيح الحضور يتضمن عرضه
+const hasPerm = p => !!me && (me.is_admin || (me.permissions || []).includes(p)
+  || (p === 'attendance_view' && (me.permissions || []).includes('attendance_fix')));
+const isSupervisor = () => !!me && !me.is_admin && (me.permissions || []).length > 0;
+// من يرى كل تبويب؛ بقية التبويبات للمدير وحده
+const TAB_RIGHTS = {
+  qr: () => hasPerm('qr'),
+  today: () => hasPerm('attendance_view') || hasPerm('attendance_fix'),
+  employees: isMgr, leave: () => hasPerm('leave_decide'), tasks: () => hasPerm('tasks'), notices: () => hasPerm('notices'),
+  payroll: isMgr, audit: isMgr, settings: isMgr,
+};
+const TAB_ORDER = ['qr', 'today', 'employees', 'leave', 'tasks', 'notices', 'payroll', 'audit', 'settings'];
+const canUseTab = name => !!TAB_RIGHTS[name]?.();
+const firstTab = () => TAB_ORDER.find(canUseTab) || null;
+function applyTabRights() {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('hidden', !canUseTab(b.dataset.tab)));
+}
+// المشرف يفتح لوحته من شاشته الشخصية، ويعود إليها بزر "حسابي"
+function openSupervisorPanel() {
+  showView('adminView');
+  $('supBackWrap').classList.remove('hidden');
+  applyTabRights();
+  const first = firstTab();
+  if (first) openTab(first);
+}
+function backToStaffView() {
+  stopQr();
+  $('supBackWrap').classList.add('hidden');
+  showView('employeeView');
+  renderEmployee();
+}
+// نموذج الموظف: صلاحيات المشرف؛ المدير لا يحمل صلاحيات
+const permsFromForm = () => [...document.querySelectorAll('.perm-cb:checked')].map(c => c.value);
+function setPermsForm(arr = []) { document.querySelectorAll('.perm-cb').forEach(c => (c.checked = arr.includes(c.value))); }
+function updatePermUi() {
+  const mgr = $('empAdmin').checked;
+  if (mgr) setPermsForm([]);
+  document.querySelectorAll('.perm-cb').forEach(c => (c.disabled = mgr));
+}
+function bindPermUi() {
+  const view = () => document.querySelector('.perm-cb[value="attendance_view"]');
+  const fix = () => document.querySelector('.perm-cb[value="attendance_fix"]');
+  $('empAdmin').addEventListener('change', updatePermUi);
+  view().addEventListener('change', () => { if (!view().checked) fix().checked = false; }); // إلغاء العرض يلغي التصحيح
+  fix().addEventListener('change', () => { if (fix().checked) view().checked = true; });    // التصحيح يتطلب العرض
+}
 
 // ===== الرسائل =====
 function localizeError(msg) {
@@ -1097,8 +1453,8 @@ function refreshDynamic() {
   buildDays();
   setDays(selected);
   updateFormTitle();
-  if (me && !me.is_admin) renderEmployee();
-  if (me && me.is_admin) openTab(currentTab());
+  if (me && !$('adminView').classList.contains('hidden')) openTab(currentTab());
+  else if (me) renderEmployee();
 }
 
 function setLang(code) {
@@ -1130,8 +1486,14 @@ async function loadMe() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return showView('authView');
 
-  const { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
+  let { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
   if (error) { show(error.message, 'error'); return showView('authView'); }
+  if (!data) {
+    // أول دخول بعد أن يضيف المدير بريد الموظف: يربط الخادم الحساب بالسجل إذا كان البريد مؤكداً
+    const claim = await sb.rpc('claim_my_employee');
+    if (claim.error) { await sb.auth.signOut(); show(claim.error.message, 'error'); return showView('authView'); }
+    data = claim.data;
+  }
   if (!data) {
     await sb.auth.signOut();
     show('err_not_employee', 'error');
@@ -1140,11 +1502,13 @@ async function loadMe() {
 
   me = data;
   if (me.is_admin) {
+    $('supBackWrap').classList.add('hidden');
+    applyTabRights();
     showView('adminView');
     openTab('qr');
-    startQr();
   } else {
     showView('employeeView');
+    $('supCard').classList.toggle('hidden', !isSupervisor());
     renderEmployee();
   }
 }
@@ -1155,6 +1519,8 @@ function renderEmployee() {
   const days = [...me.work_days].sort((a, b) => a - b).map(d => t('day' + d)).join(LANGS[lang].sep);
   $('schedule').textContent = t('scheduleFmt', { start: hm(me.work_start), end: hm(me.work_end), grace: me.grace_minutes, days });
   loadToday();
+  loadMyNotices();
+  loadMyTasks();
   loadMyLeaves();
 }
 
@@ -1226,43 +1592,48 @@ async function onScanned(text) {
 }
 
 // ===== واجهة المدير: رمز QR =====
-function stopQr() {
-  if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
-}
-
-async function refreshQr() {
-  const nowSec = Math.floor(Date.now() / 1000);
-  $('qrCountdown').textContent = t('qrCountdown', { s: 30 - (nowSec % 30) });
-  const slot = Math.floor(nowSec / 30);
-  if (qrBusy || slot === lastSlot) return;
-  qrBusy = true;
+// الرمز ثابت: يُطلب من الخادم عند فتح التبويب. مكتبة QR تُحمَّل كوحدة مستقلة وقد لا تكون جاهزة
+// بعد، لذا تُعاد المحاولة لفترة قصيرة قبل إظهار الخطأ
+async function startQr(attempt = 0) {
+  if (qrLoaded) return;
+  const gen = ++qrGen;
   try {
     const { data, error } = await sb.rpc('admin_current_qr');
     if (error) throw error;
+    if (gen !== qrGen) return;   // غادر المدير الشاشة أثناء الطلب
     await QRCode.toCanvas($('qrCanvas'), data, { width: 300, margin: 2 });
-    lastSlot = slot;
+    qrLoaded = true;
   } catch (e) {
+    if (gen !== qrGen) return;
+    if (attempt < 20) {
+      setTimeout(() => { if (gen === qrGen) startQr(attempt + 1); }, 500);
+      return;
+    }
     show(e.message || 'err_unexpected', 'error');
-  } finally {
-    qrBusy = false;
   }
 }
 
-function startQr() {
-  stopQr();
-  lastSlot = null;
-  refreshQr();
-  qrTimer = setInterval(refreshQr, 1000);
+// يمسح الرمز من الشاشة عند الخروج من الحساب أو العودة إلى واجهة الموظف
+function stopQr() {
+  qrGen++;                       // يُبطل أي طلب جارٍ
+  qrLoaded = false;
+  const c = $('qrCanvas');
+  if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
 }
 
 // ===== واجهة المدير: التبويبات =====
 function openTab(name) {
+  if (!canUseTab(name)) return;
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== name));
+  // رمز QR ثابت: يُطلب عند فتح تبويبه، ويُمسح عند الخروج من الحساب أو العودة لواجهة الموظف
+  if (name === 'qr') startQr();
   if (name === 'today') loadTodayAdmin();
   if (name === 'employees') loadEmployees();
   if (name === 'settings') loadSettings();
   if (name === 'leave') loadLeaveAdmin();
+  if (name === 'tasks') loadTasksAdmin();
+  if (name === 'notices') loadNoticesAdmin();
   if (name === 'payroll') runPayroll();
   if (name === 'audit') loadAudit();
 }
@@ -1277,23 +1648,28 @@ async function loadTodayAdmin() {
   const d = picker.value && picker.value <= today ? picker.value : today;   // لا تواريخ مستقبلية
   picker.value = d;
   $('todayDate').textContent = fmtDate(d);
-  const [emps, att] = await Promise.all([
-    sb.from('employees').select('id, full_name, work_days, is_active, created_at').order('full_name'),
+  const [emps, att, sched] = await Promise.all([
+    sb.from('staff_public').select('id, full_name, is_active').order('full_name'),
     sb.from('attendance').select('*').eq('work_date', d),
+    sb.from('employee_schedule_history').select('employee_id, valid_from, work_days').lte('valid_from', d).order('valid_from'),
   ]);
-  if (emps.error || att.error) return show((emps.error || att.error).message, 'error');
+  if (emps.error || att.error || sched.error) return show((emps.error || att.error || sched.error).message, 'error');
+  const schedBy = sched.data.reduce((acc, x) => { (acc[x.employee_id] = acc[x.employee_id] || []).push(x); return acc; }, {});
 
   const byEmp = Object.fromEntries(att.data.map(a => [a.employee_id, a]));
   // النشطون، ومن له سجل في هذا اليوم حتى لو أوقف حسابه، ولا نعرض من بدأ العمل بعد هذا التاريخ
-  const list = emps.data.filter(e => (e.is_active || byEmp[e.id]) && (!e.created_at || toRiyadhDate(e.created_at) <= d));
+  // السجل الأول للدوام يبدأ يوم إنشاء الموظف، والاستعلام يعيد السجلات السارية في هذا اليوم أو قبله فقط
+  const list = emps.data.filter(e => (e.is_active || byEmp[e.id]) && (schedBy[e.id] || []).length > 0);
   todayState = { day: d, emps: list, byEmp };
   const iso = isoDow(d);
   $('todayBody').innerHTML = list.map(e => {
     const a = byEmp[e.id];
     const name = `<strong>${esc(e.full_name)}</strong>${e.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}`;
-    const edit = `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>`;
+    // التصحيح يحتاج صلاحية attendance_fix، ولا يصحح أحد حضوره بنفسه
+    const canEdit = hasPerm('attendance_fix') && (isMgr() || e.id !== me.id);
+    const edit = canEdit ? `<button type="button" class="btn btn-outline btn-sm js-edit-att" data-emp="${e.id}">${t('attEdit')}</button>` : '';
     if (!a) {
-      const st = e.work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
+      const st = scheduleAt(schedBy[e.id], d).work_days.includes(iso) ? `<span class="badge bad">${t('absent')}</span>` : badge('off_day');
       return `<tr><td>${name}</td><td colspan="4">${st}</td><td class="td-end">${edit}</td></tr>`;
     }
     const fixed = a.corrected_at ? `<br><span class="badge gray" title="${esc(a.correction_reason)}">${t('corrected')}</span>` : '';
@@ -1381,9 +1757,12 @@ function resetEmpForm() {
   $('empGrace').value = 5;
   $('empActive').checked = true;
   $('empAdmin').checked = false;
+  setPermsForm([]);
+  updatePermUi();
   setDays(DAY_IDS);
   formMode = 'add';
   formName = '';
+  $('empEffWrap').classList.add('hidden');
   updateFormTitle();
 }
 
@@ -1394,7 +1773,10 @@ async function loadEmployees() {
   $('empBody').innerHTML = data.map(e => `<tr>
       <td><strong>${esc(e.full_name)}</strong><br><span class="muted">${esc(e.email)}</span></td>
       <td>${hm(e.work_start)} - ${hm(e.work_end)}<br><span class="muted">${t('graceShort', { n: e.grace_minutes })}</span></td>
-      <td><div class="badges">${e.user_id
+      <td><div class="badges">${e.is_admin
+            ? `<span class="badge warn">${t('adminLabel')}</span>`
+            : (e.permissions || []).length ? `<span class="badge warn">${t('roleSupervisor')}</span>` : ''}
+          ${e.user_id
             ? `<span class="badge ok">${t('registered')}</span>`
             : `<span class="badge gray">${t('notRegistered')}</span>`}
           ${e.is_active ? '' : `<span class="badge bad">${t('suspended')}</span>`}</div></td>
@@ -1413,9 +1795,13 @@ function editEmployee(id) {
   $('empGrace').value = e.grace_minutes;
   $('empActive').checked = e.is_active;
   $('empAdmin').checked = e.is_admin;
+  setPermsForm(e.permissions || []);
+  updatePermUi();
   setDays(e.work_days);
   formMode = 'edit';
   formName = e.full_name;
+  $('empEffFrom').value = todayStr();
+  $('empEffWrap').classList.remove('hidden');
   updateFormTitle();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1424,21 +1810,42 @@ async function saveEmployee() {
   const row = {
     full_name: $('empName').value.trim(),
     email: $('empEmail').value.trim().toLowerCase(),
+    is_active: $('empActive').checked,
+    is_admin: $('empAdmin').checked,
+    permissions: $('empAdmin').checked ? [] : permsFromForm(),
+  };
+  const sched = {
     work_start: $('empStart').value,
     work_end: $('empEnd').value,
     grace_minutes: Number($('empGrace').value) || 0,
     work_days: getDays(),
-    is_active: $('empActive').checked,
-    is_admin: $('empAdmin').checked,
   };
   if (!row.full_name || !row.email) return show('emptyRequired', 'error');
-  if (!row.work_days.length) return show('needDay', 'error');
+  if (!sched.work_days.length) return show('needDay', 'error');
 
   const id = $('empId').value;
-  const res = id
-    ? await sb.from('employees').update(row).eq('id', id)
-    : await sb.from('employees').insert(row);
-  if (res.error) return show(res.error.message, 'error');
+  if (!id) {
+    // موظف جديد: يُكتب الدوام مع السجل، ويكتب المشغّل أول سطر دوام بتاريخ اليوم
+    const res = await sb.from('employees').insert({ ...row, ...sched });
+    if (res.error) return show(res.error.message, 'error');
+  } else {
+    const old = employeesCache.find(x => x.id === id);
+    const days = a => [...(a || [])].sort((x, y) => x - y).join(',');
+    const scheduleChanged = !old || hm(old.work_start) !== sched.work_start || hm(old.work_end) !== sched.work_end
+      || Number(old.grace_minutes) !== sched.grace_minutes || days(old.work_days) !== days(sched.work_days);
+    if (scheduleChanged) {
+      // تغيير الدوام يسري من التاريخ المختار، والأيام السابقة تبقى كما كانت
+      const validFrom = $('empEffFrom').value || todayStr();
+      if (validFrom > todayStr()) return show('err_eff_future', 'error');
+      const rpc = await sb.rpc('admin_set_schedule', {
+        p_employee_id: id, p_valid_from: validFrom, p_work_start: sched.work_start, p_work_end: sched.work_end,
+        p_grace_minutes: sched.grace_minutes, p_work_days: sched.work_days,
+      });
+      if (rpc.error) return show(rpc.error.message, 'error');
+    }
+    const res = await sb.from('employees').update(row).eq('id', id);
+    if (res.error) return show(res.error.message, 'error');
+  }
 
   show('savedEmp');
   resetEmpForm();
@@ -1521,44 +1928,66 @@ function daysBetween(from, to) {
 // records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
 // adjustments: بنود الشهر اليدوية للموظف [{ kind: 'bonus' | 'deduction', amount }]
 const sumOf = (items, kind) => items.reduce((s, a) => (a.kind === kind ? s + Number(a.amount) : s), 0);
-function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs, adjustments = []) {
-  const hours = shiftHours(emp.work_start, emp.work_end);
-  const daily = monthlySalary / PAY_DAYS;
-  const minuteRate = daily / (hours * 60);
+// القيمة السارية في يوم معين من سجل مرتب تصاعدياً حسب تاريخ السريان: آخر سطر بدأ في ذلك اليوم أو قبله،
+// وقبل أول سطر يُستخدم أول سطر (مطابق لدالتي schedule_on و salary_on في قاعدة البيانات)
+function scheduleAt(rows, day) {
+  let cur = null;
+  for (const r of rows) if (r.valid_from <= day) cur = r;
+  return cur || rows[0];
+}
+function salaryAt(rows, day) {
+  if (!rows.length) return null;
+  return Number(scheduleAt(rows, day).monthly_salary);
+}
+// يحسب تقرير شهر واحد لموظف واحد
+// records: حضور الشهر | leaves: الإجازات المعتمدة | monthStart/monthEnd: 'YYYY-MM-DD' | nowMs: الوقت الحالي
+// adjustments: بنود الشهر اليدوية للموظف [{ kind: 'bonus' | 'deduction', amount }]
+// history (اختياري): { pay: [{ valid_from, monthly_salary }], sched: [{ valid_from, work_start, work_end, work_days, grace_minutes }] }
+// كل يوم يُحسب بالراتب والدوام الساريين فيه، وإن لم يُمرَّر السجل تُستخدم القيم الحالية للموظف
+function computeEmployeeMonth(emp, records, leaves, monthlySalary, monthStart, monthEnd, nowMs, adjustments = [], history = null) {
+  const pay = history?.pay?.length ? history.pay : [{ valid_from: '0000-01-01', monthly_salary: monthlySalary }];
+  const sched = history?.sched?.length ? history.sched : [{ valid_from: '0000-01-01', work_start: emp.work_start, work_end: emp.work_end, work_days: emp.work_days, grace_minutes: emp.grace_minutes }];
   const byDate = new Map(records.map(x => [x.work_date, x]));
   const hireDay = emp.created_at ? toRiyadhDate(emp.created_at) : monthStart;
   const firstDay = hireDay > monthStart ? hireDay : monthStart;
-  const r = { scheduled: 0, present: 0, absent: 0, leave: 0, lateCount: 0, lateMinutes: 0, missingOut: 0, lateDed: 0 };
+  // الموظف الموقوف يُحسب حتى يوم إيقافه (deactivated_on) فقط
+  const lastDay = !emp.is_active && emp.deactivated_on && emp.deactivated_on < monthEnd ? emp.deactivated_on : monthEnd;
+  const daysInMonth = Number(monthEnd.slice(8));
+  const r = { scheduled: 0, present: 0, absent: 0, leave: 0, lateCount: 0, lateMinutes: 0, missingOut: 0, lateDed: 0, absenceDed: 0, base: 0 };
 
-  for (let d = firstDay; d <= monthEnd; d = addDays(d, 1)) {
-    if (!emp.work_days.includes(isoDayOf(d))) continue;
-    const start = riyadhAt(d, emp.work_start);
+  for (let d = firstDay; d <= lastDay; d = addDays(d, 1)) {
+    const salary = salaryAt(pay, d);
+    const daily = salary / PAY_DAYS;                       // الخصم اليومي بالراتب الساري في هذا اليوم
+    r.base += salary / daysInMonth;                        // المستحق: حصة كل يوم بالراتب الساري فيه
+    const s = scheduleAt(sched, d);
+    if (!s.work_days.includes(isoDayOf(d))) continue;
+    const hours = shiftHours(s.work_start, s.work_end);
+    const minuteRate = daily / (hours * 60);
+    const start = riyadhAt(d, s.work_start);
     const end = start + hours * 3600000;
     const rec = byDate.get(d);
-    if (!rec && end > nowMs) continue;                        // الوردية لم تنتهِ بعد
+    if (!rec && end > nowMs) continue;                     // الوردية لم تنتهِ بعد
     r.scheduled++;
     if (rec) {
       r.present++;
       if (!rec.check_out_at && end <= nowMs) r.missingOut++;
-      const lateMs = Date.parse(rec.check_in_at) - start - emp.grace_minutes * 60000;
+      const lateMs = Date.parse(rec.check_in_at) - start - s.grace_minutes * 60000;
       if (lateMs > 0) {
         const mins = Math.ceil(lateMs / 60000);
         r.lateCount++;
         r.lateMinutes += mins;
-        r.lateDed += Math.min(mins * minuteRate, daily);      // لا يتجاوز خصم اليوم يوماً كاملاً
+        r.lateDed += Math.min(mins * minuteRate, daily);   // لا يتجاوز خصم اليوم يوماً كاملاً
       }
     } else if (leaves.some(l => l.start_date <= d && d <= l.end_date)) {
-      r.leave++;                                              // الإجازة المعتمدة لا تُخصم
-    } else if (emp.is_active) {
+      r.leave++;                                           // الإجازة المعتمدة لا تُخصم
+    } else {
       r.absent++;
+      r.absenceDed += daily;
     }
   }
 
-  // المستحق: الراتب كاملاً، أو بالتناسب إذا بدأ الموظف في منتصف الشهر
-  const daysInMonth = Number(monthEnd.slice(8));
-  const employedDays = firstDay > monthEnd ? 0 : daysInMonth - Number(firstDay.slice(8)) + 1;
-  r.base = r2(firstDay === monthStart ? monthlySalary : monthlySalary * employedDays / daysInMonth);
-  r.absenceDed = r2(r.absent * daily);
+  r.base = r2(r.base);
+  r.absenceDed = r2(r.absenceDed);
   r.lateDed = r2(r.lateDed);
   r.bonus = r2(sumOf(adjustments, 'bonus'));               // المكافآت تُضاف إلى الصافي
   r.extraDed = r2(sumOf(adjustments, 'deduction'));        // الخصومات اليدوية الإضافية
@@ -1629,17 +2058,23 @@ async function submitLeave() {
 
 // ----- الإجازات: المدير -----
 async function loadLeaveAdmin() {
-  const { data, error } = await sb.from('leave_requests')
-    .select('id, start_date, end_date, reason, status, employees(full_name)')
-    .order('created_at', { ascending: false }).limit(200);
-  if (error) return show(error.message, 'error');
-  $('leaveBody').innerHTML = data.map(l => {
-    const actions = l.status === 'pending'
+  // الأسماء من staff_public لأن جدول الموظفين لا يعرض للمشرف إلا صفه
+  const [leaves, staff] = await Promise.all([
+    sb.from('leave_requests').select('id, employee_id, start_date, end_date, reason, status')
+      .order('created_at', { ascending: false }).limit(200),
+    sb.from('staff_public').select('id, full_name'),
+  ]);
+  if (leaves.error || staff.error) return show((leaves.error || staff.error).message, 'error');
+  const names = Object.fromEntries(staff.data.map(s => [s.id, s.full_name]));
+  $('leaveBody').innerHTML = leaves.data.map(l => {
+    // لا يبت أحد في طلب إجازته بنفسه؛ المدير يبت في طلبه كما يسمح الخادم
+    const mayDecide = hasPerm('leave_decide') && (isMgr() || l.employee_id !== me.id);
+    const actions = l.status === 'pending' && mayDecide
       ? `<button type="button" class="btn btn-primary btn-sm" onclick="setLeaveStatus('${l.id}', 'approved')">${t('leaveApprove')}</button>
          <button type="button" class="btn btn-outline btn-sm" onclick="setLeaveStatus('${l.id}', 'rejected')">${t('leaveReject')}</button>`
       : '';
     return `<tr>
-      <td><strong>${esc(l.employees?.full_name || '—')}</strong></td>
+      <td><strong>${esc(names[l.employee_id] || '—')}</strong></td>
       <td>${fmtShort(l.start_date)} – ${fmtShort(l.end_date)}</td>
       <td>${fmtInt(daysBetween(l.start_date, l.end_date))}</td>
       <td>${esc(l.reason)}</td>
@@ -1657,32 +2092,357 @@ async function setLeaveStatus(id, status) {
   loadLeaveAdmin();
 }
 
+// ----- المهام اليومية: الموظف -----
+// تظهر مهام اليوم فقط، والإنجاز يُسجَّل في الخادم ولا يُقبل إلا في يوم المهمة
+// المهمة متأخرة إذا أُنجزت بعد وقت التسليم، أو لم تُنجز وقد مضى وقت التسليم
+function taskIsLate(k, day) {
+  if (!k.due_time) return false;
+  const due = riyadhAt(day, k.due_time);
+  return k.done_at ? Date.parse(k.done_at) > due : Date.now() > due;
+}
+function taskDueBadge(k, day) {
+  if (!k.due_time) return '';
+  const late = taskIsLate(k, day);
+  return `<span class="badge ${late ? 'bad' : 'gray'}">${t('taskDue', { time: hm(k.due_time) })}${late ? ' · ' + t('taskLate') : ''}</span>`;
+}
+
+async function loadMyTasks() {
+  const day = todayStr();
+  const { data, error } = await sb.from('daily_tasks').select('id, title, details, due_time, done_at, done_note')
+    .eq('employee_id', me.id).eq('work_date', day).order('due_time', { nullsFirst: false }).order('created_at');
+  if (error) return show(error.message, 'error');
+  $('myTasksCard').classList.toggle('hidden', !data.length);
+  $('myTasksList').innerHTML = data.map(k => {
+    const action = k.done_at
+      ? `<div class="task-done">
+           <span class="badge ok">${t('taskDoneAt', { time: fmtTime(k.done_at) })}</span>
+           <button type="button" class="btn btn-link btn-sm" data-act="undo" data-id="${k.id}">${t('taskUndo')}</button>
+           ${k.done_note ? `<p class="muted" dir="auto">${esc(k.done_note)}</p>` : ''}
+         </div>`
+      : `<div class="task-actions">
+           <input type="text" class="task-note" maxlength="500" dir="auto" placeholder="${esc(t('taskNoteLabel'))}" aria-label="${esc(t('taskNoteLabel'))}">
+           <button type="button" class="btn btn-primary btn-sm" data-act="done" data-id="${k.id}">${t('taskMarkDone')}</button>
+         </div>`;
+    return `<div class="task-item${k.done_at ? ' is-done' : ''}">
+        <div class="task-head"><strong dir="auto">${esc(k.title)}</strong>${taskDueBadge(k, day)}</div>
+        ${k.details ? `<p class="muted" dir="auto">${esc(k.details)}</p>` : ''}
+        ${action}
+      </div>`;
+  }).join('');
+}
+
+async function toggleMyTask(id, done, note, btn) {
+  if (btn) btn.disabled = true;
+  const { error } = await sb.rpc('task_set_done', { p_task_id: id, p_done: done, p_note: done ? (note || null) : null });
+  if (error) show(error.message, 'error');
+  else show('taskUpdated');
+  loadMyTasks();   // إعادة الرسم تعرض ما هو محفوظ فعلاً في الخادم
+}
+
+// ----- المهام اليومية: المدير والمشرف -----
+// الأسماء من staff_public، والموزَّعون إليهم من النشطين فقط. يمكن مراجعة الأيام السابقة،
+// أما التوزيع فيقبله الخادم لليوم وما بعده حتى 60 يوماً
+async function loadTasksAdmin() {
+  const picker = $('taskDay');
+  picker.max = addDays(todayStr(), 60);
+  const d = picker.value || todayStr();
+  picker.value = d;
+  $('taskDayLabel').textContent = fmtDate(d);
+  syncTaskRange();
+  // نحفظ اختيار الموظفين عند إعادة الرسم (مثلاً بعد تغيير حالة مهمة)
+  const kept = new Set([...document.querySelectorAll('.task-emp-cb:checked')].map(c => c.value));
+  const [staff, tasks] = await Promise.all([
+    sb.from('staff_public').select('id, full_name, is_active').order('full_name'),
+    sb.from('daily_tasks').select('id, employee_id, title, details, due_time, done_at, done_note').eq('work_date', d).order('created_at'),
+  ]);
+  if (staff.error || tasks.error) return show((staff.error || tasks.error).message, 'error');
+  const active = staff.data.filter(s => s.is_active);
+  $('taskEmpList').innerHTML = active.map(s => `<label class="check">
+      <input type="checkbox" class="task-emp-cb" value="${s.id}" ${kept.has(s.id) ? 'checked' : ''}>
+      <span>${esc(s.full_name)}</span>
+    </label>`).join('') || `<span class="muted">${t('noActive')}</span>`;
+  $('taskAll').checked = active.length > 0 && active.every(s => kept.has(s.id));
+
+  const names = Object.fromEntries(staff.data.map(s => [s.id, s.full_name]));
+  const doneCount = tasks.data.filter(k => k.done_at).length;
+  $('taskSummary').textContent = tasks.data.length ? t('taskSummary', { done: doneCount, total: tasks.data.length }) : '';
+  $('taskBody').innerHTML = tasks.data.map(k => {
+    const done = !!k.done_at;
+    const status = (done
+      ? `<span class="badge ok">${t('taskDoneAt', { time: fmtTime(k.done_at) })}</span>`
+      : `<span class="badge warn">${t('taskPending')}</span>`)
+      + (taskIsLate(k, d) ? `<span class="badge bad">${t('taskLate')}</span>` : '');
+    const note = k.done_note ? `<div class="muted" dir="auto">${esc(t('taskNoteOf', { note: k.done_note }))}</div>` : '';
+    const due = k.due_time ? `<br><span class="muted">${t('taskDue', { time: hm(k.due_time) })}</span>` : '';
+    const toggle = `<button type="button" class="btn btn-outline btn-sm" data-act="done" data-id="${k.id}" data-next="${done ? 0 : 1}">${t(done ? 'taskUndo' : 'taskMarkDone')}</button>`;
+    // المهمة المنجزة لا تُحذف، فيبقى أثرها في السجل
+    const del = done ? '' : `<button type="button" class="btn btn-outline btn-sm" data-act="del" data-id="${k.id}">${t('taskDelete')}</button>`;
+    return `<tr>
+      <td><strong>${esc(names[k.employee_id] || '—')}</strong></td>
+      <td>${esc(k.title)}${k.details ? `<br><span class="muted">${esc(k.details)}</span>` : ''}${due}</td>
+      <td><div class="badges">${status}</div>${note}</td>
+      <td class="td-end"><div class="badges">${toggle}${del}</div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="4" class="empty">${t('taskNone')}</td></tr>`;
+}
+
+// تاريخ "حتى" يبدأ من تاريخ التوزيع، وخيار أيام الدوام يظهر فقط عند التكرار على أكثر من يوم
+function syncTaskRange() {
+  const from = $('taskDay').value || todayStr();
+  const to = $('taskTo');
+  to.min = from > todayStr() ? from : todayStr();
+  to.max = addDays(todayStr(), 60);
+  if (to.value && to.value < from) to.value = '';
+  $('taskWorkOnlyWrap').classList.toggle('hidden', !to.value || to.value === from);
+}
+
+async function addTasks() {
+  const from = $('taskDay').value || todayStr();
+  const to = $('taskTo').value || from;
+  const title = $('taskTitle').value.trim();
+  const details = $('taskDetails').value.trim();
+  const ids = [...document.querySelectorAll('.task-emp-cb:checked')].map(c => c.value);
+  if (!ids.length) return show('taskNeedEmp', 'error');
+  if (!title) return show('err_task_title', 'error');
+  if (from < todayStr() || from > addDays(todayStr(), 60)) return show('err_task_date', 'error');
+  if (to < from || to > addDays(todayStr(), 60)) return show('err_task_range', 'error');
+  const btn = $('taskAddBtn');
+  btn.disabled = true;
+  // طلب واحد للخادم: إما أن تُضاف المهام كلها أو لا يُضاف شيء
+  const { data, error } = await sb.rpc('admin_add_tasks', {
+    p_employee_ids: ids, p_from: from, p_to: to, p_title: title, p_details: details || null,
+    p_due_time: $('taskDue').value || null,
+    p_work_days_only: to !== from && $('taskWorkOnly').checked,
+  });
+  btn.disabled = false;
+  if (error) return show(error.message, 'error');
+  ['taskTitle', 'taskDetails', 'taskDue', 'taskTo'].forEach(id => ($(id).value = ''));
+  document.querySelectorAll('.task-emp-cb:checked').forEach(c => (c.checked = false));
+  show(t('taskAdded', { n: fmtInt(data) }));
+  loadTasksAdmin();
+}
+
+async function setTaskDone(id, done) {
+  const { error } = await sb.rpc('admin_set_task_done', { p_task_id: id, p_done: done });
+  if (error) return show(error.message, 'error');
+  show('taskUpdated');
+  loadTasksAdmin();
+}
+
+async function deleteTask(id) {
+  const { error } = await sb.rpc('admin_delete_task', { p_task_id: id });
+  if (error) return show(error.message, 'error');
+  show('taskDeleted');
+  loadTasksAdmin();
+}
+
+function bindTasksUi() {
+  $('myTasksList').onclick = e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const note = b.closest('.task-item')?.querySelector('.task-note')?.value.trim() || '';
+    toggleMyTask(b.dataset.id, b.dataset.act === 'done', note, b);
+  };
+  $('taskAll').onchange = e => document.querySelectorAll('.task-emp-cb').forEach(c => (c.checked = e.target.checked));
+  $('taskDay').onchange = loadTasksAdmin;
+  $('taskTo').onchange = syncTaskRange;
+  $('taskAddBtn').onclick = addTasks;
+  $('taskBody').onclick = e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'done') setTaskDone(b.dataset.id, b.dataset.next === '1');
+    else deleteTask(b.dataset.id);
+  };
+}
+
+// ----- التعاميم والتوجيهات -----
+// الكتابة كلها عبر دوال في الخادم تتحقق من الصلاحية، والموظف يقرأ ما وصله فقط عبر my_notices
+const NOTICE_KIND = { circular: 'kind_circular', directive: 'kind_directive' };
+const NOTICE_READ_SHOWN = 3;          // عدد التعاميم المقروءة الظاهرة قبل زر "عرض السابقة"
+let myNoticesAll = false;
+let noticeAdminList = [];
+const noticeOpen = new Set();         // التعاميم المفتوحة تفاصيلها في جدول المرسلة
+
+function noticeBadges(n) {
+  return `<span class="badge ${n.kind === 'directive' ? 'warn' : 'gray'}">${t(NOTICE_KIND[n.kind] || n.kind)}</span>`
+    + (n.important ? `<span class="badge bad">${t('importantBadge')}</span>` : '')
+    + (n.archived_at ? `<span class="badge gray">${t('archivedBadge')}</span>` : '');
+}
+
+// ----- الموظف: يرى ما وصله، والجديد أولاً -----
+async function loadMyNotices() {
+  const { data, error } = await sb.rpc('my_notices');
+  if (error) return show(error.message, 'error');
+  const list = data || [];
+  const unread = list.filter(n => !n.read_at);
+  const read = list.filter(n => n.read_at);
+  const shownRead = myNoticesAll ? read : read.slice(0, NOTICE_READ_SHOWN);
+  $('myNoticesCard').classList.toggle('hidden', !list.length);
+  $('noticeUnreadBadge').textContent = fmtInt(unread.length);
+  $('noticeUnreadBadge').classList.toggle('hidden', !unread.length);
+  $('noticePill').textContent = t('noticePill', { n: fmtInt(unread.length) });
+  $('noticePill').classList.toggle('hidden', !unread.length);
+  $('myNoticesList').innerHTML = [...unread, ...shownRead].map(n => {
+    const ack = n.read_at
+      ? `<span class="muted">✓ ${esc(t('noticeAckDone', { time: fmtStamp(n.read_at) }))}</span>`
+      : `<button type="button" class="btn btn-primary btn-sm" data-id="${n.id}">${t('noticeAck')}</button>`;
+    return `<article class="notice${n.read_at ? ' is-read' : ''}${n.important ? ' is-important' : ''}">
+        <div class="badges">${noticeBadges(n)}</div>
+        <h4 class="notice-title" dir="auto">${esc(n.title)}</h4>
+        ${n.body ? `<p class="notice-body" dir="auto">${esc(n.body)}</p>` : ''}
+        <div class="notice-foot">
+          <span class="muted">${esc(t('noticeBy', { name: n.sender_name || '—', date: fmtStamp(n.created_at) }))}</span>
+          ${ack}
+        </div>
+      </article>`;
+  }).join('');
+  const more = read.length - shownRead.length;
+  $('noticeMoreBtn').textContent = t('noticeShowAll', { n: fmtInt(more) });
+  $('noticeMoreBtn').classList.toggle('hidden', more <= 0);
+}
+
+async function ackNotice(id, btn) {
+  btn.disabled = true;
+  const { error } = await sb.rpc('notice_mark_read', { p_notice_id: id });
+  if (error) { btn.disabled = false; return show(error.message, 'error'); }
+  show('noticeAcked');
+  loadMyNotices();
+}
+
+// ----- المدير والمشرف: الإرسال والمتابعة -----
+const noticeAudience = () => document.querySelector('input[name="noticeTo"]:checked')?.value || 'all';
+
+async function loadNoticesAdmin() {
+  const kept = new Set([...document.querySelectorAll('.notice-emp-cb:checked')].map(c => c.value));
+  const [staff, list] = await Promise.all([
+    sb.from('staff_public').select('id, full_name, is_active').order('full_name'),
+    sb.rpc('admin_list_notices', { p_include_archived: $('noticeShowArchived').checked }),
+  ]);
+  if (staff.error || list.error) return show((staff.error || list.error).message, 'error');
+  // المستلمون المحتملون: النشطون عدا المرسل (الخادم يستبعد المديرين أيضاً)
+  const active = staff.data.filter(s => s.is_active && s.id !== me.id);
+  $('noticeEmpList').innerHTML = active.map(s => `<label class="check">
+      <input type="checkbox" class="notice-emp-cb" value="${s.id}" ${kept.has(s.id) ? 'checked' : ''}>
+      <span>${esc(s.full_name)}</span>
+    </label>`).join('') || `<span class="muted">${t('noActive')}</span>`;
+  $('noticeEmpList').classList.toggle('hidden', noticeAudience() !== 'selected');
+  noticeAdminList = list.data || [];
+  renderNoticesAdmin();
+}
+
+function renderNoticesAdmin() {
+  $('noticeListBody').innerHTML = noticeAdminList.map(n => {
+    const people = n.recipients || [];
+    const readers = people.filter(p => p.read_at);
+    const waiting = people.filter(p => !p.read_at);
+    const open = noticeOpen.has(n.id);
+    // المدير يؤرشف أي تعميم، والمشرف ما أرسله فقط (والخادم يتحقق من ذلك)
+    const canArchive = !n.archived_at && (isMgr() || n.created_by === me.id);
+    const row = `<tr>
+      <td><div class="badges">${noticeBadges(n)}</div>
+        <strong dir="auto">${esc(n.title)}</strong><br>
+        <span class="muted">${esc(t('noticeBy', { name: n.sender_name || '—', date: fmtStamp(n.created_at) }))}</span></td>
+      <td>${t(n.audience === 'all' ? 'noticeToAll' : 'noticeToSelected')}</td>
+      <td class="money"><span class="badge ${people.length && !waiting.length ? 'ok' : 'warn'}">${t('noticeReadCount', { read: fmtInt(readers.length), total: fmtInt(people.length) })}</span></td>
+      <td class="td-end"><div class="badges">
+        <button type="button" class="btn btn-outline btn-sm" data-act="toggle" data-id="${n.id}">${t(open ? 'noticeHide' : 'noticeDetails')}</button>
+        ${canArchive ? `<button type="button" class="btn btn-danger btn-sm" data-act="archive" data-id="${n.id}">${t('noticeArchive')}</button>` : ''}
+      </div></td>
+    </tr>`;
+    if (!open) return row;
+    const names = arr => arr.map(p => `<span class="badge ${p.read_at ? 'ok' : 'gray'}">${esc(p.name || '—')}${p.read_at ? ' · ' + esc(fmtStamp(p.read_at)) : ''}</span>`).join('');
+    return row + `<tr class="notice-detail"><td colspan="4">
+        ${n.body ? `<p class="notice-body" dir="auto" style="margin-bottom:12px">${esc(n.body)}</p>` : ''}
+        <span class="label" style="margin:0">${t('noticeReadList')} (${fmtInt(readers.length)})</span>
+        <div class="name-list">${names(readers) || '—'}</div>
+        <span class="label" style="margin:0">${t('noticeUnreadList')} (${fmtInt(waiting.length)})</span>
+        <div class="name-list">${names(waiting) || '—'}</div>
+      </td></tr>`;
+  }).join('') || `<tr><td colspan="4" class="empty">${t('noticeNone')}</td></tr>`;
+}
+
+async function sendNotice() {
+  const title = $('noticeTitle').value.trim();
+  const body = $('noticeText').value.trim();
+  if (!title || title.length > 200) return show('err_notice_title', 'error');
+  if (body.length > 4000) return show('err_notice_body', 'error');
+  const selected = noticeAudience() === 'selected';
+  const ids = selected ? [...document.querySelectorAll('.notice-emp-cb:checked')].map(c => c.value) : null;
+  if (selected && !ids.length) return show('taskNeedEmp', 'error');
+  const btn = $('noticeSendBtn');
+  btn.disabled = true;
+  const { data, error } = await sb.rpc('admin_send_notice', {
+    p_kind: $('noticeKind').value === 'directive' ? 'directive' : 'circular',
+    p_title: title, p_body: body, p_important: $('noticeImportant').checked, p_employee_ids: ids,
+  });
+  btn.disabled = false;
+  if (error) return show(error.message, 'error');
+  $('noticeTitle').value = '';
+  $('noticeText').value = '';
+  $('noticeImportant').checked = false;
+  document.querySelectorAll('.notice-emp-cb:checked').forEach(c => (c.checked = false));
+  show(t('noticeSent', { n: fmtInt(data) }));
+  loadNoticesAdmin();
+}
+
+async function archiveNotice(id) {
+  if (!confirm(t('noticeArchiveConfirm'))) return;
+  const { error } = await sb.rpc('admin_archive_notice', { p_notice_id: id });
+  if (error) return show(error.message, 'error');
+  show('noticeArchived');
+  loadNoticesAdmin();
+}
+
+function bindNoticesUi() {
+  $('myNoticesList').onclick = e => { const b = e.target.closest('button[data-id]'); if (b) ackNotice(b.dataset.id, b); };
+  $('noticeMoreBtn').onclick = () => { myNoticesAll = true; loadMyNotices(); };
+  $('noticePill').onclick = () => $('myNoticesCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('input[name="noticeTo"]').forEach(r => (r.onchange = () =>
+    $('noticeEmpList').classList.toggle('hidden', noticeAudience() !== 'selected')));
+  $('noticeSendBtn').onclick = sendNotice;
+  $('noticeShowArchived').onchange = loadNoticesAdmin;
+  $('refreshNotices').onclick = loadNoticesAdmin;
+  $('noticeListBody').onclick = e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'archive') return archiveNotice(b.dataset.id);
+    if (noticeOpen.has(b.dataset.id)) noticeOpen.delete(b.dataset.id); else noticeOpen.add(b.dataset.id);
+    renderNoticesAdmin();
+  };
+}
+
 // ----- الرواتب والتقارير: المدير -----
 async function runPayroll() {
   const month = $('payMonth').value || todayStr().slice(0, 7);
   const [y, m] = month.split('-').map(Number);
   const monthStart = `${month}-01`;
   const monthEnd = `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
-  const [emps, att, leaves, pay, adj] = await Promise.all([
-    sb.from('employees').select('id, full_name, is_active, work_start, work_end, work_days, grace_minutes, created_at').order('full_name'),
+  const [emps, att, leaves, pay, sched, adj] = await Promise.all([
+    sb.from('employees').select('id, full_name, is_active, deactivated_on, work_start, work_end, work_days, grace_minutes, created_at').order('full_name'),
     sb.from('attendance').select('employee_id, work_date, check_in_at, check_out_at').gte('work_date', monthStart).lte('work_date', monthEnd),
     sb.from('leave_requests').select('employee_id, start_date, end_date').eq('status', 'approved').lte('start_date', monthEnd).gte('end_date', monthStart),
-    sb.from('employee_pay').select('employee_id, monthly_salary'),
+    sb.from('employee_pay_history').select('employee_id, valid_from, monthly_salary').lte('valid_from', monthEnd).order('valid_from'),
+    sb.from('employee_schedule_history').select('employee_id, valid_from, work_start, work_end, work_days, grace_minutes').lte('valid_from', monthEnd).order('valid_from'),
     sb.from('payroll_adjustments').select('id, employee_id, kind, amount, note').eq('period', month).order('created_at'),
   ]);
-  const failed = [emps, att, leaves, pay, adj].find(x => x.error);
+  const failed = [emps, att, leaves, pay, sched, adj].find(x => x.error);
   if (failed) return show(failed.error.message, 'error');
 
   const group = (rows, key) => rows.reduce((acc, x) => { (acc[x[key]] = acc[x[key]] || []).push(x); return acc; }, {});
-  const salaryBy = Object.fromEntries(pay.data.map(p => [p.employee_id, Number(p.monthly_salary)]));
+  const payBy = group(pay.data, 'employee_id');
+  const schedBy = group(sched.data, 'employee_id');
   const attBy = group(att.data, 'employee_id');
   const leaveBy = group(leaves.data, 'employee_id');
   const adjBy = group(adj.data, 'employee_id');
   const nowMs = Date.now();
   payrollMonth = month;
-  payrollRows = emps.data.map(e => {
-    const salary = salaryBy[e.id] ?? 0;
-    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs, adjBy[e.id] || []) };
+  // لا يظهر في الشهر من أُوقف قبل بدايته، ولا من أُضيف بعد نهايته
+  const inMonth = e => (e.is_active || !e.deactivated_on || e.deactivated_on >= monthStart)
+    && (!e.created_at || toRiyadhDate(e.created_at) <= monthEnd);
+  payrollRows = emps.data.filter(inMonth).map(e => {
+    const history = { pay: payBy[e.id] || [], sched: schedBy[e.id] || [] };
+    const salary = salaryAt(history.pay, monthEnd) ?? 0;   // الراتب المعروض: الساري في آخر يوم من الشهر
+    return { emp: e, salary, ...computeEmployeeMonth(e, attBy[e.id] || [], leaveBy[e.id] || [], salary, monthStart, monthEnd, nowMs, adjBy[e.id] || [], history) };
   });
   payrollAdjustments = adj.data;
   renderPayroll();
@@ -1691,9 +2451,11 @@ async function runPayroll() {
 
 function renderPayroll() {
   const rows = payrollRows;
+  const inactiveNote = e => e.is_active ? ''
+    : `<br><span class="muted">${e.deactivated_on ? t('payInactiveSince', { date: fmtShort(e.deactivated_on) }) : t('payInactive')}</span>`;
   $('payBody').innerHTML = rows.map(r => `<tr>
-      <td><strong>${esc(r.emp.full_name)}</strong>${r.emp.is_active ? '' : `<br><span class="muted">${t('payInactive')}</span>`}</td>
-      <td><input type="number" min="0" step="0.01" class="cell-input salaryInp" data-emp="${r.emp.id}" value="${r.salary}"></td>
+      <td><strong>${esc(r.emp.full_name)}</strong>${inactiveNote(r.emp)}</td>
+      <td><input type="number" min="0" step="0.01" class="cell-input salaryInp" data-emp="${r.emp.id}" data-current="${r.salary}" value="${r.salary}"></td>
       <td class="money">${fmtInt(r.scheduled)}</td>
       <td class="money">${fmtInt(r.present)}</td>
       <td class="money">${fmtInt(r.absent)}</td>
@@ -1728,14 +2490,19 @@ function renderPayroll() {
     </tr>` : '';
 }
 
-// يحفظ الرواتب المعدّلة في الحقول ثم يعيد حساب التقرير
+// يحفظ الرواتب المتغيرة فقط، وكل تغيير يسري من التاريخ المختار (افتراضياً اليوم) فلا تتغير الأشهر السابقة، ثم يعيد حساب التقرير
 async function savePayrollSalaries() {
   const inputs = [...document.querySelectorAll('.salaryInp')];
   if (inputs.some(i => i.value.trim() === '' || !(Number(i.value) >= 0))) return show('payBadSalary', 'error');
-  const now = new Date().toISOString();
-  const rows = inputs.map(i => ({ employee_id: i.dataset.emp, monthly_salary: Number(i.value), updated_at: now }));
-  const { error } = await sb.from('employee_pay').upsert(rows, { onConflict: 'employee_id' });
-  if (error) return show(error.message, 'error');
+  const validFrom = $('payEffFrom').value || todayStr();
+  if (validFrom > todayStr()) return show('err_eff_future', 'error');
+  const changed = inputs.filter(i => Number(i.value) !== Number(i.dataset.current));
+  if (!changed.length) return show('paySaved');
+  const results = await Promise.all(changed.map(i => sb.rpc('admin_set_salary', {
+    p_employee_id: i.dataset.emp, p_valid_from: validFrom, p_monthly_salary: Number(i.value),
+  })));
+  const failed = results.find(x => x.error);
+  if (failed) return show(failed.error.message, 'error');
   show('paySaved');
   runPayroll();
 }
@@ -1782,7 +2549,7 @@ function renderAdjustments() {
 
   const nameOf = Object.fromEntries(emps.map(e => [e.id, e.full_name]));
   $('adjBody').innerHTML = payrollAdjustments.map(a => `<tr>
-      <td>${esc(nameOf[a.employee_id] ?? '')}</td>
+      <td>${esc(nameOf[a.employee_id] ?? '—')}</td>
       <td>${t(a.kind === 'bonus' ? 'adjBonus' : 'adjDeduction')}</td>
       <td class="money">${fmtMoney(a.amount)}</td>
       <td>${esc(a.note)}</td>
@@ -1823,13 +2590,17 @@ async function deleteMyAccount() {
   if (!confirm(t('delAccConfirm'))) return;
   const { error } = await sb.rpc('delete_my_account');
   if (error) return show(error.message, 'error');
-  await sb.auth.signOut().catch(() => {});
   await stopScan();
   stopQr();
-  me = null;
-  recoveryMode = false;
-  showView('authView');
-  show('delAccDone');
+  await sb.auth.signOut().catch(() => {});
+  restartApp('delAccDone');
+}
+
+// بعد الخروج نعيد تحميل الصفحة، فلا يبقى في الذاكرة أو الصفحة شيء من بيانات المستخدم السابق
+// (الرواتب وأسماء الموظفين وغيرها) على جهاز قد يستخدمه شخص آخر. الرسالة تُعرض بعد التحميل
+function restartApp(flashKey) {
+  try { if (flashKey) sessionStorage.setItem('flash', flashKey); } catch (_) {}
+  location.replace(location.pathname + location.search);
 }
 
 // ===== واجهة المدير: سجل التغييرات =====
@@ -1838,10 +2609,13 @@ const AUDIT_ACTION_KEY = { insert: 'audit_insert', update: 'audit_update', delet
 const AUDIT_TABLE_KEY = {
   employees: 'auditTbl_employees', attendance: 'auditTbl_attendance', leave_requests: 'auditTbl_leave_requests',
   employee_pay: 'auditTbl_employee_pay', payroll_adjustments: 'auditTbl_payroll_adjustments', settings: 'auditTbl_settings',
+  employee_pay_history: 'auditTbl_employee_pay_history', employee_schedule_history: 'auditTbl_employee_schedule_history',
+  daily_tasks: 'auditTbl_daily_tasks', notices: 'auditTbl_notices',
 };
 // حقول تقنية أو مكررة لا تُعرض في التفاصيل
-const AUDIT_SKIP = ['id', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
-  'check_in_distance_m', 'check_out_distance_m', 'check_in_status', 'check_out_status', 'decided_at'];
+const AUDIT_SKIP = ['id', 'created_at', 'updated_at', 'corrected_at', 'corrected_by', 'correction_reason',
+  'check_in_distance_m', 'check_out_distance_m', 'check_in_status', 'check_out_status', 'decided_at',
+  'created_by', 'archived_by'];
 // أسماء الحقول بالترجمة (مفاتيح موجودة في STR)
 const AUDIT_FIELD = {
   check_in_at: 'attIn', check_out_at: 'attOut', monthly_salary: 'thSalary', status: 'thStatus',
@@ -1849,14 +2623,20 @@ const AUDIT_FIELD = {
   end_date: 'leaveTo', reason: 'thReason', work_start: 'startLabel', work_end: 'endLabel',
   grace_minutes: 'graceLabel', work_days: 'daysLabel', is_active: 'activeLabel', is_admin: 'adminLabel',
   office_name: 'setNameLabel', office_lat: 'latLabel', office_lng: 'lngLabel', radius_m: 'radiusLabel',
-  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel',
+  max_accuracy_m: 'accLabel', manager_email: 'managerEmailLabel', valid_from: 'effFrom', permissions: 'permsTitle',
+  title: 'taskTitleLabel', details: 'taskDetailsLabel', done_at: 'taskDoneLabel', work_date: 'dateLabel',
+  due_time: 'taskDueLabel', done_note: 'taskNoteLabel', archived_at: 'noticeArchivedAt', important: 'importantBadge',
+  deactivated_on: 'deactivatedOn', body: 'noticeBodyLabel', audience: 'noticeTo',
 };
 const fmtStamp = iso => new Date(iso).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function auditVal(k, v) {
   if (v === null || v === undefined || v === '') return '—';
+  if (k === 'permissions' && Array.isArray(v)) return v.length ? v.map(p => t(PERM_LABEL[p] || 'err_perm_invalid')).join(LANGS[lang].sep) : '—';
   if (typeof v === 'boolean') return v ? '✓' : '✗';
-  if (k === 'kind') return t(v === 'bonus' ? 'adjBonus' : 'adjDeduction');
+  if (k === 'kind') return t({ bonus: 'adjBonus', deduction: 'adjDeduction', circular: 'kind_circular', directive: 'kind_directive' }[v] || String(v));
+  if (k === 'audience') return t(v === 'all' ? 'noticeToAll' : 'noticeToSelected');
+  if (/^\d{2}:\d{2}:\d{2}$/.test(String(v))) return hm(v);
   if (k === 'status' && LEAVE_BADGE[v]) return t(LEAVE_BADGE[v][0]);
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(v))) return fmtTime(v);
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return fmtShort(v);
@@ -1873,6 +2653,20 @@ function auditDetails(a) {
   if (a.table_name === 'attendance') {
     const r = a.new_row || a.old_row || {};
     return [`${t('attIn')}: ${auditVal('check_in_at', r.check_in_at)}`, `${t('attOut')}: ${auditVal('check_out_at', r.check_out_at)}`];
+  }
+  if (a.table_name === 'daily_tasks') {
+    const r = a.new_row || a.old_row || {};
+    return [`${t('taskTitleLabel')}: ${r.title || '—'}`, `${t('dateLabel')}: ${auditVal('work_date', r.work_date)}`]
+      .concat(r.due_time ? [`${t('taskDueLabel')}: ${auditVal('due_time', r.due_time)}`] : []);
+  }
+  if (a.table_name === 'notices') {
+    const r = a.new_row || a.old_row || {};
+    return [`${auditVal('kind', r.kind)}: ${r.title || '—'}`, `${t('noticeTo')}: ${auditVal('audience', r.audience)}`];
+  }
+  if (a.table_name === 'employee_pay_history' || a.table_name === 'employee_schedule_history') {
+    const r = a.new_row || a.old_row || {};
+    return Object.keys(r).filter(k => !AUDIT_SKIP.includes(k) && k !== 'employee_id')
+      .map(k => `${AUDIT_FIELD[k] ? t(AUDIT_FIELD[k]) : k}: ${auditVal(k, r[k])}`);
   }
   return [];
 }
@@ -1905,11 +2699,15 @@ async function loadAudit() {
 // ===== النسخة الاحتياطية: الجداول كلها على دفعات، لأن الخادم يعيد 1000 سطر كحد أقصى للطلب =====
 // secrets (مفاتيح QR) لا تُنسخ عمداً
 const BACKUP_TABLES = [['employees', 'id'], ['employee_pay', 'employee_id'], ['attendance', 'id'],
-  ['leave_requests', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id']];
-async function fetchAllRows(table, orderCol) {
+  ['leave_requests', 'id'], ['daily_tasks', 'id'], ['payroll_adjustments', 'id'], ['settings', 'id'], ['audit_log', 'id'],
+  ['employee_pay_history', ['employee_id', 'valid_from']], ['employee_schedule_history', ['employee_id', 'valid_from']],
+  ['notices', 'id'], ['notice_recipients', ['notice_id', 'employee_id']], ['notice_reads', ['notice_id', 'employee_id']]];
+async function fetchAllRows(table, orderCols) {
   const PAGE = 1000, rows = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await sb.from(table).select('*').order(orderCol).range(from, from + PAGE - 1);
+    let q = sb.from(table).select('*');
+    for (const c of [].concat(orderCols)) q = q.order(c);
+    const { data, error } = await q.range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);
     rows.push(...data);
     if (data.length < PAGE) return rows;
@@ -1997,12 +2795,11 @@ async function init() {
   };
 
   $('logoutBtn').onclick = async () => {
+    $('logoutBtn').disabled = true;
     await stopScan();
     stopQr();
-    await sb.auth.signOut();
-    me = null;
-    recoveryMode = false;
-    showView('authView');
+    await sb.auth.signOut().catch(() => {});
+    restartApp();
   };
 
   $('scanBtn').onclick = startScan;
@@ -2010,11 +2807,17 @@ async function init() {
   $('refreshToday').onclick = loadTodayAdmin;
   $('saveEmpBtn').onclick = saveEmployee;
   $('resetEmpBtn').onclick = resetEmpForm;
+  $('supPanelBtn').onclick = openSupervisorPanel;
+  $('supBackBtn').onclick = backToStaffView;
+  bindPermUi();
+  bindTasksUi();
+  bindNoticesUi();
   $('saveSetBtn').onclick = saveSettings;
   $('useMyLocBtn').onclick = useMyLocation;
   $('leaveSendBtn').onclick = submitLeave;
   $('refreshLeave').onclick = loadLeaveAdmin;
   $('payMonth').onchange = runPayroll;
+  $('payEffFrom').value = todayStr();
   $('payCalcBtn').onclick = runPayroll;
   $('paySaveBtn').onclick = savePayrollSalaries;
   $('payCsvBtn').onclick = downloadPayrollCsv;
@@ -2030,6 +2833,12 @@ async function init() {
   document.querySelectorAll('.js-delete-account').forEach(b => (b.onclick = deleteMyAccount));
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+  // رسالة محفوظة من قبل إعادة التحميل (مثل تأكيد حذف الحساب)
+  try {
+    const flash = sessionStorage.getItem('flash');
+    if (flash) { sessionStorage.removeItem('flash'); show(flash); }
+  } catch (_) {}
 
   loadMe();
 }
