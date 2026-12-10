@@ -140,6 +140,7 @@
   }
   select:focus { outline: none; border-color: var(--accent); box-shadow: var(--ring); }
   .inline-field select { width: auto; min-width: 170px; }
+  .push-box .actions { margin-top: 12px; }
   .adj-box { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
   .adj-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -409,6 +410,11 @@
         <div id="reader"></div>
         <button type="button" class="btn btn-outline btn-block" id="stopScanBtn" data-i18n="cancel" style="margin-top:12px">إلغاء</button>
       </div>
+    </div>
+    <!-- الإشعارات على هذا الجهاز -->
+    <div class="card" id="pushCard">
+      <h3 class="card-title" data-i18n="pushTitle">الإشعارات</h3>
+      <div class="js-push-box push-box"></div>
     </div>
     <!-- التعاميم والتوجيهات: تظهر إذا وصل للموظف تعميم أو توجيه لم يُؤرشف -->
     <div class="card hidden" id="myNoticesCard">
@@ -893,6 +899,10 @@
           <button type="button" class="btn btn-outline" id="backupBtn" data-i18n="backupBtn">تنزيل نسخة احتياطية</button>
         </div>
       </div>
+      <div class="adj-box">
+        <h3 class="card-title" data-i18n="pushDeviceTitle">الإشعارات على هذا الجهاز</h3>
+        <div class="js-push-box push-box"></div>
+      </div>
       <div class="danger-zone">
         <h3 class="card-title" data-i18n="delAccTitle">حذف الحساب</h3>
         <p class="muted" data-i18n="delAccHint">يحذف هذا الإجراء اسمك وبريدك وكلمة مرورك من التطبيق.</p>
@@ -1267,6 +1277,40 @@ const STR = {
   // إيقاف الموظف في الرواتب
   deactivatedOn: { ar: 'تاريخ الإيقاف', en: 'Deactivated on', bn: 'নিষ্ক্রিয় করার তারিখ', hi: 'निष्क्रिय करने की तारीख' },
   payInactiveSince: { ar: 'غير نشط منذ {date}', en: 'Inactive since {date}', bn: '{date} থেকে নিষ্ক্রিয়', hi: '{date} से निष्क्रिय' },
+  // الإشعارات
+  pushTitle: { ar: 'الإشعارات', en: 'Notifications', bn: 'নোটিফিকেশন', hi: 'सूचनाएँ' },
+  pushDeviceTitle: { ar: 'الإشعارات على هذا الجهاز', en: 'Notifications on this device', bn: 'এই ডিভাইসে নোটিফিকেশন', hi: 'इस डिवाइस पर सूचनाएँ' },
+  pushOffText: {
+    ar: 'فعّلها لتصلك التعاميم والمهام الجديدة، وتذكير إذا لم تسجّل حضورك بعد بداية دوامك.',
+    en: "Turn them on to get new circulars and tasks, and a reminder if you haven't checked in after your shift starts.",
+    bn: 'চালু করলে নতুন বিজ্ঞপ্তি ও কাজ পাবেন, আর শিফট শুরুর পরে হাজিরা না দিলে একটি রিমাইন্ডার পাবেন।',
+    hi: 'चालू करें ताकि नए परिपत्र और कार्य मिलें, और शिफ़्ट शुरू होने के बाद हाज़िरी न लगाने पर रिमाइंडर मिले।' },
+  pushOffTextAdmin: {
+    ar: 'فعّلها لتصلك المهام الموزعة عليك، وتذكير إذا لم تسجّل حضورك بعد بداية دوامك.',
+    en: "Turn them on to get tasks assigned to you, and a reminder if you haven't checked in after your shift starts.",
+    bn: 'চালু করলে আপনাকে দেওয়া কাজ পাবেন, আর শিফট শুরুর পরে হাজিরা না দিলে একটি রিমাইন্ডার পাবেন।',
+    hi: 'चालू करें ताकि आपको सौंपे गए कार्य मिलें, और शिफ़्ट शुरू होने के बाद हाज़िरी न लगाने पर रिमाइंडर मिले।' },
+  pushEnable: { ar: 'تفعيل الإشعارات', en: 'Turn on notifications', bn: 'নোটিফিকেশন চালু করুন', hi: 'सूचनाएँ चालू करें' },
+  pushOnText: { ar: 'الإشعارات مفعّلة على هذا الجهاز.', en: 'Notifications are on for this device.', bn: 'এই ডিভাইসে নোটিফিকেশন চালু আছে।', hi: 'इस डिवाइस पर सूचनाएँ चालू हैं।' },
+  pushTestBtn: { ar: 'إرسال إشعار تجريبي', en: 'Send a test notification', bn: 'পরীক্ষামূলক নোটিফিকেশন পাঠান', hi: 'परीक्षण सूचना भेजें' },
+  pushDisable: { ar: 'إيقاف', en: 'Turn off', bn: 'বন্ধ করুন', hi: 'बंद करें' },
+  pushDenied: {
+    ar: 'الإشعارات محظورة لهذا التطبيق. اسمح بها من إعدادات الجوال أو المتصفح، ثم افتح التطبيق من جديد.',
+    en: 'Notifications are blocked for this app. Allow them in your phone or browser settings, then reopen the app.',
+    bn: 'এই অ্যাপের নোটিফিকেশন বন্ধ করা আছে। ফোন বা ব্রাউজারের সেটিংসে অনুমতি দিন, তারপর অ্যাপটি আবার খুলুন।',
+    hi: 'इस ऐप के लिए सूचनाएँ बंद हैं। फ़ोन या ब्राउज़र की सेटिंग्स में अनुमति दें, फिर ऐप दोबारा खोलें।' },
+  pushUnsupported: { ar: 'هذا المتصفح لا يدعم الإشعارات.', en: 'This browser does not support notifications.', bn: 'এই ব্রাউজার নোটিফিকেশন সমর্থন করে না।', hi: 'यह ब्राउज़र सूचनाएँ सपोर्ट नहीं करता।' },
+  pushIosHint: {
+    ar: 'على الآيفون: أضف التطبيق إلى الشاشة الرئيسية من زر المشاركة في Safari، ثم افتحه من هناك لتفعيل الإشعارات.',
+    en: "On iPhone: add the app to your Home Screen from Safari's Share button, then open it from there to turn on notifications.",
+    bn: 'আইফোনে: Safari-র শেয়ার বোতাম থেকে অ্যাপটি হোম স্ক্রিনে যোগ করুন, তারপর সেখান থেকে খুলে নোটিফিকেশন চালু করুন।',
+    hi: 'आईफ़ोन पर: Safari के शेयर बटन से ऐप को होम स्क्रीन में जोड़ें, फिर वहीं से खोलकर सूचनाएँ चालू करें।' },
+  pushOnMsg: { ar: 'تم تفعيل الإشعارات.', en: 'Notifications turned on.', bn: 'নোটিফিকেশন চালু হয়েছে।', hi: 'सूचनाएँ चालू हो गईं।' },
+  pushOffMsg: { ar: 'تم إيقاف الإشعارات على هذا الجهاز.', en: 'Notifications turned off on this device.', bn: 'এই ডিভাইসে নোটিফিকেশন বন্ধ হয়েছে।', hi: 'इस डिवाइस पर सूचनाएँ बंद हो गईं।' },
+  pushTestSent: { ar: 'أُرسل إشعار تجريبي، ويصل خلال ثوانٍ.', en: 'Test notification sent; it should arrive within seconds.', bn: 'পরীক্ষামূলক নোটিফিকেশন পাঠানো হয়েছে, কয়েক সেকেন্ডের মধ্যে আসবে।', hi: 'परीक्षण सूचना भेज दी गई है, कुछ सेकंड में पहुँचेगी।' },
+  pushFailed: { ar: 'تعذّر تفعيل الإشعارات. حاول مرة أخرى.', en: "Couldn't turn on notifications. Please try again.", bn: 'নোটিফিকেশন চালু করা যায়নি। আবার চেষ্টা করুন।', hi: 'सूचनाएँ चालू नहीं हो सकीं। फिर से कोशिश करें।' },
+  err_push_not_enabled: { ar: 'فعّل الإشعارات على هذا الجهاز أولاً.', en: 'Turn on notifications on this device first.', bn: 'আগে এই ডিভাইসে নোটিফিকেশন চালু করুন।', hi: 'पहले इस डिवाइस पर सूचनाएँ चालू करें।' },
+  err_push_wait: { ar: 'انتظر قليلاً ثم جرّب مرة أخرى.', en: 'Please wait a moment and try again.', bn: 'একটু অপেক্ষা করে আবার চেষ্টা করুন।', hi: 'थोड़ा रुककर फिर से कोशिश करें।' },
 };
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
@@ -1316,6 +1360,10 @@ const ERROR_RULES = [
   [/لا يوجد موظفون لإرسال التعميم/, 'err_notice_no_recipients'],
   [/التعميم غير موجود/, 'err_notice_missing'],
   [/أرشفة ما أرسله فقط/, 'err_notice_not_owner'],
+  [/خدمة الإشعارات في هذا المتصفح غير مدعومة/, 'pushUnsupported'],
+  [/بيانات الاشتراك في الإشعارات غير صالحة/, 'pushFailed'],
+  [/فعّل الإشعارات على هذا الجهاز أولاً/, 'err_push_not_enabled'],
+  [/انتظر قليلاً ثم جرّب مرة أخرى/, 'err_push_wait'],
 ];
 
 const DAY_IDS = [1, 2, 3, 4, 5, 6, 7];
@@ -1471,6 +1519,8 @@ function setLang(code) {
   } catch (_) {}
   applyI18n();
   refreshDynamic();
+  renderPush();
+  pushSyncLang();
 }
 
 function initLang() {
@@ -1511,6 +1561,7 @@ async function loadMe() {
     $('supCard').classList.toggle('hidden', !isSupervisor());
     renderEmployee();
   }
+  pushRefresh();
 }
 
 // ===== واجهة الموظف =====
@@ -2129,6 +2180,7 @@ async function loadMyTasks() {
         ${action}
       </div>`;
   }).join('');
+  pushJumpDone('#tasks', 'myTasksCard');
 }
 
 async function toggleMyTask(id, done, note, btn) {
@@ -2299,6 +2351,7 @@ async function loadMyNotices() {
   const more = read.length - shownRead.length;
   $('noticeMoreBtn').textContent = t('noticeShowAll', { n: fmtInt(more) });
   $('noticeMoreBtn').classList.toggle('hidden', more <= 0);
+  pushJumpDone('#notices', 'myNoticesCard');
 }
 
 async function ackNotice(id, btn) {
@@ -2585,11 +2638,196 @@ async function deleteAdjustment(id) {
   runPayroll();
 }
 
+// ===== الإشعارات =====
+// الجهاز يتبع من سجّل الدخول عليه: عند الدخول يُربط اشتراكه بالموظف ولغته، وعند الخروج يُلغى.
+// الإرسال من الخادم (دالة push)، والتطبيق يفعّل الاشتراك أو يوقفه فقط.
+const PUSH_FN = SUPABASE_URL + '/functions/v1/push';
+let pushState = 'loading';   // loading | unsupported | ios | denied | off | busy | on
+let pushJump = ['#notices', '#tasks'].includes(location.hash) ? location.hash : null;  // فتح من إشعار
+
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+const pushReg = () => withTimeout(navigator.serviceWorker.ready, 8000);
+
+function b64uBytes(str) {
+  const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (str.length % 4)) % 4));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+function bytesB64u(buf) {
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function pushPublicKey() {
+  const { data } = await sb.rpc('push_public_key');
+  if (data) return data;
+  const res = await fetch(PUSH_FN);   // أول مرة: دالة الخادم تولّد المفتاح وتحفظه
+  if (!res.ok) throw new Error('pushFailed');
+  return (await res.json()).publicKey;
+}
+
+async function pushSave(sub) {
+  const j = sub.toJSON();
+  const { error } = await sb.rpc('push_subscribe', {
+    p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_lang: lang,
+  });
+  if (error) throw error;
+}
+
+// اشتراك الجهاز بمفتاح الخادم الحالي، ويُجدَّد إذا تغيّر المفتاح
+async function pushEnsureSub(reg) {
+  const key = await pushPublicKey();
+  let sub = await reg.pushManager.getSubscription();
+  const subKey = sub && sub.options && sub.options.applicationServerKey;
+  if (sub && subKey && bytesB64u(subKey) !== key) {
+    await sub.unsubscribe().catch(() => {});
+    sub = null;
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(key) });
+  return sub;
+}
+
+// بعد الدخول: حالة الإشعارات على الجهاز، وربط اشتراكه (إن وُجد) بالموظف الحالي
+async function pushRefresh() {
+  if (!pushSupported()) {
+    pushState = isIos() ? 'ios' : 'unsupported';
+    return renderPush();
+  }
+  if (Notification.permission === 'denied') {
+    pushState = 'denied';
+    return renderPush();
+  }
+  try {
+    const reg = await pushReg();
+    const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') {
+      await pushSave(await pushEnsureSub(reg));
+      pushState = 'on';
+    } else {
+      pushState = 'off';
+    }
+  } catch (_) {
+    pushState = 'off';
+  }
+  renderPush();
+}
+
+async function pushEnable() {
+  pushState = 'busy';
+  renderPush();
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      pushState = perm === 'denied' ? 'denied' : 'off';
+      return renderPush();
+    }
+    await pushSave(await pushEnsureSub(await pushReg()));
+    pushState = 'on';
+    renderPush();
+    show('pushOnMsg');
+  } catch (e) {
+    pushState = 'off';
+    renderPush();
+    const msg = (e && e.message) || '';
+    show(ERROR_RULES.some(([re]) => re.test(msg)) ? msg : 'pushFailed', 'error');
+  }
+}
+
+// إلغاء اشتراك هذا الجهاز. serverToo=false بعد حذف الحساب (حُذفت بياناته من الخادم معه)
+async function pushDetach(serverToo = true) {
+  if (!pushSupported()) return;
+  try {
+    const reg = await withTimeout(navigator.serviceWorker.getRegistration(), 3000);
+    const sub = reg && await reg.pushManager.getSubscription();
+    if (!sub) return;
+    if (serverToo) await withTimeout(sb.rpc('push_unsubscribe', { p_endpoint: sub.endpoint }), 4000).catch(() => {});
+    await sub.unsubscribe().catch(() => {});
+  } catch (_) {}
+}
+
+async function pushDisable() {
+  pushState = 'busy';
+  renderPush();
+  await pushDetach(true);
+  pushState = 'off';
+  renderPush();
+  show('pushOffMsg');
+}
+
+async function pushTest(btn) {
+  btn.disabled = true;
+  const { error } = await sb.rpc('push_test');
+  setTimeout(() => { btn.disabled = false; }, 3000);
+  if (error) return show(error.message, 'error');
+  show('pushTestSent');
+}
+
+// لغة نص الإشعارات تتبع لغة التطبيق
+function pushSyncLang() {
+  if (pushState !== 'on' || !me) return;
+  pushReg().then(reg => reg.pushManager.getSubscription()).then(sub => sub && pushSave(sub)).catch(() => {});
+}
+
+function renderPush() {
+  const st = pushState;
+  let html = '';
+  if (st === 'unsupported') html = `<p class="muted">${esc(t('pushUnsupported'))}</p>`;
+  else if (st === 'ios') html = `<p class="muted">${esc(t('pushIosHint'))}</p>`;
+  else if (st === 'denied') html = `<p class="muted">${esc(t('pushDenied'))}</p>`;
+  else if (st === 'on') {
+    html = `<p><span class="badge ok">✓</span> ${esc(t('pushOnText'))}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-outline btn-sm" data-push="test">${esc(t('pushTestBtn'))}</button>
+        <button type="button" class="btn btn-link btn-sm" data-push="off">${esc(t('pushDisable'))}</button>
+      </div>`;
+  } else if (st !== 'loading') {
+    html = `<p class="muted">${esc(t(me && me.is_admin ? 'pushOffTextAdmin' : 'pushOffText'))}</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-push="on"${st === 'busy' ? ' disabled' : ''}>${esc(t('pushEnable'))}</button>
+      </div>`;
+  }
+  document.querySelectorAll('.js-push-box').forEach(box => { box.innerHTML = html; });
+}
+
+function bindPushUi() {
+  document.querySelectorAll('.js-push-box').forEach(box => {
+    box.onclick = e => {
+      const b = e.target.closest('[data-push]');
+      if (!b || b.disabled) return;
+      if (b.dataset.push === 'on') pushEnable();
+      else if (b.dataset.push === 'off') pushDisable();
+      else if (b.dataset.push === 'test') pushTest(b);
+    };
+  });
+  if (!('serviceWorker' in navigator)) return;
+  // رسائل عامل الخدمة: وصل إشعار والتطبيق مفتوح، أو ضغط الموظف على إشعار
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if (!me || $('employeeView').classList.contains('hidden')) return;
+    if (d.type === 'push' && d.kind === 'notice') loadMyNotices();
+    if (d.type === 'push' && d.kind === 'task') loadMyTasks();
+    if (d.type === 'open' && ['#notices', '#tasks'].includes(d.hash)) {
+      pushJump = d.hash;
+      if (d.hash === '#notices') loadMyNotices(); else loadMyTasks();
+    }
+  });
+}
+
+// بعد تحميل التعاميم أو المهام: الانتقال إليها إذا فُتح التطبيق من إشعارها
+function pushJumpDone(hash, cardId) {
+  if (pushJump !== hash) return;
+  pushJump = null;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  const card = $(cardId);
+  if (card && !card.classList.contains('hidden')) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 // ===== حذف الحساب (مطلوب في متجري Apple وGoogle Play للتطبيقات التي تسمح بإنشاء الحسابات) =====
 async function deleteMyAccount() {
   if (!confirm(t('delAccConfirm'))) return;
   const { error } = await sb.rpc('delete_my_account');
   if (error) return show(error.message, 'error');
+  await pushDetach(false);
   await stopScan();
   stopQr();
   await sb.auth.signOut().catch(() => {});
@@ -2796,6 +3034,7 @@ async function init() {
 
   $('logoutBtn').onclick = async () => {
     $('logoutBtn').disabled = true;
+    await pushDetach(true);
     await stopScan();
     stopQr();
     await sb.auth.signOut().catch(() => {});
@@ -2832,7 +3071,8 @@ async function init() {
   $('backupBtn').onclick = downloadBackup;
   document.querySelectorAll('.js-delete-account').forEach(b => (b.onclick = deleteMyAccount));
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  bindPushUi();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // رسالة محفوظة من قبل إعادة التحميل (مثل تأكيد حذف الحساب)
   try {
