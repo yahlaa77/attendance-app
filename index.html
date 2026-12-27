@@ -382,6 +382,20 @@
     </div>
   </section>
 
+  <!-- لا اتصال بالخادم عند فتح التطبيق: الحساب ما زال مسجّلاً -->
+  <section id="offlineView" class="auth hidden">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <svg class="mark mark-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+        <h2 class="auth-title" data-i18n="offlineTitle">لا يوجد اتصال بالخادم</h2>
+        <p class="muted" data-i18n="offlineText">تحقق من اتصالك بالإنترنت ثم اضغط «إعادة المحاولة». حسابك ما زال مسجّلاً.</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-block" id="retryBtn" data-i18n="retryBtn">إعادة المحاولة</button>
+      </div>
+    </div>
+  </section>
+
   <!-- تعيين كلمة مرور جديدة (يظهر بعد فتح رابط البريد) -->
   <section id="resetView" class="auth hidden">
     <div class="card auth-card">
@@ -934,6 +948,25 @@
 const SUPABASE_URL = 'https://bngsmtmngpgccvdwiuvb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_PYlSmSMnfxN_G3ftsi0LFA__XDFc8SF';
 
+// لم تُحمَّل مكتبة Supabase (لا إنترنت عند فتح التطبيق لأول مرة): شاشة «لا يوجد اتصال» بدل صفحة فارغة
+if (typeof supabase === 'undefined') {
+  const L = (() => { try { return localStorage.getItem('lang') || 'ar'; } catch (_) { return 'ar'; } })();
+  const T = {
+    en: ['No connection to the server', 'Check your internet connection, then press "Try again".', 'Try again'],
+    bn: ['সার্ভারের সাথে সংযোগ নেই', 'ইন্টারনেট সংযোগ দেখে "আবার চেষ্টা করুন" চাপুন।', 'আবার চেষ্টা করুন'],
+    hi: ['सर्वर से कनेक्शन नहीं है', 'इंटरनेट कनेक्शन जाँचें, फिर "फिर से कोशिश करें" दबाएँ।', 'फिर से कोशिश करें'],
+  }[L];
+  const v = document.getElementById('offlineView');
+  if (T) {
+    v.querySelector('[data-i18n="offlineTitle"]').textContent = T[0];
+    v.querySelector('[data-i18n="offlineText"]').textContent = T[1];
+    document.getElementById('retryBtn').textContent = T[2];
+  }
+  v.classList.remove('hidden');
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('retryBtn').onclick = () => location.reload();
+  throw new Error('supabase-js did not load');
+}
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // رابط التطبيق نفسه، ويُستخدم عنواناً لرابط تعيين كلمة المرور
 const APP_URL = new URL('./', location.href).href;
@@ -1284,6 +1317,29 @@ const STR = {
   // إيقاف الموظف في الرواتب
   deactivatedOn: { ar: 'تاريخ الإيقاف', en: 'Deactivated on', bn: 'নিষ্ক্রিয় করার তারিখ', hi: 'निष्क्रिय करने की तारीख' },
   payInactiveSince: { ar: 'غير نشط منذ {date}', en: 'Inactive since {date}', bn: '{date} থেকে নিষ্ক্রিয়', hi: '{date} से निष्क्रिय' },
+  // أخطاء الاتصال والتحقق من الإدخال
+  err_network: {
+    ar: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.',
+    en: "Couldn't reach the server. Check your internet connection and try again.",
+    bn: 'সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+    hi: 'सर्वर से कनेक्ट नहीं हो सका। इंटरनेट जाँचकर फिर से कोशिश करें।' },
+  err_session_expired: { ar: 'انتهت جلستك. سجّل الدخول مرة أخرى.', en: 'Your session has ended. Please sign in again.', bn: 'আপনার সেশন শেষ হয়েছে। আবার লগ ইন করুন।', hi: 'आपका सत्र समाप्त हो गया है। फिर से लॉग इन करें।' },
+  err_time_invalid: { ar: 'أدخل الوقت بصيغة صحيحة.', en: 'Enter a valid time.', bn: 'সঠিক সময় লিখুন।', hi: 'सही समय दर्ज करें।' },
+  err_invalid_value: { ar: 'إحدى القيم غير صالحة. راجع الحقول ثم حاول مرة أخرى.', en: 'One of the values is not valid. Check the fields and try again.', bn: 'একটি মান সঠিক নয়। ঘরগুলো দেখে আবার চেষ্টা করুন।', hi: 'कोई एक मान सही नहीं है। फ़ील्ड जाँचकर फिर से कोशिश करें।' },
+  err_geo_unavailable: { ar: 'تعذّر تحديد موقعك الآن. تأكد من تشغيل الموقع (GPS) ثم حاول مرة أخرى.', en: "Couldn't get your location. Make sure location (GPS) is on, then try again.", bn: 'আপনার লোকেশন পাওয়া যায়নি। লোকেশন (GPS) চালু আছে কি না দেখে আবার চেষ্টা করুন।', hi: 'आपकी लोकेशन नहीं मिल सकी। लोकेशन (GPS) चालू है यह जाँचकर फिर से कोशिश करें।' },
+  err_geo_timeout: { ar: 'استغرق تحديد موقعك وقتاً طويلاً. اقترب من نافذة أو مكان مفتوح ثم حاول مرة أخرى.', en: 'Finding your location took too long. Move near a window or open area and try again.', bn: 'লোকেশন পেতে অনেক সময় লাগছে। জানালা বা খোলা জায়গার কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन मिलने में बहुत देर लगी। खिड़की या खुली जगह के पास जाकर फिर से कोशिश करें।' },
+  err_scanner_missing: { ar: 'تعذّر تحميل قارئ الرمز. تحقق من الإنترنت ثم أعد فتح التطبيق.', en: "The code scanner couldn't load. Check your internet connection and reopen the app.", bn: 'কোড স্ক্যানার লোড হয়নি। ইন্টারনেট দেখে অ্যাপটি আবার খুলুন।', hi: 'कोड स्कैनर लोड नहीं हुआ। इंटरनेट जाँचकर ऐप फिर से खोलें।' },
+  err_email_invalid: { ar: 'اكتب بريداً إلكترونياً صحيحاً.', en: 'Enter a valid email address.', bn: 'সঠিক ইমেইল ঠিকানা লিখুন।', hi: 'सही ईमेल पता दर्ज करें।' },
+  err_creds_empty: { ar: 'اكتب البريد الإلكتروني وكلمة المرور.', en: 'Enter your email and password.', bn: 'ইমেইল ও পাসওয়ার্ড লিখুন।', hi: 'ईमेल और पासवर्ड दर्ज करें।' },
+  err_times_required: { ar: 'حدد وقت بداية الدوام ونهايته.', en: 'Set the shift start and end times.', bn: 'শিফট শুরু ও শেষের সময় দিন।', hi: 'शिफ़्ट शुरू और खत्म होने का समय चुनें।' },
+  err_times_same: { ar: 'وقت النهاية يجب أن يختلف عن وقت البداية.', en: 'The end time must differ from the start time.', bn: 'শেষের সময় শুরুর সময় থেকে আলাদা হতে হবে।', hi: 'खत्म होने का समय शुरू होने के समय से अलग होना चाहिए।' },
+  err_grace_range: { ar: 'فترة السماح من 0 إلى 120 دقيقة.', en: 'The grace period must be between 0 and 120 minutes.', bn: 'গ্রেস পিরিয়ড ০ থেকে ১২০ মিনিটের মধ্যে হতে হবে।', hi: 'छूट का समय 0 से 120 मिनट के बीच होना चाहिए।' },
+  err_settings_location: { ar: 'إحداثيات الفرع غير صحيحة. استخدم زر «موقعي الحالي» أو اكتب خط العرض وخط الطول بشكل صحيح.', en: 'The branch coordinates are not valid. Use "My current location" or enter a correct latitude and longitude.', bn: 'শাখার স্থানাঙ্ক সঠিক নয়। "আমার বর্তমান লোকেশন" ব্যবহার করুন বা সঠিক অক্ষাংশ ও দ্রাঘিমাংশ লিখুন।', hi: 'शाखा के निर्देशांक सही नहीं हैं। "मेरी मौजूदा लोकेशन" इस्तेमाल करें या सही अक्षांश और देशांतर लिखें।' },
+  err_settings_range: { ar: 'نطاق الفرع من 10 إلى 5000 متر، وأقصى ضعف للدقة من 10 إلى 1000 متر.', en: 'The branch radius must be 10–5000 m and the maximum accuracy 10–1000 m.', bn: 'শাখার পরিসর ১০–৫০০০ মিটার এবং সর্বোচ্চ নির্ভুলতা ১০–১০০০ মিটার হতে হবে।', hi: 'शाखा का दायरा 10–5000 मीटर और अधिकतम सटीकता 10–1000 मीटर होनी चाहिए।' },
+  offlineTitle: { ar: 'لا يوجد اتصال بالخادم', en: 'No connection to the server', bn: 'সার্ভারের সাথে সংযোগ নেই', hi: 'सर्वर से कनेक्शन नहीं है' },
+  offlineText: { ar: 'تحقق من اتصالك بالإنترنت ثم اضغط «إعادة المحاولة». حسابك ما زال مسجّلاً.', en: 'Check your internet connection, then press "Try again". You are still signed in.', bn: 'ইন্টারনেট সংযোগ দেখে "আবার চেষ্টা করুন" চাপুন। আপনি এখনও লগ ইন অবস্থায় আছেন।', hi: 'इंटरनेट कनेक्शन जाँचें, फिर "फिर से कोशिश करें" दबाएँ। आप अभी भी लॉग इन हैं।' },
+  retryBtn: { ar: 'إعادة المحاولة', en: 'Try again', bn: 'আবার চেষ্টা করুন', hi: 'फिर से कोशिश करें' },
+
   // الإشعارات
   pushTitle: { ar: 'الإشعارات', en: 'Notifications', bn: 'নোটিফিকেশন', hi: 'सूचनाएँ' },
   pushDeviceTitle: { ar: 'الإشعارات على هذا الجهاز', en: 'Notifications on this device', bn: 'এই ডিভাইসে নোটিফিকেশন', hi: 'इस डिवाइस पर सूचनाएँ' },
@@ -1322,6 +1378,10 @@ const STR = {
 
 // قواعد تحويل رسائل الخادم (العربية والإنجليزية) إلى نصوص الترجمة
 const ERROR_RULES = [
+  [/Failed to fetch|NetworkError|Load failed|network ?request failed|fetch failed|ERR_INTERNET|ERR_NETWORK/i, 'err_network'],
+  [/JWT expired|invalid JWT|Invalid Refresh Token|refresh_token_not_found|Refresh Token Not Found/i, 'err_session_expired'],
+  [/invalid input syntax for type time/i, 'err_time_invalid'],
+  [/violates check constraint/i, 'err_invalid_value'],
   [/ليس لديك صلاحية/, 'err_no_perm'],
   [/تعديل حضورك بنفسك/, 'err_self_att'],
   [/البت في طلب إجازتك بنفسك/, 'err_self_leave'],
@@ -1478,20 +1538,42 @@ function show(text, type = 'success') {
 }
 
 function showView(name) {
-  ['authView', 'resetView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
+  ['authView', 'resetView', 'offlineView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
   $('logoutBtn').style.display = name === 'authView' ? 'none' : '';
 }
 
 function getPosition() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('err_geo_unsupported'));
-    navigator.geolocation.getCurrentPosition(
-      resolve,
-      () => reject(new Error('err_geo_denied')),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
+  const once = opts => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, opts));
+  const fail = err => new Error(err && err.code === 1 ? 'err_geo_denied' : err && err.code === 3 ? 'err_geo_timeout' : 'err_geo_unavailable');
+  if (!navigator.geolocation) return Promise.reject(new Error('err_geo_unsupported'));
+  // داخل المبنى قد لا يصل GPS الدقيق في الوقت: نعيد المحاولة مرة بدقة الشبكة،
+  // والخادم يرفض الموقع إن كانت دقته أضعف من الحد المسموح في إعدادات الفرع
+  return once({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }).catch(err => {
+    if (err && err.code === 1) throw fail(err);
+    return once({ enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 }).catch(e2 => { throw fail(e2); });
   });
 }
+
+// يمنع الضغط المزدوج على زر أثناء عملية جارية، ويعرض أي خطأ غير متوقع بدل أن يضيع
+function guard(btn, fn) {
+  return async (...args) => {
+    if (!btn || btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    btn.disabled = true;
+    try {
+      await fn(...args);
+    } catch (e) {
+      show((e && e.message) || 'err_unexpected', 'error');
+    } finally {
+      delete btn.dataset.busy;
+      btn.disabled = false;
+    }
+  };
+}
+
+// خطأ اتصال (لا إنترنت أو تعذّر الوصول للخادم)، وليس رفضاً من الخادم
+const isNetErr = e => !!e && (e.status === 0 || e.name === 'AuthRetryableFetchError'
+  || /Failed to fetch|NetworkError|Load failed|network ?request failed|fetch failed/i.test(e.message || ''));
 
 // ===== اللغة =====
 function applyI18n() {
@@ -1540,15 +1622,33 @@ function initLang() {
 // ===== الدخول والتسجيل =====
 async function loadMe() {
   if (recoveryMode) return showView('resetView');
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return showView('authView');
+  // الجلسة محفوظة على الجهاز: بدونها شاشة الدخول. ثم نتحقق منها لدى الخادم
+  const { data: sessionData } = await sb.auth.getSession();
+  if (!sessionData || !sessionData.session) return showView('authView');
+  const { data: userData, error: userError } = await sb.auth.getUser();
+  const user = userData && userData.user;
+  if (!user) {
+    if (isNetErr(userError)) return showView('offlineView');   // لا إنترنت: لا نُخرجه من حسابه
+    await sb.auth.signOut().catch(() => {});
+    show('err_session_expired', 'error');
+    return showView('authView');
+  }
 
   let { data, error } = await sb.from('employees').select('*').eq('user_id', user.id).maybeSingle();
-  if (error) { show(error.message, 'error'); return showView('authView'); }
+  if (error) {
+    if (isNetErr(error)) return showView('offlineView');
+    show(error.message, 'error');
+    return showView('authView');
+  }
   if (!data) {
     // أول دخول بعد أن يضيف المدير بريد الموظف: يربط الخادم الحساب بالسجل إذا كان البريد مؤكداً
     const claim = await sb.rpc('claim_my_employee');
-    if (claim.error) { await sb.auth.signOut(); show(claim.error.message, 'error'); return showView('authView'); }
+    if (claim.error) {
+      if (isNetErr(claim.error)) return showView('offlineView');
+      await sb.auth.signOut();
+      show(claim.error.message, 'error');
+      return showView('authView');
+    }
     data = claim.data;
   }
   if (!data) {
@@ -1607,9 +1707,11 @@ async function loadToday() {
 }
 
 async function startScan() {
+  if (scanner || scanBusy) return;                  // ضغط مزدوج أو تسجيل جارٍ
+  if (typeof Html5Qrcode === 'undefined') return show('err_scanner_missing', 'error');
   $('scanBox').classList.remove('hidden');
-  scanner = new Html5Qrcode('reader');
   try {
+    scanner = new Html5Qrcode('reader');
     await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, onScanned, () => {});
   } catch (e) {
     show('err_camera', 'error');
@@ -1879,6 +1981,13 @@ async function saveEmployee() {
     work_days: getDays(),
   };
   if (!row.full_name || !row.email) return show('emptyRequired', 'error');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return show('err_email_invalid', 'error');
+  if (!sched.work_start || !sched.work_end) return show('err_times_required', 'error');
+  if (sched.work_start === sched.work_end) return show('err_times_same', 'error');
+  const graceRaw = $('empGrace').value.trim();
+  if (graceRaw !== '' && !(Number.isInteger(Number(graceRaw)) && Number(graceRaw) >= 0 && Number(graceRaw) <= 120)) {
+    return show('err_grace_range', 'error');
+  }
   if (!sched.work_days.length) return show('needDay', 'error');
 
   const id = $('empId').value;
@@ -1924,13 +2033,21 @@ async function loadSettings() {
 }
 
 async function saveSettings() {
+  const num = id => { const v = $(id).value.trim(); return v === '' ? NaN : Number(v); };
+  const lat = num('setLat'), lng = num('setLng'), radius = num('setRadius'), acc = num('setAcc');
+  const managerEmail = $('setManagerEmail').value.trim();
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) {
+    return show('err_settings_location', 'error');
+  }
+  if (!(radius >= 10 && radius <= 5000) || !(acc >= 10 && acc <= 1000)) return show('err_settings_range', 'error');
+  if (managerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(managerEmail)) return show('err_email_invalid', 'error');
   const { error } = await sb.from('settings').update({
     office_name: $('setName').value.trim(),
-    office_lat: Number($('setLat').value),
-    office_lng: Number($('setLng').value),
-    radius_m: Number($('setRadius').value),
-    max_accuracy_m: Number($('setAcc').value),
-    manager_email: $('setManagerEmail').value.trim(),
+    office_lat: lat,
+    office_lng: lng,
+    radius_m: Math.round(radius),
+    max_accuracy_m: Math.round(acc),
+    manager_email: managerEmail,
   }).eq('id', 1);
   if (error) return show(error.message, 'error');
   managerEmailCache = null;
@@ -2995,36 +3112,70 @@ async function init() {
       recoveryMode = true;
       showView('resetView');
     }
+    // انتهت الجلسة (أُلغيت من الخادم أو تعذّر تجديدها): نعود لشاشة الدخول بدل أخطاء متتالية
+    if (event === 'SIGNED_OUT' && me) {
+      me = null;
+      stopScan();
+      stopQr();
+      showView('authView');
+    }
   });
 
-  $('loginBtn').onclick = async () => {
-    const { error } = await sb.auth.signInWithPassword({
-      email: $('email').value.trim(),
-      password: $('password').value,
-    });
-    if (error) return show(error.message, 'error');
-    loadMe();
-  };
+  // التطبيق يبقى مفتوحاً في خلفية الجوال لساعات: عند العودة إليه نحدّث بيانات اليوم.
+  // لا نحدّث شاشات فيها نماذج قيد التعديل (الموظفون والإعدادات والرواتب)
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (!me || !hiddenAt || Date.now() - hiddenAt < 5 * 60 * 1000) return;
+    hiddenAt = 0;
+    if (!$('employeeView').classList.contains('hidden')) renderEmployee();
+    const active = document.querySelector('.tabs button.active');
+    if (!$('adminView').classList.contains('hidden') && active) {
+      if (active.dataset.tab === 'today') loadTodayAdmin();
+      if (active.dataset.tab === 'leave') loadLeaveAdmin();
+    }
+  });
 
-  $('signupBtn').onclick = async () => {
-    const { data, error } = await sb.auth.signUp({
-      email: $('email').value.trim(),
-      password: $('password').value,
-    });
+  // أي خطأ لم يُلتقط: نعرضه إن كان مفهوماً للمستخدم (اتصال، جلسة...)، وإلا نسجّله فقط
+  window.addEventListener('unhandledrejection', e => {
+    const msg = (e.reason && e.reason.message) || '';
+    if (msg && ERROR_RULES.some(([re]) => re.test(msg))) show(msg, 'error');
+    else console.error(e.reason);
+  });
+
+  const creds = () => ({ email: $('email').value.trim(), password: $('password').value });
+  $('loginBtn').onclick = guard($('loginBtn'), async () => {
+    const c = creds();
+    if (!c.email || !c.password) return show('err_creds_empty', 'error');
+    const { error } = await sb.auth.signInWithPassword(c);
+    if (error) return show(error.message, 'error');
+    await loadMe();
+  });
+
+  $('signupBtn').onclick = guard($('signupBtn'), async () => {
+    const c = creds();
+    if (!c.email || !c.password) return show('err_creds_empty', 'error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) return show('err_email_invalid', 'error');
+    const { data, error } = await sb.auth.signUp(c);
     if (error) return show(error.message, 'error');
     if (data.session) return loadMe();
     show('accountCreated');
-  };
+  });
 
-  $('forgotBtn').onclick = async () => {
+  // Enter في خانة كلمة المرور يسجّل الدخول
+  $('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+  $('forgotBtn').onclick = guard($('forgotBtn'), async () => {
     const email = $('email').value.trim();
     if (!email) return show('emailNeeded', 'error');
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: APP_URL });
     if (error) return show(error.message, 'error');
     show('resetSent');
-  };
+  });
 
-  $('resetBtn').onclick = async () => {
+  $('retryBtn').onclick = guard($('retryBtn'), loadMe);
+
+  $('resetBtn').onclick = guard($('resetBtn'), async () => {
     const p1 = $('newPass').value;
     const p2 = $('newPass2').value;
     if (p1.length < 6) return show('err_pw_short', 'error');
@@ -3037,7 +3188,7 @@ async function init() {
     history.replaceState(null, '', location.pathname + location.search);
     show('pwChanged');
     loadMe();
-  };
+  });
 
   $('logoutBtn').onclick = async () => {
     $('logoutBtn').disabled = true;
@@ -3051,28 +3202,28 @@ async function init() {
   $('scanBtn').onclick = startScan;
   $('stopScanBtn').onclick = stopScan;
   $('refreshToday').onclick = loadTodayAdmin;
-  $('saveEmpBtn').onclick = saveEmployee;
+  $('saveEmpBtn').onclick = guard($('saveEmpBtn'), saveEmployee);
   $('resetEmpBtn').onclick = resetEmpForm;
   $('supPanelBtn').onclick = openSupervisorPanel;
   $('supBackBtn').onclick = backToStaffView;
   bindPermUi();
   bindTasksUi();
   bindNoticesUi();
-  $('saveSetBtn').onclick = saveSettings;
+  $('saveSetBtn').onclick = guard($('saveSetBtn'), saveSettings);
   $('useMyLocBtn').onclick = useMyLocation;
-  $('leaveSendBtn').onclick = submitLeave;
+  $('leaveSendBtn').onclick = guard($('leaveSendBtn'), submitLeave);
   $('refreshLeave').onclick = loadLeaveAdmin;
   $('payMonth').onchange = runPayroll;
   $('payEffFrom').value = todayStr();
   $('payCalcBtn').onclick = runPayroll;
-  $('paySaveBtn').onclick = savePayrollSalaries;
+  $('paySaveBtn').onclick = guard($('paySaveBtn'), savePayrollSalaries);
   $('payCsvBtn').onclick = downloadPayrollCsv;
   $('payMailBtn').onclick = mailPayroll;
-  $('adjAddBtn').onclick = addAdjustment;
+  $('adjAddBtn').onclick = guard($('adjAddBtn'), addAdjustment);
   $('todayPick').onchange = () => { closeAttEdit(); loadTodayAdmin(); };
   $('todayBody').onclick = e => { const b = e.target.closest('.js-edit-att'); if (b) openAttEdit(b.dataset.emp); };
-  $('attSave').onclick = saveAttendanceCorrection;
-  $('attDelete').onclick = deleteAttendanceRecord;
+  $('attSave').onclick = guard($('attSave'), saveAttendanceCorrection);
+  $('attDelete').onclick = guard($('attDelete'), deleteAttendanceRecord);
   $('attCancel').onclick = closeAttEdit;
   $('refreshAudit').onclick = loadAudit;
   $('backupBtn').onclick = downloadBackup;
