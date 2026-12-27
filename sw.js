@@ -1,7 +1,7 @@
 // Service Worker: يخزّن واجهة التطبيق ليفتح بسرعة، ولا يخزّن أي طلب إلى Supabase،
 // ويعرض الإشعارات التي يرسلها الخادم.
 // عند تغيير أي ملف من هذه القائمة ارفع رقم النسخة ليحمّل الهاتف الملفات الجديدة.
-const CACHE = 'attendance-v6';
+const CACHE = 'attendance-v7';
 const SHELL = [
   'index.html',
   'privacy.html',
