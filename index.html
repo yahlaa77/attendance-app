@@ -741,6 +741,7 @@
             <label class="check"><input type="checkbox" class="perm-cb" value="qr"><span data-i18n="permQr">عرض رمز QR للحضور</span></label>
             <label class="check"><input type="checkbox" class="perm-cb" value="tasks"><span data-i18n="permTasks">توزيع المهام اليومية ومتابعتها</span></label>
             <label class="check"><input type="checkbox" class="perm-cb" value="notices"><span data-i18n="permNotices">إرسال التعاميم والتوجيهات</span></label>
+            <label class="check"><input type="checkbox" class="perm-cb" value="reports"><span data-i18n="permReports">التقرير اليومي والمشاريع</span></label>
           </div>
         </div>
       </div>
@@ -1444,6 +1445,7 @@ const STR = {
   // التعاميم والتوجيهات
   tabNotices: { ar: 'التعاميم', en: 'Circulars', bn: 'বিজ্ঞপ্তি', hi: 'परिपत्र' },
   permNotices: { ar: 'إرسال التعاميم والتوجيهات', en: 'Send circulars and directives', bn: 'বিজ্ঞপ্তি ও নির্দেশনা পাঠানো', hi: 'परिपत्र और निर्देश भेजना' },
+  permReports: { ar: 'التقرير اليومي والمشاريع', en: 'Daily report and projects', bn: 'দৈনিক প্রতিবেদন ও প্রকল্প', hi: 'दैनिक रिपोर्ट और प्रोजेक्ट' },
   noticesTitle: { ar: 'التعاميم والتوجيهات', en: 'Circulars & directives', bn: 'বিজ্ঞপ্তি ও নির্দেশনা', hi: 'परिपत्र और निर्देश' },
   noticeNew: { ar: 'تعميم أو توجيه جديد', en: 'New circular or directive', bn: 'নতুন বিজ্ঞপ্তি বা নির্দেশনা', hi: 'नया परिपत्र या निर्देश' },
   kind_circular: { ar: 'تعميم', en: 'Circular', bn: 'বিজ্ঞপ্তি', hi: 'परिपत्र' },
@@ -1639,7 +1641,7 @@ const badge = s => {
 const currentTab = () => document.querySelector('.tabs button.active')?.dataset.tab || 'qr';
 
 // ===== الصلاحيات: المدير وحده يمنحها أو يسحبها =====
-const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr', tasks: 'permTasks', notices: 'permNotices' };
+const PERM_LABEL = { attendance_view: 'permAttView', attendance_fix: 'permAttFix', leave_decide: 'permLeave', qr: 'permQr', tasks: 'permTasks', notices: 'permNotices', reports: 'permReports' };
 const isMgr = () => !!me?.is_admin;
 // مطابقة لدالة has_permission في قاعدة البيانات: المدير يملك كل شيء، وتصحيح الحضور يتضمن عرضه
 const hasPerm = p => !!me && (me.is_admin || (me.permissions || []).includes(p)
@@ -1650,7 +1652,7 @@ const TAB_RIGHTS = {
   qr: () => hasPerm('qr'),
   today: () => hasPerm('attendance_view') || hasPerm('attendance_fix'),
   employees: isMgr, leave: () => hasPerm('leave_decide'), tasks: () => hasPerm('tasks'), notices: () => hasPerm('notices'),
-  payroll: isMgr, audit: isMgr, settings: isMgr, reports: isMgr,
+  payroll: isMgr, audit: isMgr, settings: isMgr, reports: () => hasPerm('reports'),
 };
 const TAB_ORDER = ['qr', 'reports', 'today', 'employees', 'leave', 'tasks', 'notices', 'payroll', 'audit', 'settings'];
 const canUseTab = name => !!TAB_RIGHTS[name]?.();
@@ -1938,6 +1940,12 @@ async function loadMe() {
   } else {
     showView('employeeView');
     renderEmployee();
+    const hashTab = PUSH_TABS[location.hash];
+    if (hashTab && canUseTab(hashTab)) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+      openSupervisorPanel();
+      openTab(hashTab);
+    }
   }
   pushRefresh();
 }
@@ -2223,7 +2231,7 @@ function openProjForm(x) {
   $('projNext').value = x?.next_step || '';
   $('projSummary').value = x?.summary || '';
   $('projNote').value = '';
-  $('projDelBtn').classList.toggle('hidden', !x);
+  $('projDelBtn').classList.toggle('hidden', !x || !isMgr());
   $('projForm').classList.remove('hidden');
   $('projName').focus();
 }
