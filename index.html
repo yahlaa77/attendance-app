@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b2a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>الحضور والانصراف</title>
+<meta name="apple-mobile-web-app-title" content="تشغيل كوفي درب">
+<title>تشغيل كوفي درب</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -209,6 +210,43 @@
   .tile-label { font-size: .8rem; opacity: .85; }
   .tile-time { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .tile-time.small { font-size: 1rem; font-weight: 600; opacity: .92; }
+  /* حالة الدوام: لون البطاقة وحده يكفي ليعرف الموظف موقفه */
+  .hero.st-in {
+    background:
+      radial-gradient(120% 140% at 100% 0%, #3f9a6a 0%, transparent 60%),
+      linear-gradient(135deg, #2b7a52, #17533a);
+    box-shadow: 0 14px 34px rgba(23, 83, 58, .32);
+  }
+  .hero.st-out {
+    background:
+      radial-gradient(120% 140% at 100% 0%, #727d89 0%, transparent 60%),
+      linear-gradient(135deg, #59646f, #343c45);
+    box-shadow: 0 14px 34px rgba(52, 60, 69, .28);
+  }
+  .duty {
+    display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--radius-sm);
+  }
+  .duty-ico {
+    flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 255, 255, .18);
+  }
+  .duty-ico svg { width: 22px; height: 22px; }
+  .duty-title { font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+  .duty-sub { font-size: .88rem; opacity: .92; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .duty-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #7dffb5;
+    animation: dutyPulse 1.8s infinite;
+  }
+  @keyframes dutyPulse {
+    0% { box-shadow: 0 0 0 0 rgba(125, 255, 181, .65); }
+    70% { box-shadow: 0 0 0 12px rgba(125, 255, 181, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(125, 255, 181, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .duty-dot { animation: none; } }
+  .btn-checkout { background: linear-gradient(180deg, #cf5f45, #a33b28); color: #fff; box-shadow: 0 6px 18px rgba(163, 59, 40, .35); }
+  .btn-checkout:hover { filter: brightness(.97); }
+  .btn-done, .btn-done:disabled { background: #eef0f2; color: #4f5964; box-shadow: none; opacity: 1; cursor: default; }
   .scan-card { text-align: center; }
   .scan-box { margin-top: 16px; }
   #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
@@ -343,7 +381,7 @@
   <div class="topbar-in">
     <div class="brand">
       <svg class="mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
-      <span class="brand-name" data-i18n="appTitle">الحضور والانصراف</span>
+      <span class="brand-name" data-i18n="appTitle">تشغيل كوفي درب</span>
     </div>
     <div class="top-actions">
       <div class="langs" role="group" aria-label="Language">
@@ -424,13 +462,13 @@
     <div class="card hero">
       <h2 id="welcome"></h2>
       <p id="schedule" class="hero-sub"></p>
-      <div id="todayStatus"></div>
+      <div id="todayStatus" role="status" aria-live="polite"></div>
       <button type="button" class="hero-pill hidden" id="noticePill"></button>
     </div>
     <div class="card scan-card">
       <button type="button" class="btn btn-accent btn-xl btn-block" id="scanBtn">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span data-i18n="scanBtn">مسح رمز الحضور / الانصراف</span>
+        <span id="scanLabel">مسح رمز الحضور</span>
       </button>
       <div id="scanBox" class="hidden scan-box">
         <div id="reader"></div>
@@ -1002,7 +1040,7 @@ const STR = {
   err_leave_status_only: { ar: 'يمكن للمشرف تغيير حالة الطلب فقط.', en: 'Supervisors can only change the status of a request.', bn: 'সুপারভাইজার শুধু আবেদনের অবস্থা বদলাতে পারেন।', hi: 'पर्यवेक्षक केवल अनुरोध की स्थिति बदल सकते हैं।' },
   err_last_manager: { ar: 'لا يمكن إزالة صلاحية آخر مدير نشط أو تعطيله.', en: 'The last active manager cannot be demoted or deactivated.', bn: 'সর্বশেষ সক্রিয় ম্যানেজারের ক্ষমতা সরানো বা নিষ্ক্রিয় করা যাবে না।', hi: 'आखिरी सक्रिय मैनेजर को पद से हटाया या निष्क्रिय नहीं किया जा सकता।' },
   err_perm_invalid: { ar: 'صلاحية غير معروفة.', en: 'Unknown permission.', bn: 'অজানা অনুমতি।', hi: 'अज्ञात अनुमति।' },
-  appTitle: { ar: 'الحضور والانصراف', en: 'Check-in & Check-out', bn: 'চেক ইন ও চেক আউট', hi: 'चेक-इन और चेक-आउट' },
+  appTitle: { ar: 'تشغيل كوفي درب', en: 'Darb Coffee Operations', bn: 'দার্ব কফি অপারেশনস', hi: 'दर्ब कॉफ़ी ऑपरेशंस' },
   logout: { ar: 'خروج', en: 'Sign out', bn: 'লগ আউট', hi: 'लॉग आउट' },
   loginTitle: { ar: 'تسجيل الدخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
   loginHint: { ar: 'ادخل ببريدك وكلمة المرور. أول مرة؟ اضغط «تسجيل لأول مرة».', en: 'Sign in with your email and password. First time? Tap “First time? Register”.', bn: 'ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। প্রথমবার? «প্রথমবার? নিবন্ধন করুন» চাপুন।', hi: 'अपने ईमेल और पासवर्ड से साइन इन करें। पहली बार? «पहली बार? रजिस्टर करें» दबाएँ।' },
@@ -1031,6 +1069,19 @@ const STR = {
   checkOutLabel: { ar: 'الانصراف', en: 'Check-out', bn: 'চেক আউট', hi: 'चेक-आउट' },
   notYetOut: { ar: 'لم يُسجَّل بعد', en: 'Not recorded yet', bn: 'এখনও নিবন্ধিত নয়', hi: 'अभी दर्ज नहीं' },
   notCheckedIn: { ar: 'لم تسجّل حضورك اليوم بعد.', en: 'You have not checked in today yet.', bn: 'আপনি আজ এখনও চেক ইন করেননি।', hi: 'आपने आज अभी तक चेक-इन नहीं किया है।' },
+  duty_none: { ar: 'لم تسجّل حضورك اليوم', en: "You haven't checked in today", bn: 'আজ আপনি এখনও চেক ইন করেননি', hi: 'आपने आज अभी चेक-इन नहीं किया' },
+  duty_none_sub: { ar: 'امسح رمز الحضور عند وصولك إلى الفرع.', en: 'Scan the code when you arrive at the branch.', bn: 'শাখায় পৌঁছে কোডটি স্ক্যান করুন।', hi: 'शाखा पहुँचकर कोड स्कैन करें।' },
+  duty_off: { ar: 'اليوم ليس من أيام دوامك', en: 'Today is not one of your work days', bn: 'আজ আপনার কাজের দিন নয়', hi: 'आज आपका काम का दिन नहीं है' },
+  duty_off_sub: { ar: 'إن حضرت اليوم فامسح الرمز كالمعتاد.', en: 'If you come in today, scan the code as usual.', bn: 'আজ এলে যথারীতি কোড স্ক্যান করুন।', hi: 'आज आएँ तो हमेशा की तरह कोड स्कैन करें।' },
+  duty_in: { ar: 'أنت في الدوام الآن', en: "You're on duty", bn: 'আপনি এখন ডিউটিতে আছেন', hi: 'आप अभी ड्यूटी पर हैं' },
+  duty_in_sub: { ar: 'مضى على حضورك {d}. امسح رمز الانصراف عند المغادرة.', en: '{d} since check-in. Scan the check-out code when you leave.', bn: 'চেক ইনের পর {d} হয়েছে। যাওয়ার সময় চেক আউট কোড স্ক্যান করুন।', hi: 'चेक-इन को {d} हो गए। जाते समय चेक-आउट कोड स्कैन करें।' },
+  duty_out: { ar: 'انتهى دوامك', en: 'Your shift is over', bn: 'আপনার শিফট শেষ', hi: 'आपकी शिफ़्ट खत्म हुई' },
+  duty_out_sub: { ar: 'سجّلت حضورك وانصرافك. مدة الدوام {d}.', en: 'Check-in and check-out recorded. Shift length {d}.', bn: 'চেক ইন ও চেক আউট নিবন্ধিত। শিফটের সময় {d}।', hi: 'चेक-इन और चेक-आउट दर्ज हैं। शिफ़्ट की अवधि {d}।' },
+  durHM: { ar: '{h} س {m} د', en: '{h}h {m}m', bn: '{h} ঘণ্টা {m} মিনিট', hi: '{h} घं {m} मि' },
+  durM: { ar: '{m} دقيقة', en: '{m} min', bn: '{m} মিনিট', hi: '{m} मिनट' },
+  scanIn: { ar: 'مسح رمز الحضور', en: 'Scan to check in', bn: 'চেক ইন করতে স্ক্যান করুন', hi: 'चेक-इन के लिए स्कैन करें' },
+  scanOut: { ar: 'مسح رمز الانصراف', en: 'Scan to check out', bn: 'চেক আউট করতে স্ক্যান করুন', hi: 'चेक-आउट के लिए स्कैन करें' },
+  scanDone: { ar: 'سُجّل حضورك وانصرافك اليوم', en: 'Check-in and check-out done for today', bn: 'আজকের চেক ইন ও চেক আউট সম্পন্ন', hi: 'आज का चेक-इन और चेक-आउट हो गया' },
   scanBtn: { ar: 'مسح رمز الحضور / الانصراف', en: 'Scan check-in / check-out code', bn: 'চেক ইন / চেক আউট কোড স্ক্যান করুন', hi: 'चेक-इन / चेक-आउट कोड स्कैन करें' },
   cancel: { ar: 'إلغاء', en: 'Cancel', bn: 'বাতিল', hi: 'रद्द करें' },
   tabQr: { ar: 'رمز QR', en: 'QR code', bn: 'QR কোড', hi: 'QR कोड' },
@@ -1786,15 +1837,58 @@ function renderEmployee() {
   loadMyLeaves();
 }
 
+// حالة الدوام كما يراها الخادم: حضور مفتوح خلال 18 ساعة = في الدوام (والمسح التالي انصراف)،
+// وحضور وانصراف لليوم = انتهى (ولا يقبل الخادم مسحاً آخر اليوم)، وإلا = لم يحضر بعد
+let dutyRec = null, dutyState = 'none', dutyTimer = null;
+const DUTY_ICONS = {
+  none: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  in: '<span class="duty-dot" aria-hidden="true"></span>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
+function fmtDur(ms) {
+  const mins = Math.max(0, Math.floor(ms / 60000));
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return (h ? t('durHM', { h, m }) : t('durM', { m })).replace(/ /g, '\u00a0');   // لا تنقسم المدة على سطرين
+}
+
 async function loadToday() {
-  // نعرض أحدث سجل إذا كان لليوم أو كان حضوراً مفتوحاً (وردية ليلية تمتد لليوم التالي)
+  // نعرض أحدث سجل: لليوم، أو حضوراً مفتوحاً (وردية ليلية تمتد لليوم التالي)، أو وردية انتهت قبل ساعات
   const { data, error } = await sb.from('attendance').select('*')
     .eq('employee_id', me.id).order('work_date', { ascending: false }).limit(1);
   if (error) return show(error.message, 'error');
-  const rec = data?.[0];
-  const relevant = rec && (rec.work_date === todayStr() || rec.check_out_at === null);
-  $('todayStatus').innerHTML = relevant
-    ? `<div class="tiles">
+  const rec = data?.[0] || null;
+  const now = Date.now();
+  const open = !!rec && !!rec.check_in_at && !rec.check_out_at && now - Date.parse(rec.check_in_at) < 18 * 3600e3;
+  const doneToday = !!rec && !!rec.check_out_at && rec.work_date === todayStr();
+  const doneRecent = !!rec && !!rec.check_out_at && !doneToday && now - Date.parse(rec.check_out_at) < 6 * 3600e3;
+  dutyRec = rec;
+  dutyState = open ? 'in' : (doneToday || doneRecent) ? 'out' : 'none';
+  renderDuty(doneToday);
+}
+
+function renderDuty(doneToday = dutyState === 'out' && dutyRec && dutyRec.work_date === todayStr()) {
+  clearInterval(dutyTimer);
+  dutyTimer = null;
+  const rec = dutyRec, st = dutyState;
+  const hero = document.querySelector('#employeeView .hero');
+  hero.classList.toggle('st-in', st === 'in');
+  hero.classList.toggle('st-out', st === 'out');
+
+  let title, sub;
+  if (st === 'in') {
+    title = t('duty_in');
+    sub = t('duty_in_sub', { d: fmtDur(Date.now() - Date.parse(rec.check_in_at)) });
+  } else if (st === 'out') {
+    title = t('duty_out');
+    sub = t('duty_out_sub', { d: fmtDur(Date.parse(rec.check_out_at) - Date.parse(rec.check_in_at)) });
+  } else {
+    const off = me && Array.isArray(me.work_days) && !me.work_days.includes(isoDow(todayStr()));
+    title = t(off ? 'duty_off' : 'duty_none');
+    sub = t(off ? 'duty_off_sub' : 'duty_none_sub');
+  }
+  const banner = `<div class="duty"><span class="duty-ico">${DUTY_ICONS[st]}</span>
+      <div><div class="duty-title">${esc(title)}</div><div class="duty-sub" id="dutySub">${esc(sub)}</div></div></div>`;
+  const tiles = st === 'none' ? '' : `<div class="tiles">
          <div class="tile">
            <span class="tile-label">${t('checkInLabel')}</span>
            <span class="tile-time">${fmtTime(rec.check_in_at)}</span>
@@ -1806,8 +1900,25 @@ async function loadToday() {
              ? `<span class="tile-time">${fmtTime(rec.check_out_at)}</span>${badge(rec.check_out_status)}`
              : `<span class="tile-time small">${t('notYetOut')}</span>`}
          </div>
-       </div>`
-    : `<p class="hero-note">${t('notCheckedIn')}</p>`;
+       </div>`;
+  $('todayStatus').innerHTML = banner + tiles;
+
+  // زر المسح: حضور، أو انصراف بلون مختلف، أو معطّل إذا اكتمل اليوم
+  const btn = $('scanBtn');
+  btn.classList.toggle('btn-accent', st !== 'in' && !doneToday);
+  btn.classList.toggle('btn-checkout', st === 'in');
+  btn.classList.toggle('btn-done', doneToday);
+  btn.disabled = doneToday;
+  $('scanLabel').textContent = t(doneToday ? 'scanDone' : st === 'in' ? 'scanOut' : 'scanIn');
+
+  // المدة تتحدث كل دقيقة ما دام في الدوام
+  if (st === 'in') {
+    dutyTimer = setInterval(() => {
+      const el = $('dutySub');
+      if (!el || dutyState !== 'in' || !me || $('employeeView').classList.contains('hidden')) { clearInterval(dutyTimer); dutyTimer = null; return; }
+      el.textContent = t('duty_in_sub', { d: fmtDur(Date.now() - Date.parse(dutyRec.check_in_at)) });
+    }, 30000);
+  }
 }
 
 async function startScan() {
