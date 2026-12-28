@@ -248,6 +248,33 @@
   .btn-checkout:hover { filter: brightness(.97); }
   .btn-done, .btn-done:disabled { background: #eef0f2; color: #4f5964; box-shadow: none; opacity: 1; cursor: default; }
   .scan-card { text-align: center; }
+  /* التقرير اليومي والمشاريع */
+  .rep-pick { width: auto; max-width: 100%; min-width: 220px; }
+  .rep-meta { margin: -6px 0 12px; font-size: .88rem; }
+  .rep-frame { display: block; width: 100%; min-height: 240px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+  .rep-frame.hidden { display: none; }
+  .proj-form { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; background: var(--accent-soft); }
+  .proj-list { display: grid; gap: 12px; }
+  .proj { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; }
+  .proj-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .proj-head strong { font-size: 1.02rem; }
+  .proj-st { font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .proj-st.st-active { background: #e6f4ed; color: #23724f; }
+  .proj-st.st-planned { background: #eef2f7; color: #44546a; }
+  .proj-st.st-blocked { background: #fdecea; color: #b3261e; }
+  .proj-st.st-done { background: #eceff1; color: #5f6b75; }
+  .proj-bar { height: 8px; border-radius: 99px; background: #efe9e2; overflow: hidden; margin: 10px 0 6px; }
+  .proj-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-light), var(--accent)); }
+  .proj.is-done .proj-bar span { background: #8a96a0; }
+  .proj-meta { font-size: .85rem; color: var(--muted); }
+  .proj-meta .late { color: var(--danger); font-weight: 700; }
+  .proj-next { margin-top: 8px; font-size: .93rem; }
+  .proj-sum { margin-top: 6px; font-size: .9rem; color: var(--muted); white-space: pre-line; }
+  .proj-notes { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; display: grid; gap: 6px; }
+  .proj-note { font-size: .86rem; white-space: pre-line; }
+  .proj-note small { color: var(--muted); }
+  .src-claude { display: inline-block; font-size: .72rem; font-weight: 700; color: #6b4ca8; background: #f1ecfb; border-radius: 6px; padding: 0 6px; margin-inline-start: 4px; }
+  .proj-actions { margin-top: 8px; }
   .scan-box { margin-top: 16px; }
   #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
   #reader video { width: 100% !important; height: auto !important; border-radius: 12px; }
@@ -488,7 +515,7 @@
     </div>
     <!-- لوحة المشرف: تظهر لمن منحه المدير صلاحية واحدة أو أكثر -->
     <div class="card hidden" id="supCard">
-      <button type="button" class="btn btn-outline btn-block" id="supPanelBtn" data-i18n="supPanel">لوحة المشرف</button>
+      <button type="button" class="btn btn-outline btn-block" id="supPanelBtn">لوحة المشرف</button>
     </div>
     <!-- مهام اليوم: تظهر فقط إذا وُزعت عليك مهام لهذا اليوم -->
     <div class="card hidden" id="myTasksCard">
@@ -545,10 +572,11 @@
   <!-- واجهة المدير -->
   <section id="adminView" class="hidden">
     <div id="supBackWrap" class="hidden" style="margin-bottom:12px">
-      <button type="button" class="btn btn-ghost btn-sm" id="supBackBtn" data-i18n="supBack">حسابي</button>
+      <button type="button" class="btn btn-outline btn-sm" id="supBackBtn">حسابي</button>
     </div>
     <nav class="tabs" role="tablist">
       <button type="button" data-tab="qr" class="active" data-i18n="tabQr">رمز QR</button>
+      <button type="button" data-tab="reports" data-i18n="tabReports">التقارير والمشاريع</button>
       <button type="button" data-tab="today" data-i18n="tabToday">حضور اليوم</button>
       <button type="button" data-tab="employees" data-i18n="tabEmployees">الموظفون</button>
       <button type="button" data-tab="leave" data-i18n="tabLeave">طلبات الإجازة</button>
@@ -565,6 +593,54 @@
         <canvas id="qrCanvas"></canvas>
         <p class="muted" data-i18n="qrHelp">اعرض هذه الشاشة عند مدخل الفرع. الرمز ثابت ولا يتغيّر.</p>
       </div>
+    </div>
+
+    <!-- التقرير اليومي: يرسله Claude، ويراه المدراء فقط -->
+    <div class="card hidden" data-pane="reports">
+      <div class="pane-head">
+        <h3 class="card-title" style="margin:0" data-i18n="repTitle">التقرير اليومي</h3>
+        <select id="repPick" class="rep-pick" aria-label="التقرير"></select>
+      </div>
+      <p class="muted rep-meta" id="repMeta"></p>
+      <p class="muted hidden" id="repEmpty" data-i18n="repEmpty">لم يصل أي تقرير بعد. سيظهر هنا تلقائياً عندما يرسله Claude.</p>
+      <iframe id="repFrame" class="rep-frame hidden" title="التقرير اليومي" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+
+    <!-- المشاريع الجارية: يحدّثها Claude أو المدير -->
+    <div class="card hidden" data-pane="reports">
+      <div class="pane-head">
+        <h3 class="card-title" style="margin:0" data-i18n="projTitle">المشاريع الجارية</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="projAddBtn" data-i18n="projAdd">مشروع جديد</button>
+      </div>
+      <div id="projForm" class="proj-form hidden">
+        <input type="hidden" id="projId">
+        <div class="grid">
+          <div><label for="projName" data-i18n="projName">اسم المشروع</label><input type="text" id="projName" maxlength="120" dir="auto"></div>
+          <div><label for="projStatus" data-i18n="projStatus">الحالة</label>
+            <select id="projStatus">
+              <option value="active" data-i18n="projSt_active">قيد التنفيذ</option>
+              <option value="planned" data-i18n="projSt_planned">مخطط له</option>
+              <option value="blocked" data-i18n="projSt_blocked">متوقف</option>
+              <option value="done" data-i18n="projSt_done">مكتمل</option>
+            </select></div>
+          <div><label for="projProgress" data-i18n="projProgress">نسبة الإنجاز (%)</label><input type="number" id="projProgress" min="0" max="100" step="5" inputmode="numeric"></div>
+          <div><label for="projOwner" data-i18n="projOwner">المسؤول</label><input type="text" id="projOwner" maxlength="80" dir="auto"></div>
+          <div><label for="projDue" data-i18n="projDue">الموعد</label><input type="date" id="projDue"></div>
+        </div>
+        <label for="projNext" data-i18n="projNext">الخطوة التالية</label>
+        <input type="text" id="projNext" maxlength="500" dir="auto">
+        <label for="projSummary" data-i18n="projSummary">نبذة عن المشروع</label>
+        <textarea id="projSummary" maxlength="2000" rows="3" dir="auto"></textarea>
+        <label for="projNote" data-i18n="projNote">ملاحظة تحديث (اختياري)</label>
+        <textarea id="projNote" maxlength="2000" rows="2" dir="auto"></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="projSaveBtn" data-i18n="saveEmp">حفظ</button>
+          <button type="button" class="btn btn-outline" id="projCancelBtn" data-i18n="cancel">إلغاء</button>
+          <button type="button" class="btn btn-danger hidden" id="projDelBtn" data-i18n="projDelete">حذف المشروع</button>
+        </div>
+      </div>
+      <p class="muted hidden" id="projEmpty" data-i18n="projEmpty">لا توجد مشاريع بعد.</p>
+      <div id="projList" class="proj-list"></div>
     </div>
 
     <!-- حضور اليوم -->
@@ -1034,6 +1110,38 @@ const STR = {
   roleSupervisor: { ar: 'مشرف', en: 'Supervisor', bn: 'সুপারভাইজার', hi: 'पर्यवेक्षक' },
   supPanel: { ar: 'لوحة المشرف', en: 'Supervisor panel', bn: 'সুপারভাইজার প্যানেল', hi: 'पर्यवेक्षक पैनल' },
   supBack: { ar: 'حسابي', en: 'My account', bn: 'আমার অ্যাকাউন্ট', hi: 'मेरा खाता' },
+  tabReports: { ar: 'التقارير والمشاريع', en: 'Reports & projects', bn: 'প্রতিবেদন ও প্রকল্প', hi: 'रिपोर्ट और प्रोजेक्ट' },
+  repTitle: { ar: 'التقرير اليومي', en: 'Daily report', bn: 'দৈনিক প্রতিবেদন', hi: 'दैनिक रिपोर्ट' },
+  repEmpty: { ar: 'لم يصل أي تقرير بعد. سيظهر هنا تلقائياً عندما يرسله Claude.', en: 'No report yet. It will appear here as soon as Claude sends it.', bn: 'এখনও কোনো প্রতিবেদন আসেনি। Claude পাঠালেই এখানে দেখা যাবে।', hi: 'अभी कोई रिपोर्ट नहीं आई। Claude के भेजते ही यहाँ दिखेगी।' },
+  repMeta: { ar: 'وصل {time}', en: 'Received {time}', bn: 'এসেছে {time}', hi: 'प्राप्त {time}' },
+  projTitle: { ar: 'المشاريع الجارية', en: 'Current projects', bn: 'চলমান প্রকল্প', hi: 'चल रहे प्रोजेक्ट' },
+  projAdd: { ar: 'مشروع جديد', en: 'New project', bn: 'নতুন প্রকল্প', hi: 'नया प्रोजेक्ट' },
+  projName: { ar: 'اسم المشروع', en: 'Project name', bn: 'প্রকল্পের নাম', hi: 'प्रोजेक्ट का नाम' },
+  projStatus: { ar: 'الحالة', en: 'Status', bn: 'অবস্থা', hi: 'स्थिति' },
+  projSt_active: { ar: 'قيد التنفيذ', en: 'In progress', bn: 'চলমান', hi: 'जारी' },
+  projSt_planned: { ar: 'مخطط له', en: 'Planned', bn: 'পরিকল্পিত', hi: 'योजना में' },
+  projSt_blocked: { ar: 'متوقف', en: 'On hold', bn: 'স্থগিত', hi: 'रुका हुआ' },
+  projSt_done: { ar: 'مكتمل', en: 'Done', bn: 'সম্পন্ন', hi: 'पूरा' },
+  projProgress: { ar: 'نسبة الإنجاز (%)', en: 'Progress (%)', bn: 'অগ্রগতি (%)', hi: 'प्रगति (%)' },
+  projOwner: { ar: 'المسؤول', en: 'Owner', bn: 'দায়িত্বপ্রাপ্ত', hi: 'ज़िम्मेदार' },
+  projDue: { ar: 'الموعد', en: 'Due date', bn: 'নির্ধারিত তারিখ', hi: 'नियत तारीख' },
+  projNext: { ar: 'الخطوة التالية', en: 'Next step', bn: 'পরবর্তী ধাপ', hi: 'अगला कदम' },
+  projSummary: { ar: 'نبذة عن المشروع', en: 'About the project', bn: 'প্রকল্প সম্পর্কে', hi: 'प्रोजेक्ट के बारे में' },
+  projNote: { ar: 'ملاحظة تحديث (اختياري)', en: 'Update note (optional)', bn: 'আপডেট নোট (ঐচ্ছিক)', hi: 'अपडेट नोट (वैकल्पिक)' },
+  projDelete: { ar: 'حذف المشروع', en: 'Delete project', bn: 'প্রকল্প মুছুন', hi: 'प्रोजेक्ट हटाएँ' },
+  projDelConfirm: { ar: 'حذف المشروع «{name}» وكل تحديثاته؟ لا يمكن التراجع.', en: 'Delete “{name}” and all its updates? This cannot be undone.', bn: '“{name}” ও এর সব আপডেট মুছবেন? এটি ফেরানো যাবে না।', hi: '“{name}” और उसके सभी अपडेट हटाएँ? यह वापस नहीं होगा।' },
+  projEmpty: { ar: 'لا توجد مشاريع بعد.', en: 'No projects yet.', bn: 'এখনও কোনো প্রকল্প নেই।', hi: 'अभी कोई प्रोजेक्ट नहीं।' },
+  projSaved: { ar: 'تم حفظ المشروع.', en: 'Project saved.', bn: 'প্রকল্প সংরক্ষিত।', hi: 'प्रोजेक्ट सेव हुआ।' },
+  projDeleted: { ar: 'تم حذف المشروع.', en: 'Project deleted.', bn: 'প্রকল্প মুছে ফেলা হয়েছে।', hi: 'प्रोजेक्ट हटाया गया।' },
+  projNameReq: { ar: 'اكتب اسم المشروع.', en: 'Enter the project name.', bn: 'প্রকল্পের নাম লিখুন।', hi: 'प्रोजेक्ट का नाम लिखें।' },
+  projProgressRange: { ar: 'نسبة الإنجاز من 0 إلى 100.', en: 'Progress must be 0 to 100.', bn: 'অগ্রগতি ০ থেকে ১০০ হতে হবে।', hi: 'प्रगति 0 से 100 के बीच हो।' },
+  projDupName: { ar: 'يوجد مشروع بهذا الاسم.', en: 'A project with this name already exists.', bn: 'এই নামে একটি প্রকল্প আছে।', hi: 'इस नाम का प्रोजेक्ट पहले से है।' },
+  projOwnerLbl: { ar: 'المسؤول: {v}', en: 'Owner: {v}', bn: 'দায়িত্বে: {v}', hi: 'ज़िम्मेदार: {v}' },
+  projDueLbl: { ar: 'الموعد: {v}', en: 'Due: {v}', bn: 'তারিখ: {v}', hi: 'नियत: {v}' },
+  projLate: { ar: 'متأخر', en: 'overdue', bn: 'বিলম্বিত', hi: 'देर से' },
+  projNextLbl: { ar: 'الخطوة التالية:', en: 'Next step:', bn: 'পরবর্তী ধাপ:', hi: 'अगला कदम:' },
+  mgrPanel: { ar: 'لوحة المدير', en: 'Manager panel', bn: 'ম্যানেজার প্যানেল', hi: 'मैनेजर पैनल' },
+  mgrMyAtt: { ar: 'حسابي وتسجيل حضوري', en: 'My account & check-in', bn: 'আমার অ্যাকাউন্ট ও চেক ইন', hi: 'मेरा खाता और चेक-इन' },
   err_no_perm: { ar: 'ليس لديك صلاحية لهذه العملية.', en: 'You do not have permission for this action.', bn: 'এই কাজের জন্য আপনার অনুমতি নেই।', hi: 'इस कार्य के लिए आपके पास अनुमति नहीं है।' },
   err_self_att: { ar: 'لا يمكنك تعديل حضورك بنفسك، اطلب ذلك من المدير.', en: 'You cannot correct your own attendance. Ask the manager.', bn: 'নিজের উপস্থিতি নিজে সংশোধন করতে পারবেন না। ম্যানেজারকে বলুন।', hi: 'अपनी उपस्थिति स्वयं नहीं सुधार सकते। मैनेजर से कहें।' },
   err_self_leave: { ar: 'لا يمكنك البت في طلب إجازتك بنفسك.', en: 'You cannot decide your own leave request.', bn: 'নিজের ছুটির আবেদন নিজে অনুমোদন করতে পারবেন না।', hi: 'अपने छुट्टी अनुरोध पर स्वयं निर्णय नहीं ले सकते।' },
@@ -1542,9 +1650,9 @@ const TAB_RIGHTS = {
   qr: () => hasPerm('qr'),
   today: () => hasPerm('attendance_view') || hasPerm('attendance_fix'),
   employees: isMgr, leave: () => hasPerm('leave_decide'), tasks: () => hasPerm('tasks'), notices: () => hasPerm('notices'),
-  payroll: isMgr, audit: isMgr, settings: isMgr,
+  payroll: isMgr, audit: isMgr, settings: isMgr, reports: isMgr,
 };
-const TAB_ORDER = ['qr', 'today', 'employees', 'leave', 'tasks', 'notices', 'payroll', 'audit', 'settings'];
+const TAB_ORDER = ['qr', 'reports', 'today', 'employees', 'leave', 'tasks', 'notices', 'payroll', 'audit', 'settings'];
 const canUseTab = name => !!TAB_RIGHTS[name]?.();
 const firstTab = () => TAB_ORDER.find(canUseTab) || null;
 function applyTabRights() {
@@ -1552,11 +1660,17 @@ function applyTabRights() {
 }
 // المشرف يفتح لوحته من شاشته الشخصية، ويعود إليها بزر "حسابي"
 function openSupervisorPanel() {
+  syncSwitchLabels();
   showView('adminView');
   $('supBackWrap').classList.remove('hidden');
   applyTabRights();
   const first = firstTab();
   if (first) openTab(first);
+}
+// أزرار التنقل بين لوحة الإدارة وشاشة الموظف: المدير يسجّل حضوره كبقية الموظفين
+function syncSwitchLabels() {
+  $('supBackBtn').textContent = t(isMgr() ? 'mgrMyAtt' : 'supBack');
+  $('supPanelBtn').textContent = t(isMgr() ? 'mgrPanel' : 'supPanel');
 }
 function backToStaffView() {
   stopQr();
@@ -1736,6 +1850,7 @@ function applyI18n() {
 }
 
 function refreshDynamic() {
+  if (me) syncSwitchLabels();
   const selected = getDays();
   buildDays();
   setDays(selected);
@@ -1811,16 +1926,17 @@ async function loadMe() {
   }
 
   me = data;
+  syncSwitchLabels();
   if (me.is_admin) {
-    $('supBackWrap').classList.add('hidden');
+    $('supBackWrap').classList.remove('hidden');   // زر «حسابي وتسجيل حضوري»
     applyTabRights();
     showView('adminView');
-    const fromPush = location.hash === '#employees' && canUseTab('employees');
+    const hashTab = PUSH_TABS[location.hash];
+    const fromPush = !!hashTab && canUseTab(hashTab);
     if (fromPush) try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
-    openTab(fromPush ? 'employees' : 'qr');
+    openTab(fromPush ? hashTab : 'qr');
   } else {
     showView('employeeView');
-    $('supCard').classList.toggle('hidden', !isSupervisor());
     renderEmployee();
   }
   pushRefresh();
@@ -1828,6 +1944,9 @@ async function loadMe() {
 
 // ===== واجهة الموظف =====
 function renderEmployee() {
+  // المشرف والمدير يفتحان لوحتهما من هنا
+  $('supCard').classList.toggle('hidden', !(isSupervisor() || isMgr()));
+  syncSwitchLabels();
   $('welcome').textContent = t('welcome', { name: me.full_name });
   const days = [...me.work_days].sort((a, b) => a - b).map(d => t('day' + d)).join(LANGS[lang].sep);
   $('schedule').textContent = t('scheduleFmt', { start: hm(me.work_start), end: hm(me.work_end), grace: me.grace_minutes, days });
@@ -2015,6 +2134,136 @@ function openTab(name) {
   if (name === 'notices') loadNoticesAdmin();
   if (name === 'payroll') runPayroll();
   if (name === 'audit') loadAudit();
+  if (name === 'reports') { loadReports(); loadProjects(); }
+}
+
+// ===== التقرير اليومي والمشاريع (للمدراء) =====
+// التقرير يكتبه Claude بصيغة HTML، ويُعرض داخل إطار معزول لا تعمل فيه أي برمجة
+let repList = [];
+async function loadReports(pickId) {
+  const { data, error } = await sb.from('daily_reports').select('id, report_date, title, source, updated_at')
+    .order('report_date', { ascending: false }).limit(90);
+  if (error) return show(error.message, 'error');
+  repList = data || [];
+  const pick = $('repPick');
+  pick.innerHTML = repList.map(r => `<option value="${r.id}">${esc(fmtDate(r.report_date))}</option>`).join('');
+  pick.classList.toggle('hidden', !repList.length);
+  $('repEmpty').classList.toggle('hidden', repList.length > 0);
+  $('repFrame').classList.toggle('hidden', !repList.length);
+  $('repMeta').textContent = '';
+  if (!repList.length) return;
+  pick.value = repList.some(r => r.id === pickId) ? pickId : repList[0].id;
+  await showReport(pick.value);
+}
+
+async function showReport(id) {
+  const r = repList.find(x => x.id === id);
+  const { data, error } = await sb.from('daily_reports').select('html').eq('id', id).maybeSingle();
+  if (error) return show(error.message, 'error');
+  if (!data) return loadReports();
+  const when = new Date(r.updated_at).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  $('repMeta').innerHTML = esc(t('repMeta', { time: when })) + (r.source === 'claude' ? ' <span class="src-claude">Claude</span>' : '');
+  const frame = $('repFrame');
+  const fit = () => { try { const d = frame.contentDocument; frame.style.height = '240px'; frame.style.height = Math.max(240, d.documentElement.scrollHeight + 4) + 'px'; } catch (_) {} };
+  frame.onload = () => { fit(); setTimeout(fit, 400); };
+  frame.style.height = '240px';   // يبدأ صغيراً ليتقلص مع التقرير القصير
+  frame.srcdoc = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base target="_blank">
+<style>
+  body { margin: 0; padding: 12px; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+         color: #2b2119; line-height: 1.6; font-size: 15px; overflow-x: auto; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 14px; }
+  th, td { border: 1px solid #e4ddd4; padding: 6px 8px; text-align: start; vertical-align: top; }
+  th { background: #f3efe9; }
+  h1 { font-size: 1.3rem; margin: 0 0 6px; } h2 { font-size: 1.1rem; margin: 18px 0 8px; } h3 { font-size: 1rem; }
+  img, svg { max-width: 100%; height: auto; }
+</style></head><body>${data.html}</body></html>`;
+}
+
+let projCache = [];
+const PROJ_ORDER = { active: 0, blocked: 1, planned: 2, done: 3 };
+async function loadProjects() {
+  const [p, u] = await Promise.all([
+    sb.from('projects').select('*'),
+    sb.from('project_updates').select('project_id, body, source, author, created_at').order('created_at', { ascending: false }).limit(300),
+  ]);
+  if (p.error || u.error) return show((p.error || u.error).message, 'error');
+  const notes = {};
+  for (const n of u.data) (notes[n.project_id] = notes[n.project_id] || []).push(n);
+  projCache = p.data.sort((a, b) => (PROJ_ORDER[a.status] - PROJ_ORDER[b.status])
+    || String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')) || a.name.localeCompare(b.name, 'ar'));
+  $('projEmpty').classList.toggle('hidden', projCache.length > 0);
+  const today = todayStr();
+  const short = d => new Date(d + 'T12:00:00+03:00').toLocaleDateString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' });
+  const stamp = ts => new Date(ts).toLocaleString(locale(), { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  $('projList').innerHTML = projCache.map(x => {
+    const late = x.due_date && x.due_date < today && x.status !== 'done';
+    const meta = [x.progress + '%'];
+    if (x.owner) meta.push(esc(t('projOwnerLbl', { v: x.owner })));
+    if (x.due_date) meta.push(esc(t('projDueLbl', { v: short(x.due_date) })) + (late ? ` <span class="late">(${t('projLate')})</span>` : ''));
+    const ns = (notes[x.id] || []).slice(0, 3).map(n => `<div class="proj-note">${esc(n.body)}<br><small>${esc(stamp(n.created_at))}${n.author ? ' · ' + esc(n.author) : ''}${n.source === 'claude' ? '<span class="src-claude">Claude</span>' : ''}</small></div>`).join('');
+    return `<article class="proj ${x.status === 'done' ? 'is-done' : ''}">
+      <div class="proj-head"><strong dir="auto">${esc(x.name)}</strong><span class="proj-st st-${x.status}">${t('projSt_' + x.status)}</span></div>
+      <div class="proj-bar" role="progressbar" aria-valuenow="${x.progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${x.progress}%"></span></div>
+      <div class="proj-meta">${meta.join(' · ')}${x.updated_by === 'claude' ? '<span class="src-claude">Claude</span>' : ''}</div>
+      ${x.next_step ? `<p class="proj-next" dir="auto"><b>${t('projNextLbl')}</b> ${esc(x.next_step)}</p>` : ''}
+      ${x.summary ? `<p class="proj-sum" dir="auto">${esc(x.summary)}</p>` : ''}
+      ${ns ? `<div class="proj-notes">${ns}</div>` : ''}
+      <div class="proj-actions"><button type="button" class="btn btn-link js-proj-edit" data-id="${x.id}">${t('edit')}</button></div>
+    </article>`;
+  }).join('');
+}
+
+function openProjForm(x) {
+  $('projId').value = x ? x.id : '';
+  $('projName').value = x ? x.name : '';
+  $('projStatus').value = x ? x.status : 'active';
+  $('projProgress').value = x ? x.progress : 0;
+  $('projOwner').value = x?.owner || '';
+  $('projDue').value = x?.due_date || '';
+  $('projNext').value = x?.next_step || '';
+  $('projSummary').value = x?.summary || '';
+  $('projNote').value = '';
+  $('projDelBtn').classList.toggle('hidden', !x);
+  $('projForm').classList.remove('hidden');
+  $('projName').focus();
+}
+const closeProjForm = () => $('projForm').classList.add('hidden');
+
+async function saveProject() {
+  const id = $('projId').value;
+  const name = $('projName').value.trim().replace(/\s+/g, ' ');
+  const progRaw = $('projProgress').value.trim();
+  const progress = progRaw === '' ? 0 : Number(progRaw);
+  if (!name) return show('projNameReq', 'error');
+  if (!Number.isInteger(progress) || progress < 0 || progress > 100) return show('projProgressRange', 'error');
+  const row = {
+    name, status: $('projStatus').value, progress,
+    owner: $('projOwner').value.trim() || null, due_date: $('projDue').value || null,
+    next_step: $('projNext').value.trim() || null, summary: $('projSummary').value.trim() || null, updated_by: 'app',
+  };
+  const res = id ? await sb.from('projects').update(row).eq('id', id).select('id').maybeSingle()
+                 : await sb.from('projects').insert(row).select('id').maybeSingle();
+  if (res.error) return show(/duplicate key|projects_name_key/i.test(res.error.message) ? 'projDupName' : res.error.message, 'error');
+  const pid = id || res.data?.id;
+  const note = $('projNote').value.trim();
+  if (note && pid) {
+    const r2 = await sb.from('project_updates').insert({ project_id: pid, body: note, source: 'app', author: me.full_name });
+    if (r2.error) return show(r2.error.message, 'error');
+  }
+  closeProjForm();
+  show('projSaved');
+  loadProjects();
+}
+
+async function deleteProject() {
+  const id = $('projId').value;
+  const x = projCache.find(p => p.id === id);
+  if (!x || !confirm(t('projDelConfirm', { name: x.name }))) return;
+  const { error } = await sb.from('projects').delete().eq('id', id);
+  if (error) return show(error.message, 'error');
+  closeProjForm();
+  show('projDeleted');
+  loadProjects();
 }
 
 // ===== واجهة المدير: حضور اليوم وتصحيحه =====
@@ -2988,6 +3237,7 @@ async function deleteAdjustment(id) {
 // الجهاز يتبع من سجّل الدخول عليه: عند الدخول يُربط اشتراكه بالموظف ولغته، وعند الخروج يُلغى.
 // الإرسال من الخادم (دالة push)، والتطبيق يفعّل الاشتراك أو يوقفه فقط.
 const PUSH_FN = SUPABASE_URL + '/functions/v1/push';
+const PUSH_TABS = { '#employees': 'employees', '#reports': 'reports' };   // إشعارات المدير تفتح تبويبها
 let pushState = 'loading';   // loading | unsupported | ios | denied | off | busy | on
 let pushJump = ['#notices', '#tasks'].includes(location.hash) ? location.hash : null;  // فتح من إشعار
 
@@ -3149,10 +3399,13 @@ function bindPushUi() {
   // رسائل عامل الخدمة: وصل إشعار والتطبيق مفتوح، أو ضغط الموظف على إشعار
   navigator.serviceWorker.addEventListener('message', e => {
     const d = e.data || {};
-    if (me && d.type === 'open' && d.hash === '#employees' && !$('adminView').classList.contains('hidden')) {
-      if (canUseTab('employees')) openTab('employees');
+    const pushTab = d.type === 'open' && PUSH_TABS[d.hash];
+    if (me && pushTab && canUseTab(pushTab)) {
+      if ($('adminView').classList.contains('hidden')) openSupervisorPanel();
+      openTab(pushTab);
       return;
     }
+    if (me && d.type === 'push' && d.kind === 'report' && !$('adminView').classList.contains('hidden') && currentTab() === 'reports') loadReports($('repPick').value);
     if (!me || $('employeeView').classList.contains('hidden')) return;
     if (d.type === 'push' && d.kind === 'notice') loadMyNotices();
     if (d.type === 'push' && d.kind === 'task') loadMyTasks();
@@ -3445,6 +3698,16 @@ async function init() {
   $('saveEmpBtn').onclick = guard($('saveEmpBtn'), saveEmployee);
   $('resetEmpBtn').onclick = resetEmpForm;
   $('supPanelBtn').onclick = openSupervisorPanel;
+  $('repPick').onchange = () => showReport($('repPick').value);
+  $('projAddBtn').onclick = () => openProjForm(null);
+  $('projCancelBtn').onclick = closeProjForm;
+  $('projSaveBtn').onclick = guard($('projSaveBtn'), saveProject);
+  $('projDelBtn').onclick = guard($('projDelBtn'), deleteProject);
+  $('projList').addEventListener('click', e => {
+    const b = e.target.closest('.js-proj-edit');
+    if (b) openProjForm(projCache.find(p => p.id === b.dataset.id));
+  });
+  window.addEventListener('resize', () => { const f = $('repFrame'); if (f && f.onload && !f.classList.contains('hidden')) f.onload(); });
   $('supBackBtn').onclick = backToStaffView;
   bindPermUi();
   bindTasksUi();
