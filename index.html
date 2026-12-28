@@ -365,7 +365,11 @@
       <div class="auth-head">
         <svg class="mark mark-lg" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
         <h2 class="auth-title" data-i18n="loginTitle">تسجيل الدخول</h2>
-        <p class="muted" data-i18n="loginHint">استخدم البريد الإلكتروني الذي سجّله المدير لك.</p>
+        <p class="muted" data-i18n="loginHint">ادخل ببريدك وكلمة المرور. أول مرة؟ اضغط «تسجيل لأول مرة».</p>
+      </div>
+      <div id="nameWrap" class="hidden">
+        <label for="fullName" data-i18n="fullNameLabel">اسمك الكامل</label>
+        <input type="text" id="fullName" autocomplete="name" maxlength="80">
       </div>
       <label for="email" data-i18n="emailLabel">البريد الإلكتروني</label>
       <input type="email" id="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
@@ -1000,7 +1004,12 @@ const STR = {
   appTitle: { ar: 'الحضور والانصراف', en: 'Check-in & Check-out', bn: 'চেক ইন ও চেক আউট', hi: 'चेक-इन और चेक-आउट' },
   logout: { ar: 'خروج', en: 'Sign out', bn: 'লগ আউট', hi: 'लॉग आउट' },
   loginTitle: { ar: 'تسجيل الدخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
-  loginHint: { ar: 'استخدم البريد الإلكتروني الذي سجّله المدير لك.', en: 'Use the email address your manager registered for you.', bn: 'ম্যানেজার আপনার জন্য যে ইমেইল নিবন্ধন করেছেন, সেটি ব্যবহার করুন।', hi: 'मैनेजर ने आपके लिए जो ईमेल पता दर्ज किया है, उसी से साइन इन करें।' },
+  loginHint: { ar: 'ادخل ببريدك وكلمة المرور. أول مرة؟ اضغط «تسجيل لأول مرة».', en: 'Sign in with your email and password. First time? Tap “First time? Register”.', bn: 'ইমেইল ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। প্রথমবার? «প্রথমবার? নিবন্ধন করুন» চাপুন।', hi: 'अपने ईमेल और पासवर्ड से साइन इन करें। पहली बार? «पहली बार? रजिस्टर करें» दबाएँ।' },
+  fullNameLabel: { ar: 'اسمك الكامل', en: 'Your full name', bn: 'আপনার পুরো নাম', hi: 'आपका पूरा नाम' },
+  signupNameHint: { ar: 'اكتب اسمك الكامل، ثم اضغط «تسجيل لأول مرة» مرة أخرى.', en: 'Type your full name, then tap “First time? Register” again.', bn: 'আপনার পুরো নাম লিখুন, তারপর আবার «প্রথমবার? নিবন্ধন করুন» চাপুন।', hi: 'अपना पूरा नाम लिखें, फिर दोबारा «पहली बार? रजिस्टर करें» दबाएँ।' },
+  err_name_required: { ar: 'اكتب اسمك الكامل.', en: 'Type your full name.', bn: 'আপনার পুরো নাম লিখুন।', hi: 'अपना पूरा नाम लिखें।' },
+  emailTypoFixed: { ar: 'يبدو أن في البريد خطأ إملائياً، فصحّحناه إلى {email}. تأكد منه ثم اضغط الزر مرة أخرى.', en: 'The email looked mistyped, so we changed it to {email}. Check it, then tap the button again.', bn: 'ইমেইলে বানান ভুল মনে হচ্ছিল, তাই {email} করা হয়েছে। দেখে নিয়ে আবার বোতাম চাপুন।', hi: 'ईमेल में टाइपिंग की गलती लग रही थी, इसलिए इसे {email} कर दिया गया है। जाँचकर बटन फिर से दबाएँ।' },
+  emailTypoHint: { ar: 'تحقق من البريد: هل تقصد {email}؟', en: 'Check the email: did you mean {email}?', bn: 'ইমেইল দেখুন: আপনি কি {email} বোঝাতে চেয়েছেন?', hi: 'ईमेल जाँचें: क्या आपका मतलब {email} था?' },
   emailLabel: { ar: 'البريد الإلكتروني', en: 'Email', bn: 'ইমেইল', hi: 'ईमेल' },
   passwordLabel: { ar: 'كلمة المرور (6 أحرف على الأقل)', en: 'Password (at least 6 characters)', bn: 'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)', hi: 'पासवर्ड (कम से कम 6 अक्षर)' },
   loginBtn: { ar: 'دخول', en: 'Sign in', bn: 'সাইন ইন', hi: 'साइन इन' },
@@ -1086,7 +1095,7 @@ const STR = {
   err_geo_unsupported: { ar: 'متصفحك لا يدعم تحديد الموقع.', en: 'Your browser does not support location.', bn: 'আপনার ব্রাউজারে লোকেশন সুবিধা নেই।', hi: 'आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।' },
   err_geo_denied: { ar: 'يجب السماح للمتصفح بالوصول إلى موقعك، ثم حاول مجدداً.', en: 'Allow location access in your browser, then try again.', bn: 'ব্রাউজারে আপনার লোকেশন অ্যাক্সেসের অনুমতি দিন, তারপর আবার চেষ্টা করুন।', hi: 'ब्राउज़र में लोकेशन की अनुमति दें, फिर से कोशिश करें।' },
   err_camera: { ar: 'تعذّر فتح الكاميرا. تأكد من السماح بالوصول إليها.', en: 'Could not open the camera. Check camera permission.', bn: 'ক্যামেরা খোলা যায়নি। ক্যামেরার অনুমতি দিন।', hi: 'कैमरा नहीं खुल सका। कैमरे की अनुमति जाँचें।' },
-  err_not_employee: { ar: 'هذا البريد غير مسجّل كموظف. اطلب من المدير إضافته أولاً.', en: 'This email is not registered as an employee. Ask your manager to add you first.', bn: 'এই ইমেইলটি কর্মী হিসেবে নিবন্ধিত নয়। আগে ম্যানেজারকে যোগ করতে বলুন।', hi: 'यह ईमेल कर्मचारी के रूप में दर्ज नहीं है। पहले मैनेजर से जुड़वाएँ।' },
+  err_not_employee: { ar: 'تعذّر ربط حسابك بموظف. تواصل مع المدير.', en: 'Your account could not be linked to an employee. Contact your manager.', bn: 'আপনার অ্যাকাউন্ট কোনো কর্মীর সাথে যুক্ত করা যায়নি। ম্যানেজারের সাথে যোগাযোগ করুন।', hi: 'आपका खाता किसी कर्मचारी से जोड़ा नहीं जा सका। मैनेजर से संपर्क करें।' },
   err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
   err_not_linked: { ar: 'حسابك غير مرتبط بموظف نشط.', en: 'Your account is not linked to an active employee.', bn: 'আপনার অ্যাকাউন্ট একজন সক্রিয় কর্মীর সঙ্গে যুক্ত নয়।', hi: 'आपका खाता किसी सक्रिय कर्मचारी से जुड़ा नहीं है।' },
   err_email_unconfirmed: { ar: 'البريد الإلكتروني غير مؤكد. أكّده من الرسالة المرسلة إليك ثم سجّل الدخول.', en: 'Your email is not confirmed yet. Confirm it from the email we sent you, then sign in.', bn: 'আপনার ইমেল এখনো নিশ্চিত হয়নি। আমাদের পাঠানো ইমেল থেকে নিশ্চিত করে তারপর সাইন ইন করুন।', hi: 'आपका ईमेल अभी पुष्टि नहीं हुआ है। हमारे भेजे ईमेल से पुष्टि करें, फिर साइन इन करें।' },
@@ -1537,6 +1546,37 @@ function show(text, type = 'success') {
   msgTimer = setTimeout(() => (m.className = 'msg'), 6000);
 }
 
+// خطأ إملائي في نطاق بريد معروف؟ يعيد البريد المصحّح أو null (النطاقات الحقيقية القريبة مستثناة)
+const MAIL_DOMAINS = ['gmail.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'yahoo.com', 'live.com', 'outlook.sa', 'hotmail.co.uk'];
+const REAL_DOMAINS = new Set(['mail.com', 'email.com', 'ymail.com', 'gmx.com', 'me.com', 'msn.com', 'aol.com', 'mac.com',
+  'hotmail.fr', 'hotmail.co', 'outlook.fr', 'yahoo.fr', 'yahoo.co.uk', 'live.fr', 'live.co.uk', 'gmail.co.uk']);
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+function emailTypo(email) {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return null;
+  const dom = email.slice(at + 1).toLowerCase();
+  if (!dom || MAIL_DOMAINS.includes(dom) || REAL_DOMAINS.has(dom)) return null;
+  // نفس الخدمة بامتداد دولة (hotmail.ca، yahoo.de) نطاق حقيقي
+  const label = dom.split('.')[0], tld = dom.slice(label.length + 1);
+  if (MAIL_DOMAINS.some(m => m.split('.')[0] === label) && /^[a-z]{2}$/.test(tld) && !['co', 'cm', 'om'].includes(tld)) return null;
+  let best = null, bestD = 99;
+  for (const m of MAIL_DOMAINS) {
+    const dist = editDistance(dom, m);
+    if (dist < bestD) { best = m; bestD = dist; }
+  }
+  return bestD > 0 && bestD <= (best.length >= 9 ? 2 : 1) ? email.slice(0, at) + '@' + best : null;
+}
+
 function showView(name) {
   ['authView', 'resetView', 'offlineView', 'employeeView', 'adminView'].forEach(v => $(v).classList.toggle('hidden', v !== name));
   $('logoutBtn').style.display = name === 'authView' ? 'none' : '';
@@ -1653,7 +1693,10 @@ async function loadMe() {
   }
   if (!data) {
     await sb.auth.signOut();
-    show('err_not_employee', 'error');
+    // حساب ببريد فيه خطأ إملائي (gmil.com) بينما الموظف مسجّل بالبريد الصحيح
+    const fixed = emailTypo(user.email || '');
+    show(fixed ? t('emailTypoHint', { email: '\u2068' + fixed + '\u2069' }) : 'err_not_employee', 'error');
+    if (fixed) $('email').value = fixed;
     return showView('authView');
   }
 
@@ -1662,7 +1705,9 @@ async function loadMe() {
     $('supBackWrap').classList.add('hidden');
     applyTabRights();
     showView('adminView');
-    openTab('qr');
+    const fromPush = location.hash === '#employees' && canUseTab('employees');
+    if (fromPush) try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    openTab(fromPush ? 'employees' : 'qr');
   } else {
     showView('employeeView');
     $('supCard').classList.toggle('hidden', !isSupervisor());
@@ -1969,7 +2014,7 @@ function editEmployee(id) {
 async function saveEmployee() {
   const row = {
     full_name: $('empName').value.trim(),
-    email: $('empEmail').value.trim().toLowerCase(),
+    email: (s => (s.match(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/) || [s])[0])($('empEmail').value.trim().toLowerCase()),
     is_active: $('empActive').checked,
     is_admin: $('empAdmin').checked,
     permissions: $('empAdmin').checked ? [] : permsFromForm(),
@@ -1982,6 +2027,8 @@ async function saveEmployee() {
   };
   if (!row.full_name || !row.email) return show('emptyRequired', 'error');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)) return show('err_email_invalid', 'error');
+  const emailFixed = emailTypo(row.email);
+  if (emailFixed) { $('empEmail').value = emailFixed; return show(t('emailTypoFixed', { email: '\u2068' + emailFixed + '\u2069' }), 'error'); }
   if (!sched.work_start || !sched.work_end) return show('err_times_required', 'error');
   if (sched.work_start === sched.work_end) return show('err_times_same', 'error');
   const graceRaw = $('empGrace').value.trim();
@@ -2927,6 +2974,10 @@ function bindPushUi() {
   // رسائل عامل الخدمة: وصل إشعار والتطبيق مفتوح، أو ضغط الموظف على إشعار
   navigator.serviceWorker.addEventListener('message', e => {
     const d = e.data || {};
+    if (me && d.type === 'open' && d.hash === '#employees' && !$('adminView').classList.contains('hidden')) {
+      if (canUseTab('employees')) openTab('employees');
+      return;
+    }
     if (!me || $('employeeView').classList.contains('hidden')) return;
     if (d.type === 'push' && d.kind === 'notice') loadMyNotices();
     if (d.type === 'push' && d.kind === 'task') loadMyTasks();
@@ -3143,20 +3194,34 @@ async function init() {
     else console.error(e.reason);
   });
 
-  const creds = () => ({ email: $('email').value.trim(), password: $('password').value });
+  const creds = () => ({ email: $('email').value.trim().toLowerCase(), password: $('password').value });
   $('loginBtn').onclick = guard($('loginBtn'), async () => {
     const c = creds();
     if (!c.email || !c.password) return show('err_creds_empty', 'error');
     const { error } = await sb.auth.signInWithPassword(c);
-    if (error) return show(error.message, 'error');
+    if (error) {
+      const fixed = !isNetErr(error) && emailTypo(c.email);
+      return show(fixed ? t('emailTypoHint', { email: '\u2068' + fixed + '\u2069' }) : error.message, 'error');
+    }
     await loadMe();
   });
 
   $('signupBtn').onclick = guard($('signupBtn'), async () => {
+    // أول ضغطة تُظهر خانة الاسم فقط
+    if ($('nameWrap').classList.contains('hidden')) {
+      $('nameWrap').classList.remove('hidden');
+      $('fullName').focus();
+      return show('signupNameHint');
+    }
+    const name = $('fullName').value.trim().replace(/\s+/g, ' ');
+    if (name.length < 2) { $('fullName').focus(); return show('err_name_required', 'error'); }
     const c = creds();
     if (!c.email || !c.password) return show('err_creds_empty', 'error');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email)) return show('err_email_invalid', 'error');
-    const { data, error } = await sb.auth.signUp(c);
+    const fixed = emailTypo(c.email);
+    if (fixed) { $('email').value = fixed; return show(t('emailTypoFixed', { email: '\u2068' + fixed + '\u2069' }), 'error'); }
+    if (c.password.length < 6) return show('err_pw_short', 'error');
+    const { data, error } = await sb.auth.signUp({ ...c, options: { data: { full_name: name } } });
     if (error) return show(error.message, 'error');
     if (data.session) return loadMe();
     show('accountCreated');
