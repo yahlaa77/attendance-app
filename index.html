@@ -93,6 +93,7 @@
   .msg.show { display: block; }
   .msg.success { background: var(--success-bg); color: var(--success); border-color: #bfe3cf; }
   .msg.error { background: var(--danger-bg); color: var(--danger); border-color: #f3bcb6; }
+  .msg.info { background: #fff8ec; color: #7a4b12; border-color: #f0d9b5; }
 
   /* ===== البطاقات والعناوين ===== */
   .card {
@@ -1093,7 +1094,9 @@ const STR = {
   accountCreated: { ar: 'تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول.', en: 'Account created. Confirm your email, then sign in.', bn: 'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল নিশ্চিত করে সাইন ইন করুন।', hi: 'खाता बन गया है। ईमेल पुष्ट करें, फिर साइन इन करें।' },
   err_unexpected: { ar: 'حدث خطأ غير متوقع. حاول مرة أخرى.', en: 'Something went wrong. Please try again.', bn: 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।', hi: 'कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।' },
   err_geo_unsupported: { ar: 'متصفحك لا يدعم تحديد الموقع.', en: 'Your browser does not support location.', bn: 'আপনার ব্রাউজারে লোকেশন সুবিধা নেই।', hi: 'आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।' },
-  err_geo_denied: { ar: 'يجب السماح للمتصفح بالوصول إلى موقعك، ثم حاول مجدداً.', en: 'Allow location access in your browser, then try again.', bn: 'ব্রাউজারে আপনার লোকেশন অ্যাক্সেসের অনুমতি দিন, তারপর আবার চেষ্টা করুন।', hi: 'ब्राउज़र में लोकेशन की अनुमति दें, फिर से कोशिश करें।' },
+  err_geo_denied: { ar: 'لا يوجد إذن للوصول إلى موقعك. افتح إعدادات الجوال ← التطبيقات ← «تشغيل كوفي درب» (أو المتصفح الذي تستخدمه) ← الأذونات ← الموقع ← «السماح»، ثم حاول مرة أخرى.', en: 'No permission to use your location. Open phone Settings → Apps → “Darb Coffee Operations” (or your browser) → Permissions → Location → Allow, then try again.', bn: 'আপনার লোকেশন ব্যবহারের অনুমতি নেই। ফোনের Settings → Apps → “Darb Coffee Operations” (বা আপনার ব্রাউজার) → Permissions → Location → Allow করুন, তারপর আবার চেষ্টা করুন।', hi: 'आपकी लोकेशन इस्तेमाल करने की अनुमति नहीं है। फ़ोन की Settings → Apps → “Darb Coffee Operations” (या आपका ब्राउज़र) → Permissions → Location → Allow करें, फिर दोबारा कोशिश करें।' },
+  err_geo_denied_ios: { ar: 'لا يوجد إذن للوصول إلى موقعك. افتح الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع Safari ← «أثناء استخدام التطبيق»، ثم حاول مرة أخرى.', en: 'No permission to use your location. Open Settings → Privacy & Security → Location Services → Safari Websites → While Using the App, then try again.', bn: 'আপনার লোকেশন ব্যবহারের অনুমতি নেই। Settings → Privacy & Security → Location Services → Safari Websites → While Using the App চালু করুন, তারপর আবার চেষ্টা করুন।', hi: 'आपकी लोकेशन इस्तेमाल करने की अनुमति नहीं है। Settings → Privacy & Security → Location Services → Safari Websites → While Using the App चुनें, फिर दोबारा कोशिश करें।' },
+  locating: { ar: 'جارٍ تحديد موقعك… قد يستغرق ذلك حتى 20 ثانية.', en: 'Finding your location… this can take up to 20 seconds.', bn: 'আপনার লোকেশন খোঁজা হচ্ছে… ২০ সেকেন্ড পর্যন্ত লাগতে পারে।', hi: 'आपकी लोकेशन ढूँढी जा रही है… इसमें 20 सेकंड तक लग सकते हैं।' },
   err_camera: { ar: 'تعذّر فتح الكاميرا. تأكد من السماح بالوصول إليها.', en: 'Could not open the camera. Check camera permission.', bn: 'ক্যামেরা খোলা যায়নি। ক্যামেরার অনুমতি দিন।', hi: 'कैमरा नहीं खुल सका। कैमरे की अनुमति जाँचें।' },
   err_not_employee: { ar: 'تعذّر ربط حسابك بموظف. تواصل مع المدير.', en: 'Your account could not be linked to an employee. Contact your manager.', bn: 'আপনার অ্যাকাউন্ট কোনো কর্মীর সাথে যুক্ত করা যায়নি। ম্যানেজারের সাথে যোগাযোগ করুন।', hi: 'आपका खाता किसी कर्मचारी से जोड़ा नहीं जा सका। मैनेजर से संपर्क करें।' },
   err_admin_only: { ar: 'هذه الخدمة للمدير فقط.', en: 'This action is for managers only.', bn: 'এই কাজটি শুধু ম্যানেজারের জন্য।', hi: 'यह कार्य केवल मैनेजर के लिए है।' },
@@ -1335,8 +1338,8 @@ const STR = {
   err_session_expired: { ar: 'انتهت جلستك. سجّل الدخول مرة أخرى.', en: 'Your session has ended. Please sign in again.', bn: 'আপনার সেশন শেষ হয়েছে। আবার লগ ইন করুন।', hi: 'आपका सत्र समाप्त हो गया है। फिर से लॉग इन करें।' },
   err_time_invalid: { ar: 'أدخل الوقت بصيغة صحيحة.', en: 'Enter a valid time.', bn: 'সঠিক সময় লিখুন।', hi: 'सही समय दर्ज करें।' },
   err_invalid_value: { ar: 'إحدى القيم غير صالحة. راجع الحقول ثم حاول مرة أخرى.', en: 'One of the values is not valid. Check the fields and try again.', bn: 'একটি মান সঠিক নয়। ঘরগুলো দেখে আবার চেষ্টা করুন।', hi: 'कोई एक मान सही नहीं है। फ़ील्ड जाँचकर फिर से कोशिश करें।' },
-  err_geo_unavailable: { ar: 'تعذّر تحديد موقعك الآن. تأكد من تشغيل الموقع (GPS) ثم حاول مرة أخرى.', en: "Couldn't get your location. Make sure location (GPS) is on, then try again.", bn: 'আপনার লোকেশন পাওয়া যায়নি। লোকেশন (GPS) চালু আছে কি না দেখে আবার চেষ্টা করুন।', hi: 'आपकी लोकेशन नहीं मिल सकी। लोकेशन (GPS) चालू है यह जाँचकर फिर से कोशिश करें।' },
-  err_geo_timeout: { ar: 'استغرق تحديد موقعك وقتاً طويلاً. اقترب من نافذة أو مكان مفتوح ثم حاول مرة أخرى.', en: 'Finding your location took too long. Move near a window or open area and try again.', bn: 'লোকেশন পেতে অনেক সময় লাগছে। জানালা বা খোলা জায়গার কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन मिलने में बहुत देर लगी। खिड़की या खुली जगह के पास जाकर फिर से कोशिश करें।' },
+  err_geo_unavailable: { ar: 'لم يتمكن الجوال من تحديد موقعك. إن كان الموقع مفعّلاً، فتأكد من إعدادات الجوال أن «تشغيل كوفي درب» (أو المتصفح) مسموح له باستخدام الموقع، ثم حاول مرة أخرى قرب نافذة أو مدخل الفرع.', en: "Your phone couldn't find your location. If location is on, check in phone Settings that “Darb Coffee Operations” (or your browser) may use location, then try again near a window or the entrance.", bn: 'ফোন আপনার লোকেশন খুঁজে পায়নি। লোকেশন চালু থাকলে ফোনের Settings-এ দেখুন “Darb Coffee Operations” (বা ব্রাউজার) লোকেশন ব্যবহারের অনুমতি পেয়েছে কি না, তারপর জানালা বা প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'फ़ोन आपकी लोकेशन नहीं ढूँढ पाया। लोकेशन चालू है तो फ़ोन की Settings में देखें कि “Darb Coffee Operations” (या ब्राउज़र) को लोकेशन की अनुमति है, फिर खिड़की या प्रवेश द्वार के पास दोबारा कोशिश करें।' },
+  err_geo_timeout: { ar: 'استغرق تحديد موقعك وقتاً طويلاً. اقترب من نافذة أو مدخل الفرع ثم حاول مرة أخرى.', en: 'Finding your location took too long. Move near a window or the branch entrance and try again.', bn: 'লোকেশন পেতে অনেক সময় লাগছে। জানালা বা শাখার প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन मिलने में बहुत देर लगी। खिड़की या शाखा के प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
   err_scanner_missing: { ar: 'تعذّر تحميل قارئ الرمز. تحقق من الإنترنت ثم أعد فتح التطبيق.', en: "The code scanner couldn't load. Check your internet connection and reopen the app.", bn: 'কোড স্ক্যানার লোড হয়নি। ইন্টারনেট দেখে অ্যাপটি আবার খুলুন।', hi: 'कोड स्कैनर लोड नहीं हुआ। इंटरनेट जाँचकर ऐप फिर से खोलें।' },
   err_email_invalid: { ar: 'اكتب بريداً إلكترونياً صحيحاً.', en: 'Enter a valid email address.', bn: 'সঠিক ইমেইল ঠিকানা লিখুন।', hi: 'सही ईमेल पता दर्ज करें।' },
   err_creds_empty: { ar: 'اكتب البريد الإلكتروني وكلمة المرور.', en: 'Enter your email and password.', bn: 'ইমেইল ও পাসওয়ার্ড লিখুন।', hi: 'ईमेल और पासवर्ड दर्ज करें।' },
@@ -1543,7 +1546,8 @@ function show(text, type = 'success') {
   m.textContent = msg;
   m.className = 'msg show ' + type;
   clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => (m.className = 'msg'), 6000);
+  // الرسالة الطويلة (خطوات الحل) تبقى وقتاً يكفي لقراءتها
+  msgTimer = setTimeout(() => (m.className = 'msg'), type === 'info' ? 25000 : Math.min(20000, Math.max(6000, msg.length * 60)));
 }
 
 // خطأ إملائي في نطاق بريد معروف؟ يعيد البريد المصحّح أو null (النطاقات الحقيقية القريبة مستثناة)
@@ -1582,15 +1586,70 @@ function showView(name) {
   $('logoutBtn').style.display = name === 'authView' ? 'none' : '';
 }
 
+// الموقع: نراقب القراءات حتى 20 ثانية ونأخذ أدقها. خطأ مؤقت من الجوال (لا إشارة بعد) لا يوقف المحاولة،
+// بل نطلب معه قراءة الشبكة مرة واحدة. رفض الإذن وحده يوقفها فوراً. الخادم يرفض القراءة إن كانت أضعف من حد الفرع.
+const GEO_GOOD_M = 30, GEO_MAX_MS = 20000, GEO_SETTLE_MS = 4000;
+// أين يعمل التطبيق (يظهر مع رمز الخطأ ليسهل التشخيص من صورة الشاشة): تطبيق أندرويد، أو مثبّت من المتصفح، أو متصفح
+const RUN_ENV = (() => {
+  try {
+    if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('runEnv', 'apk');
+    const saved = sessionStorage.getItem('runEnv');
+    if (saved) return saved;
+    return matchMedia('(display-mode: standalone)').matches ? 'pwa' : 'web';
+  } catch (_) { return 'web'; }
+})();
+const geoTag = code => ' (' + code + ' · ' + RUN_ENV + ')';
+async function geoDenied() {
+  try {
+    if (!navigator.permissions || !navigator.permissions.query) return false;
+    const st = await Promise.race([navigator.permissions.query({ name: 'geolocation' }), new Promise(r => setTimeout(() => r(null), 1500))]);
+    return !!st && st.state === 'denied';
+  } catch (_) { return false; }
+}
 function getPosition() {
-  const once = opts => new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, opts));
-  const fail = err => new Error(err && err.code === 1 ? 'err_geo_denied' : err && err.code === 3 ? 'err_geo_timeout' : 'err_geo_unavailable');
-  if (!navigator.geolocation) return Promise.reject(new Error('err_geo_unsupported'));
-  // داخل المبنى قد لا يصل GPS الدقيق في الوقت: نعيد المحاولة مرة بدقة الشبكة،
-  // والخادم يرفض الموقع إن كانت دقته أضعف من الحد المسموح في إعدادات الفرع
-  return once({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }).catch(err => {
-    if (err && err.code === 1) throw fail(err);
-    return once({ enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 }).catch(e2 => { throw fail(e2); });
+  const geo = navigator.geolocation;
+  if (!geo) return Promise.reject(new Error(t('err_geo_unsupported')));
+  return new Promise((resolve, reject) => {
+    let best = null, lastErr = null, watchId = null, done = false, settle = null, cap = null, netTried = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(cap);
+      clearTimeout(settle);
+      if (watchId !== null) try { geo.clearWatch(watchId); } catch (_) {}
+      if (best) return resolve(best);
+      const code = lastErr && lastErr.code ? lastErr.code : 3;
+      const key = code === 1 ? (isIos() ? 'err_geo_denied_ios' : 'err_geo_denied') : code === 2 ? 'err_geo_unavailable' : 'err_geo_timeout';
+      const e = new Error(t(key) + geoTag(code));
+      e.geoCode = code;
+      reject(e);
+    };
+    const take = p => {
+      if (done || !p || !p.coords || !isFinite(p.coords.latitude)) return;
+      if (!best || p.coords.accuracy < best.coords.accuracy) best = p;
+      if (best.coords.accuracy <= GEO_GOOD_M) return finish();
+      if (!settle) settle = setTimeout(finish, GEO_SETTLE_MS);   // قراءة مقبولة: ننتظر قليلاً لعل أدق منها تصل
+    };
+    const fail = err => {
+      if (done) return;
+      lastErr = err;
+      if (err && err.code === 1) return finish();
+      if (netTried) return;
+      netTried = true;
+      try {
+        geo.getCurrentPosition(take, e2 => { if (e2 && e2.code === 1) { lastErr = e2; finish(); } },
+          { enableHighAccuracy: false, timeout: GEO_MAX_MS, maximumAge: 60000 });
+      } catch (_) {}
+    };
+    cap = setTimeout(finish, GEO_MAX_MS);
+    try {
+      const opts = { enableHighAccuracy: true, timeout: GEO_MAX_MS, maximumAge: 0 };
+      if (typeof geo.watchPosition === 'function') watchId = geo.watchPosition(take, fail, opts);
+      else geo.getCurrentPosition(take, fail, opts);
+    } catch (err) {
+      lastErr = err;
+      finish();
+    }
   });
 }
 
@@ -1754,6 +1813,9 @@ async function loadToday() {
 async function startScan() {
   if (scanner || scanBusy) return;                  // ضغط مزدوج أو تسجيل جارٍ
   if (typeof Html5Qrcode === 'undefined') return show('err_scanner_missing', 'error');
+  // إذن الموقع مرفوض من قبل: نشرح الحل قبل فتح الكاميرا بدل أن يمسح الرمز بلا فائدة
+  if (await geoDenied()) return show(t(isIos() ? 'err_geo_denied_ios' : 'err_geo_denied') + geoTag(1), 'error');
+  if (scanner || scanBusy) return;
   $('scanBox').classList.remove('hidden');
   try {
     scanner = new Html5Qrcode('reader');
@@ -1778,6 +1840,7 @@ async function onScanned(text) {
   scanBusy = true;
   await stopScan();
   try {
+    show('locating', 'info');
     const pos = await getPosition();
     const { data, error } = await sb.rpc('record_attendance', {
       p_qr: text,
@@ -2103,6 +2166,7 @@ async function saveSettings() {
 
 async function useMyLocation() {
   try {
+    show('locating', 'info');
     const p = await getPosition();
     $('setLat').value = p.coords.latitude.toFixed(6);
     $('setLng').value = p.coords.longitude.toFixed(6);
