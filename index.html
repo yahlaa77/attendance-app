@@ -1523,10 +1523,10 @@ const STR = {
     bn: 'চালু করলে নতুন বিজ্ঞপ্তি ও কাজ পাবেন, আর শিফট শুরুর পরে হাজিরা না দিলে একটি রিমাইন্ডার পাবেন।',
     hi: 'चालू करें ताकि नए परिपत्र और कार्य मिलें, और शिफ़्ट शुरू होने के बाद हाज़िरी न लगाने पर रिमाइंडर मिले।' },
   pushOffTextAdmin: {
-    ar: 'فعّلها لتصلك المهام الموزعة عليك، وتذكير إذا لم تسجّل حضورك بعد بداية دوامك.',
-    en: "Turn them on to get tasks assigned to you, and a reminder if you haven't checked in after your shift starts.",
-    bn: 'চালু করলে আপনাকে দেওয়া কাজ পাবেন, আর শিফট শুরুর পরে হাজিরা না দিলে একটি রিমাইন্ডার পাবেন।',
-    hi: 'चालू करें ताकि आपको सौंपे गए कार्य मिलें, और शिफ़्ट शुरू होने के बाद हाज़िरी न लगाने पर रिमाइंडर मिले।' },
+    ar: 'فعّلها لتصلك إشعارات حضور الموظفين وانصرافهم، والتعاميم الجديدة، وطلبات الإجازة، والمهام المنجزة، إضافة إلى مهامك وتذكير الحضور.',
+    en: 'Turn them on to get staff check-ins and check-outs, new circulars, leave requests and completed tasks, plus your own tasks and check-in reminder.',
+    bn: 'চালু করলে কর্মীদের হাজিরা ও প্রস্থান, নতুন বিজ্ঞপ্তি, ছুটির আবেদন ও শেষ হওয়া কাজের নোটিফিকেশন পাবেন, সাথে আপনার নিজের কাজ ও হাজিরার রিমাইন্ডার।',
+    hi: 'चालू करें ताकि कर्मचारियों की हाज़िरी और प्रस्थान, नए परिपत्र, छुट्टी अनुरोध और पूरे हुए कार्यों की सूचनाएँ मिलें, साथ में आपके अपने कार्य और हाज़िरी रिमाइंडर।' },
   pushEnable: { ar: 'تفعيل الإشعارات', en: 'Turn on notifications', bn: 'নোটিফিকেশন চালু করুন', hi: 'सूचनाएँ चालू करें' },
   pushOnText: { ar: 'الإشعارات مفعّلة على هذا الجهاز.', en: 'Notifications are on for this device.', bn: 'এই ডিভাইসে নোটিফিকেশন চালু আছে।', hi: 'इस डिवाइस पर सूचनाएँ चालू हैं।' },
   pushTestBtn: { ar: 'إرسال إشعار تجريبي', en: 'Send a test notification', bn: 'পরীক্ষামূলক নোটিফিকেশন পাঠান', hi: 'परीक्षण सूचना भेजें' },
@@ -3258,7 +3258,8 @@ async function deleteAdjustment(id) {
 // الجهاز يتبع من سجّل الدخول عليه: عند الدخول يُربط اشتراكه بالموظف ولغته، وعند الخروج يُلغى.
 // الإرسال من الخادم (دالة push)، والتطبيق يفعّل الاشتراك أو يوقفه فقط.
 const PUSH_FN = SUPABASE_URL + '/functions/v1/push';
-const PUSH_TABS = { '#employees': 'employees', '#reports': 'reports' };   // إشعارات المدير تفتح تبويبها
+// إشعارات المدير والمشرفين تفتح تبويبها
+const PUSH_TABS = { '#employees': 'employees', '#reports': 'reports', '#m-today': 'today', '#m-leave': 'leave', '#m-tasks': 'tasks', '#m-notices': 'notices' };
 let pushState = 'loading';   // loading | unsupported | ios | denied | off | busy | on
 let pushJump = ['#notices', '#tasks'].includes(location.hash) ? location.hash : null;  // فتح من إشعار
 
@@ -3398,7 +3399,7 @@ function renderPush() {
         <button type="button" class="btn btn-link btn-sm" data-push="off">${esc(t('pushDisable'))}</button>
       </div>`;
   } else if (st !== 'loading') {
-    html = `<p class="muted">${esc(t(me && me.is_admin ? 'pushOffTextAdmin' : 'pushOffText'))}</p>
+    html = `<p class="muted">${esc(t(isMgr() || isSupervisor() ? 'pushOffTextAdmin' : 'pushOffText'))}</p>
       <div class="actions">
         <button type="button" class="btn btn-primary" data-push="on"${st === 'busy' ? ' disabled' : ''}>${esc(t('pushEnable'))}</button>
       </div>`;
@@ -3427,6 +3428,11 @@ function bindPushUi() {
       return;
     }
     if (me && d.type === 'push' && d.kind === 'report' && !$('adminView').classList.contains('hidden') && currentTab() === 'reports') loadReports($('repPick').value);
+    // حضور موظف أو طلب إجازة والتبويب مفتوح: تحديث القائمة (إلا أثناء تصحيح حضور)
+    if (me && d.type === 'push' && !$('adminView').classList.contains('hidden')) {
+      if (d.kind === 'att' && currentTab() === 'today' && $('attEdit').classList.contains('hidden')) loadTodayAdmin();
+      if (d.kind === 'leave' && currentTab() === 'leave') loadLeaveAdmin();
+    }
     if (!me || $('employeeView').classList.contains('hidden')) return;
     if (d.type === 'push' && d.kind === 'notice') loadMyNotices();
     if (d.type === 'push' && d.kind === 'task') loadMyTasks();
