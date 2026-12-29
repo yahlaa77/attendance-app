@@ -1165,7 +1165,10 @@ const STR = {
   signupBtn: { ar: 'تسجيل لأول مرة', en: 'First time? Register', bn: 'প্রথমবার? নিবন্ধন করুন', hi: 'पहली बार? रजिस्टर करें' },
   forgotBtn: { ar: 'نسيت كلمة المرور؟', en: 'Forgot password?', bn: 'পাসওয়ার্ড ভুলে গেছেন?', hi: 'पासवर्ड भूल गए?' },
   emailNeeded: { ar: 'اكتب بريدك الإلكتروني أولاً.', en: 'Enter your email address first.', bn: 'আগে আপনার ইমেইল লিখুন।', hi: 'पहले अपना ईमेल पता लिखें।' },
-  resetSent: { ar: 'إذا كان البريد مسجّلاً لدينا، أرسلنا إليه رابط تعيين كلمة مرور جديدة.', en: 'If this email is registered, we sent a link to set a new password.', bn: 'এই ইমেইলটি নিবন্ধিত থাকলে, নতুন পাসওয়ার্ড সেট করার লিংক পাঠানো হয়েছে।', hi: 'यदि यह ईमेल पंजीकृत है, तो नया पासवर्ड सेट करने का लिंक भेज दिया गया है।' },
+  resetSent: { ar: 'إذا كان البريد مسجّلاً لدينا، أرسلنا إليه رابط تعيين كلمة مرور جديدة. افتح بريدك واضغط الرابط، وإن لم تجده فابحث في الرسائل غير المرغوب فيها (Spam).',
+    en: 'If this email is registered, we sent a link to set a new password. Open your email and tap the link; if you cannot find it, check Spam.',
+    bn: 'এই ইমেইলটি নিবন্ধিত থাকলে, নতুন পাসওয়ার্ড সেট করার লিংক পাঠানো হয়েছে। ইমেইল খুলে লিংকে চাপুন; না পেলে Spam ফোল্ডার দেখুন।',
+    hi: 'यदि यह ईमेल पंजीकृत है, तो नया पासवर्ड सेट करने का लिंक भेज दिया गया है। ईमेल खोलकर लिंक दबाएँ; न मिले तो Spam देखें।' },
   resetTitle: { ar: 'تعيين كلمة مرور جديدة', en: 'Set a new password', bn: 'নতুন পাসওয়ার্ড সেট করুন', hi: 'नया पासवर्ड सेट करें' },
   resetHint: { ar: 'اكتب كلمة المرور الجديدة مرتين ثم احفظها.', en: 'Enter the new password twice, then save.', bn: 'নতুন পাসওয়ার্ড দুবার লিখে সংরক্ষণ করুন।', hi: 'नया पासवर्ड दो बार लिखें और सेव करें।' },
   newPassLabel: { ar: 'كلمة المرور الجديدة', en: 'New password', bn: 'নতুন পাসওয়ার্ড', hi: 'नया पासवर्ड' },
@@ -1267,10 +1270,16 @@ const STR = {
   err_accuracy: { ar: 'دقة الموقع ضعيفة ({n} م). فعّل GPS واقترب من مدخل الفرع ثم حاول مجدداً.', en: 'Location accuracy is too low ({n} m). Turn on GPS, stand near the entrance and try again.', bn: 'লোকেশনের নির্ভুলতা কম ({n} মি)। GPS চালু করে প্রবেশপথের কাছে গিয়ে আবার চেষ্টা করুন।', hi: 'लोकेशन की सटीकता कम है ({n} मी)। GPS चालू करें, प्रवेश द्वार के पास जाकर फिर से कोशिश करें।' },
   err_range: { ar: 'أنت خارج نطاق الفرع (المسافة تقريباً {n} م).', en: 'You are outside the branch area (about {n} m away).', bn: 'আপনি শাখার সীমানার বাইরে (প্রায় {n} মি দূরে)।', hi: 'आप शाखा के दायरे से बाहर हैं (लगभग {n} मी दूर)।' },
   err_already: { ar: 'تم تسجيل الحضور والانصراف لهذا اليوم.', en: 'Check-in and check-out are already recorded for today.', bn: 'আজকের চেক ইন ও চেক আউট ইতিমধ্যে নিবন্ধিত।', hi: 'आज का चेक-इन और चेक-आउट पहले ही दर्ज हो चुका है।' },
-  err_creds: { ar: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', en: 'Incorrect email or password.', bn: 'ইমেইল বা পাসওয়ার্ড ভুল।', hi: 'ईमेल या पासवर्ड गलत है।' },
+  err_creds: { ar: 'البريد الإلكتروني أو كلمة المرور غير صحيحة. إن نسيت كلمة المرور فاضغط «نسيت كلمة المرور؟» بالأسفل، ويصلك على بريدك رابط لتعيين كلمة جديدة.',
+    en: 'Incorrect email or password. If you forgot your password, tap «Forgot password?» below and we will email you a link to set a new one.',
+    bn: 'ইমেইল বা পাসওয়ার্ড ভুল। পাসওয়ার্ড ভুলে গেলে নিচে «পাসওয়ার্ড ভুলে গেছেন?» চাপুন, নতুন পাসওয়ার্ড সেট করার লিংক আপনার ইমেইলে যাবে।',
+    hi: 'ईमेल या पासवर्ड गलत है। पासवर्ड भूल गए हों तो नीचे «पासवर्ड भूल गए?» दबाएँ, नया पासवर्ड सेट करने का लिंक आपके ईमेल पर आएगा।' },
   err_rate: { ar: 'تم تجاوز حدّ الرسائل مؤقتاً. حاول لاحقاً.', en: 'Too many emails were sent recently. Please try later.', bn: 'সম্প্রতি অনেক ইমেইল পাঠানো হয়েছে। পরে আবার চেষ্টা করুন।', hi: 'हाल ही में बहुत सारे ईमेल भेजे गए हैं। बाद में कोशिश करें।' },
   err_wait: { ar: 'يمكنك المحاولة بعد {n} ثانية.', en: 'Please try again in {n} seconds.', bn: '{n} সেকেন্ড পরে আবার চেষ্টা করুন।', hi: '{n} सेकंड बाद फिर से कोशिश करें।' },
-  err_registered: { ar: 'هذا البريد مسجّل بالفعل. استخدم تسجيل الدخول.', en: 'This email is already registered. Please sign in.', bn: 'এই ইমেইল আগে থেকেই নিবন্ধিত। সাইন ইন করুন।', hi: 'यह ईमेल पहले से पंजीकृत है। कृपया साइन इन करें।' },
+  err_registered: { ar: 'لديك حساب بهذا البريد من قبل. اكتب كلمة مرورك واضغط «دخول»، وإن نسيتها فاضغط «نسيت كلمة المرور؟».',
+    en: 'You already have an account with this email. Enter your password and tap «Sign in», or tap «Forgot password?».',
+    bn: 'এই ইমেইলে আপনার আগে থেকেই অ্যাকাউন্ট আছে। পাসওয়ার্ড লিখে «সাইন ইন» চাপুন, ভুলে গেলে «পাসওয়ার্ড ভুলে গেছেন?» চাপুন।',
+    hi: 'इस ईमेल से आपका खाता पहले से है। पासवर्ड लिखकर «साइन इन» दबाएँ, भूल गए हों तो «पासवर्ड भूल गए?» दबाएँ।' },
   err_pw_short: { ar: 'كلمة المرور يجب ألا تقل عن 6 أحرف.', en: 'Password must be at least 6 characters.', bn: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।', hi: 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।' },
   err_not_confirmed: { ar: 'البريد الإلكتروني غير مؤكد بعد.', en: 'This email is not confirmed yet.', bn: 'এই ইমেইল এখনও নিশ্চিত করা হয়নি।', hi: 'यह ईमेल अभी पुष्ट नहीं हुआ है।' },
   err_session: { ar: 'انتهت صلاحية رابط تعيين كلمة المرور. اطلب رابطاً جديداً.', en: 'The password link has expired. Request a new one.', bn: 'পাসওয়ার্ড লিংকের মেয়াদ শেষ। নতুন লিংক চান।', hi: 'पासवर्ड लिंक की अवधि समाप्त हो गई है। नया लिंक माँगें।' },
@@ -3656,6 +3665,7 @@ async function init() {
     const { error } = await sb.auth.signInWithPassword(c);
     if (error) {
       const fixed = !isNetErr(error) && emailTypo(c.email);
+      if (!fixed && /Invalid login credentials/i.test(error.message)) highlightForgot();
       return show(fixed ? t('emailTypoHint', { email: '\u2068' + fixed + '\u2069' }) : error.message, 'error');
     }
     await loadMe();
@@ -3677,10 +3687,21 @@ async function init() {
     if (fixed) { $('email').value = fixed; return show(t('emailTypoFixed', { email: '\u2068' + fixed + '\u2069' }), 'error'); }
     if (c.password.length < 6) return show('err_pw_short', 'error');
     const { data, error } = await sb.auth.signUp({ ...c, options: { data: { full_name: name } } });
+    if (error && /already registered/i.test(error.message)) {
+      // الحساب موجود: نعود لنموذج الدخول ونُبرز «نسيت كلمة المرور؟»
+      $('nameWrap').classList.add('hidden');
+      highlightForgot();
+      $('password').focus();
+    }
     if (error) return show(error.message, 'error');
     if (data.session) return loadMe();
     show('accountCreated');
   });
+
+  function highlightForgot() {
+    $('forgotBtn').classList.replace('btn-link', 'btn-outline');
+    $('forgotBtn').classList.add('btn-block');
+  }
 
   // Enter في خانة كلمة المرور يسجّل الدخول
   $('password').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginBtn').click(); });
